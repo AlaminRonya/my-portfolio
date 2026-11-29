@@ -7,9 +7,6 @@
 
 name: Deploy static content to Pages
 
-# ----------------------------------------------------------
-# Workflow Triggers
-# ----------------------------------------------------------
 on:
   push:
     branches:
@@ -17,24 +14,15 @@ on:
 
   workflow_dispatch:
 
-# ----------------------------------------------------------
-# GitHub Permissions
-# ----------------------------------------------------------
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# ----------------------------------------------------------
-# Deployment Concurrency
-# ----------------------------------------------------------
 concurrency:
   group: my-portfolio-pages
   cancel-in-progress: true
 
-# ----------------------------------------------------------
-# Deployment Job
-# ----------------------------------------------------------
 jobs:
   deploy:
     name: Build and Deploy Portfolio
@@ -45,15 +33,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      # 1. Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Configure GitHub Pages
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      # 3. Verify website entry point
       - name: Verify Website Files
         run: |
           if [ ! -f index.html ]; then
@@ -63,19 +48,16 @@ jobs:
 
           echo "Website entry point found."
 
-      # 4. Upload static website files
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
 
-      # 5. Deploy website
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
 
-      # 6. Deployment summary
       - name: Deployment Summary
         run: |
-          echo "## GitHub Pages Deployment Successful" >> $GITHUB_STEP_SUMMARY
-          echo "Website: ${{ steps.deployment.outputs.page_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "## GitHub Pages Deployment Successful" >> "$GITHUB_STEP_SUMMARY"
+          echo "Website: ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
