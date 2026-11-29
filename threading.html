@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Java Multithreading & Concurrency" />
+  <meta name="theme-color" content="#060a14" />
+  <title>Java Thread &amp; Concurrency</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      background-color: #060a14;
+      color: #e2e8f0;
+      overflow: hidden;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Consistent formatting for mixed Bangla & English text */
+    .bilingual-text {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      line-height: 1.75;
+      letter-spacing: 0.005em;
+      unicode-bidi: isolate;
+    }
+    .en-inline {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+      font-weight: 500;
+      color: inherit;
+      unicode-bidi: isolate;
+    }
+    .code-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.3rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #7dd3fc;
+      unicode-bidi: isolate;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.75); }
+
+    /* Syntax Highlighting */
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-type { color: #38bdf8; }
+    .tok-str { color: #34d399; }
+    .tok-num { color: #fbbf24; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-ann { color: #f472b6; }
+
+    .slide-enter {
+      animation: slideFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.58), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(10px);
+    }
+    .code-shell {
+      background: #090e1a;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+    .badge-pill {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+    }
+    table.cmp-table th {
+      background: rgba(30, 41, 59, 0.88);
+      color: #f8fafc;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    table.cmp-table td {
+      padding: 0.55rem 0.8rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      vertical-align: top;
+    }
+    table.cmp-table tr:hover td {
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid #818cf8;
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @media print {
+      @page { size: landscape; margin: 12mm; }
+      html, body {
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #111827 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      body { display: block !important; }
+      #topProgressBar, header, #sidebar, #toast, #helpDialog { display: none !important; }
+      #slideViewport {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      #slideContainer { max-width: none !important; padding: 0 !important; }
+      .slide-enter { animation: none !important; }
+      .glass-card, .code-shell {
+        break-inside: avoid;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+      .glass-card { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+      .glass-card *, #slideContainer h2, #slideContainer h3, #slideContainer p,
+      #slideContainer li, #slideContainer td, #slideContainer th { color: #111827 !important; }
+      .code-shell { background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+      .code-shell pre, .code-shell code { color: #111827 !important; white-space: pre-wrap !important; }
+      .code-shell button { display: none !important; }
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bilingual-text">
+
+  <!-- Top Progress Bar -->
+  <div class="w-full h-1 bg-slate-900 z-50 shrink-0">
+    <div id="topProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-all duration-300" style="width: 3.33%"></div>
+  </div>
+
+  <!-- Header Navbar -->
+  <header class="h-14 px-3 sm:px-5 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between gap-2 shrink-0 z-40">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="toggleSidebarBtn" title="সাইডবার টগল করুন (S)" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-slate-300 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2.5 truncate">
+        <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center font-mono font-bold text-xs text-white shrink-0">JVM</span>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-slate-100 truncate">Java Thread &amp; Concurrency</h1>
+          <p id="headerChapterTag" class="text-[11px] text-indigo-400 font-medium truncate">Introduction • Overview</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="slideCounter" role="status" aria-live="polite" class="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">1 / 30</span>
+      <button id="prevSlideBtn" title="Previous slide (←)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700/70 text-slate-200 text-xs flex items-center gap-1 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        <span class="hidden sm:inline">Previous</span>
+      </button>
+      <button id="nextSlideBtn" title="Next slide (→ বা Space)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-35 text-white text-xs sm:text-sm font-medium flex items-center gap-1 transition shadow-lg shadow-indigo-950/50">
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="printBtn" title="Present slide print / PDF (P)" aria-label="Present slide print করুন" class="hidden sm:flex p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-slate-300 transition text-xs">
+        PDF
+      </button>
+      <button
+        id="backBtn"
+        onclick="window.location.href='index.html'"
+        title="My Home Page"
+        class="hidden sm:flex p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-slate-300 transition text-xs"
+        >
+        Portfolio
+      </button>
+      
+      <button id="helpBtn" title="Show keyboard shortcuts (?)" aria-label="Show keyboard shortcuts" class="hidden sm:flex p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-slate-300 transition text-xs">
+        ?
+      </button>
+      <button id="fullscreenBtn" title="ফুলস্ক্রিন টগল করুন (F)" aria-label="ফুলস্ক্রিন টগল করুন" class="hidden sm:flex p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-slate-300 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="w-80 max-w-[86vw] bg-slate-950 border-r border-slate-800/80 flex flex-col shrink-0 transition-all duration-300 z-30 absolute md:relative h-full">
+      <div class="p-3 border-b border-slate-800/80">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="topicSearch" type="text" placeholder="Search 11 chapters and topics (Bangla / English)..." class="w-full pl-9 pr-7 py-1.5 text-xs bg-slate-900 border border-slate-700/80 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <button id="clearSearchBtn" class="hidden absolute right-2 top-2 text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+      </div>
+
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></nav>
+
+      <div class="p-2.5 border-t border-slate-800/80 text-[11px] text-slate-500 flex items-center justify-between">
+        <span>Shortcuts: ← → Space F S</span>
+        <span class="text-emerald-400 font-mono">Java 21–24+</span>
+      </div>
+    </aside>
+
+    <!-- Slide Viewport -->
+    <main id="slideViewport" class="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-950/25 via-slate-950 to-slate-950 p-4 sm:p-7 lg:p-9">
+      <div id="slideContainer" class="max-w-6xl mx-auto pb-12"></div>
+    </main>
+  </div>
+
+  <!-- Keyboard shortcut help -->
+  <div id="helpDialog" class="hidden fixed inset-0 z-[60] bg-black/70 p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-950 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="helpTitle" class="text-lg font-bold text-white">Keyboard Shortcuts</h2>
+        <button id="closeHelpBtn" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-slate-800" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">Next slide <kbd class="float-right text-indigo-300">→ / Space</kbd></div>
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">Previous slide <kbd class="float-right text-indigo-300">←</kbd></div>
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">First slide <kbd class="float-right text-indigo-300">Home</kbd></div>
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">Last slide <kbd class="float-right text-indigo-300">End</kbd></div>
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">Fullscreen <kbd class="float-right text-indigo-300">F</kbd></div>
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">Sidebar <kbd class="float-right text-indigo-300">S</kbd></div>
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">Print / PDF <kbd class="float-right text-indigo-300">P</kbd></div>
+        <div class="rounded-lg bg-slate-900 p-3 text-slate-200">Help <kbd class="float-right text-indigo-300">?</kbd></div>
+        
+      </div>
+      <!-- <p class="text-xs text-slate-400 mt-4">Tip: Search box-এ টাইপ করার সময় slide navigation shortcuts সাময়িকভাবে বন্ধ থাকে।</p> -->
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    কোড ক্লিপবোর্ডে কপি হয়েছে!
+  </div>
+
+  <script>
+    // =========================================================================
+    // Bilingual Formatting Helper (Consistent Bangla + English Rendering)
+    // =========================================================================
+    function formatBilingual(text) {
+      if (typeof text !== 'string') return text;
+      return text.replace(
+        /([A-Za-z][A-Za-z0-9_+#.\-/]*(?:\s+[A-Za-z0-9_+#.\-/]+)*)/g,
+        '<span class="en-inline">$1</span>'
+      );
+    }
+
+    // =========================================================================
+    // Java Syntax Highlighter
+    // =========================================================================
+    function highlightJava(code) {
+      let esc = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const placeholders = [];
+      const stash = (html) => {
+        placeholders.push(html);
+        return `___TOK_${placeholders.length - 1}___`;
+      };
+
+      esc = esc.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g, m => stash(`<span class="tok-cmt">${m}</span>`));
+      esc = esc.replace(/(".*?")/g, m => stash(`<span class="tok-str">${m}</span>`));
+      esc = esc.replace(/(@[A-Za-z_]\w*)/g, m => stash(`<span class="tok-ann">${m}</span>`));
+
+      const kws = /\b(public|private|protected|static|final|class|interface|enum|record|void|int|long|double|boolean|var|new|return|if|else|while|for|try|catch|finally|throw|throws|synchronized|volatile|transient|extends|implements|import|package|this|super|null|true|false|yield)\b/g;
+      esc = esc.replace(kws, m => `<span class="tok-kw">${m}</span>`);
+
+      const types = /\b(Thread|Runnable|Callable|Future|CompletableFuture|CompletionStage|Object|String|Integer|Long|Double|Boolean|System|Exception|InterruptedException|ExecutionException|TimeoutException|Lock|ReentrantLock|Condition|ReadWriteLock|ReentrantReadWriteLock|StampedLock|AtomicBoolean|AtomicInteger|AtomicLong|AtomicReference|AtomicIntegerArray|AtomicLongArray|AtomicReferenceArray|AtomicMarkableReference|AtomicStampedReference|LongAdder|LongAccumulator|DoubleAdder|DoubleAccumulator|CountDownLatch|CyclicBarrier|Phaser|Semaphore|Exchanger|ThreadLocal|InheritableThreadLocal|ConcurrentMap|ConcurrentNavigableMap|BlockingQueue|BlockingDeque|TransferQueue|CopyOnWriteArrayList|CopyOnWriteArraySet|ConcurrentSkipListSet|ConcurrentHashMap|ConcurrentSkipListMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|ArrayBlockingQueue|LinkedBlockingQueue|PriorityBlockingQueue|SynchronousQueue|LinkedTransferQueue|DelayQueue|LinkedBlockingDeque|ThreadGroup|Executor|ExecutorService|Executors|ThreadPoolExecutor|ScheduledThreadPoolExecutor|RejectedExecutionHandler|ThreadFactory|ForkJoinPool|ForkJoinTask|RecursiveTask|RecursiveAction|TimeUnit|Duration|Instant|ScopedValue|StructuredTaskScope|ShutdownOnFailure|ShutdownOnSuccess|Subtask|Continuation|ContinuationScope|List|Map|Set|ArrayList|HashMap|Vector|Hashtable|Queue|LinkedList|Supplier|IntStream|ManagementFactory|ThreadMXBean)\b/g;
+      esc = esc.replace(types, m => `<span class="tok-type">${m}</span>`);
+
+      esc = esc.replace(/\b(\d+[Ldf]?)\b/g, m => `<span class="tok-num">${m}</span>`);
+      esc = esc.replace(/___TOK_(\d+)___/g, (_, idx) => placeholders[Number(idx)]);
+      return esc;
+    }
+
+    function codeBlock(title, code) {
+      const id = 'code_' + Math.random().toString(36).slice(2, 9);
+      return `
+        <div class="code-shell rounded-xl overflow-hidden shadow-lg my-3">
+          <div class="px-3.5 py-2 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              <span class="text-xs font-mono text-slate-400 ml-1">${title}</span>
+            </div>
+            <button onclick="copyCode('${id}')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition">Copy</button>
+          </div>
+          <pre id="${id}" class="p-3.5 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto text-slate-200"><code>${highlightJava(code.trim())}</code></pre>
+        </div>
+      `;
+    }
+
+    async function copyCode(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const text = el.innerText;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (!copied) throw new Error('Clipboard unavailable');
+        }
+        showToast('Java কোড ক্লিপবোর্ডে কপি হয়েছে!');
+      } catch (e) {
+        showToast('কপি করা সম্ভব হয়নি — কোড সিলেক্ট করে কপি করুন');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      setTimeout(() => { t.style.opacity = '0'; }, 1800);
+    }
+
+    function slideHeader(badge, title, subtitle) {
+      return `
+        <div class="mb-5">
+          <span class="badge-pill inline-block text-[11px] font-mono px-2.5 py-0.5 rounded-full mb-2">${badge}</span>
+          <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">${title}</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // COMPLETE 30 SLIDES (COVER + ALL 11 CHAPTERS IN BANGLA-ENGLISH MIXED FORMAT)
+    // =========================================================================
+    const SLIDES = [
+      // ==================== SLIDE 01: COVER ====================
+      {
+        chapter: "Introduction & Session Overview",
+        chapterShort: "Welcome",
+        isCover: true,
+        title: "Thread & Concurrency in Java",
+        subtitle: "Processor Hardware Architecture থেকে আধুনিক Java 21–24+ Virtual Threads, Scoped Values এবং Structured Concurrency পর্যন্ত পূর্ণাঙ্গ গাইড।",
+        keywords: "Cover Welcome Md. Al Amin Software Engineer L-2 Shadhin Lab LLC Java Threads & Concurrency",
+        render: () => `
+          <div class="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-slate-900/95 via-indigo-950/35 to-slate-950/95 p-6 sm:p-10 shadow-2xl">
+            <div class="pointer-events-none absolute -top-28 -right-28 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-28 -left-28 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+            <div class="relative flex flex-wrap items-center gap-2.5 mb-6">
+              <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-mono font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                DEEP-DIVE
+              </span>
+              <span class="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-mono">
+                Java 8 → Java 21–24+
+              </span>
+              <span class="px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs">
+                11 Chapters • 30 Interactive Slides
+              </span>
+            </div>
+
+            <div class="relative max-w-4xl mb-8">
+              <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight tracking-tight">
+                Java Multithreading &amp; Concurrency
+                <span class="block mt-2 bg-gradient-to-r from-indigo-400 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
+                  Technical Knowledge-Sharing
+                </span>
+              </h1>
+              <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+                CPU-এর অভ্যন্তরীণ কার্যপদ্ধতি, Thread Lifecycle, Synchronization, Lock ও Atomic APIs, Concurrent Collections, Executor Framework, CompletableFuture, এবং Project Loom Virtual Threads ও Structured Concurrency-এর ব্যবহারিক বিশ্লেষণ।
+              </p>
+            </div>
+
+            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <div class="lg:col-span-5 rounded-2xl bg-slate-950/85 border border-indigo-500/35 p-5 sm:p-6 flex flex-col justify-between shadow-xl">
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-widest text-indigo-400 mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                    PRESENTER / AUTHOR
+                  </div>
+
+                  <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-500 p-[2px] shrink-0 shadow-lg shadow-indigo-950/60">
+                      <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center font-mono font-bold text-lg text-white">
+                        MA
+                      </div>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[11px] text-slate-400">Name</div>
+                      <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight truncate">Md. Al Amin</h2>
+                    </div>
+                  </div>
+
+                  <div class="mt-5 space-y-2.5 text-xs sm:text-sm">
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+                      <span class="text-slate-400">Designation</span>
+                      <span class="font-semibold text-sky-300 text-right">Software Engineer L-2</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+                      <span class="text-slate-400">Email</span>
+                      <span class="font-semibold text-emerald-300 text-right">webclubrony@gmail.com</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+                      <span class="text-slate-400">Phone Number</span>
+                      <span class="font-semibold text-emerald-300 text-right">+8801750349979</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-800/80">
+                  <button onclick="goToSlide(1)" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-indigo-950/70 transition transform active:scale-[0.99]">
+                    <span>Start Presentation</span>
+                    <span class="font-mono text-lg">→</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 rounded-2xl bg-slate-900/65 border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-100">11-Chapter Presentation Outline</h3>
+                    <span class="text-[11px] font-mono text-slate-400">Click to Jump</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <button onclick="goToSlide(1)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">01</span>
+                      <span class="text-slate-200 truncate">CPU: The Brain of the Computer</span>
+                    </button>
+                    <button onclick="goToSlide(5)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">02</span>
+                      <span class="text-slate-200 truncate">Threads: Units of Execution</span>
+                    </button>
+                    <button onclick="goToSlide(8)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">03</span>
+                      <span class="text-slate-200 truncate">Thread Control &amp; Synchronization</span>
+                    </button>
+                    <button onclick="goToSlide(10)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">04</span>
+                      <span class="text-slate-200 truncate">Inter-Thread Communication</span>
+                    </button>
+                    <button onclick="goToSlide(12)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">05</span>
+                      <span class="text-slate-200 truncate">Lock &amp; Atomic APIs</span>
+                    </button>
+                    <button onclick="goToSlide(15)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">06</span>
+                      <span class="text-slate-200 truncate">Advance Thread Coordination</span>
+                    </button>
+                    <button onclick="goToSlide(17)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">07</span>
+                      <span class="text-slate-200 truncate">ThreadLocal &amp; Concurrent Collections</span>
+                    </button>
+                    <button onclick="goToSlide(20)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">08</span>
+                      <span class="text-slate-200 truncate">ThreadGroup &amp; Executor Framework</span>
+                    </button>
+                    <button onclick="goToSlide(23)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">09</span>
+                      <span class="text-slate-200 truncate">CompletableFuture Async Programming</span>
+                    </button>
+                    <button onclick="goToSlide(25)" class="text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">10</span>
+                      <span class="text-slate-200 truncate">Virtual Thread (Project Loom)</span>
+                    </button>
+                    <button onclick="goToSlide(27)" class="sm:col-span-2 text-left p-2.5 rounded-xl bg-slate-950/80 hover:bg-indigo-950/50 border border-slate-800/90 hover:border-indigo-500/40 transition flex items-center gap-2.5">
+                      <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">11</span>
+                      <span class="text-slate-200 truncate">Scoped Values এবং Structured Concurrency</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span>Keyboard Navigation: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">→</kbd> বা <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">Space</kbd> চাপুন</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 02: CHAPTER 01.1 ====================
+      {
+        chapter: "Chapter 01 • CPU: The Brain of the Computer",
+        chapterShort: "CPU & Fetch-Decode-Execute",
+        title: "CPU Core Components এবং Fetch-Decode-Execute Cycle",
+        subtitle: "Processor hardware architecture এবং instruction execute করার মৌলিক ধাপসমূহ।",
+        keywords: "CPU Components: ALU, CU, Registers, and Cache | Fetch–Decode–Execute Cycle",
+        render: () => `
+          ${slideHeader("CHAPTER 01 • SLIDE 02", "CPU Core Components এবং Fetch-Decode-Execute Cycle", "Processor hardware architecture এবং instruction execute করার মৌলিক ধাপসমূহ।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-base font-bold text-indigo-300 mb-3 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-xs font-mono">১.১</span> CPU এবং এর প্রধান উপাদানসমূহ
+              </h3>
+              <div class="space-y-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div class="font-semibold text-sky-400">Control Unit (CU)</div>
+                  <p class="text-slate-300 text-xs mt-1 leading-relaxed">Memory থেকে Instruction আনে, Decode করে এবং ALU, Registers ও Buses-এর মধ্যে Data প্রবাহ নিয়ন্ত্রণ করে।</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div class="font-semibold text-emerald-400">Arithmetic Logic Unit (ALU)</div>
+                  <p class="text-slate-300 text-xs mt-1 leading-relaxed">সকল Arithmetic হিসাব (+, -, *, /) এবং যৌক্তিক তুলনা (AND, OR, XOR, ==, &lt;) Complete করে।</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div class="font-semibold text-amber-400">Registers</div>
+                  <p class="text-slate-300 text-xs mt-1 leading-relaxed">CPU Core-এর ভিতরে থাকা ultra-fast temporary memory (&lt;1 nanosecond): <span class="code-inline">PC</span> (Program Counter), <span class="code-inline">IR</span> (Instruction Register), <span class="code-inline">MAR/MDR</span>।</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div class="font-semibold text-purple-400">Clock ও Internal Buses</div>
+                  <p class="text-slate-300 text-xs mt-1 leading-relaxed">System Block প্রতি Second বিলিয়ন পালস তৈরি করে (যেমন: 4.5 GHz) এবং Address, Data ও Control বাস সংকেত বহন করে।</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-bold text-emerald-300 mb-3 flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-xs font-mono">১.২</span> Fetch–Decode–Execute Cycle
+                </h3>
+                <div class="space-y-3 text-sm">
+                  <div class="p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-500/30">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-indigo-300">1. FETCH</span>
+                      <span class="text-[11px] font-mono text-slate-400">PC → MAR → Memory → MDR → IR</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1">Program Counter (PC) নির্দেশিত ঠিকানা থেকে পরবর্তী Machine Instruction আনা হয় এবং PC Update করা হয়।</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/30">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-sky-300">2. DECODE</span>
+                      <span class="text-[11px] font-mono text-slate-400">Opcode &amp; Operands</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1">Control Unit Binary Instruction বিশ্লেষণ করে কোন Operation করতে হবে এবং কোন Registers/Memory লাগবে তা নির্ধারণ করে।</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-emerald-300">3. EXECUTE &amp; WRITEBACK</span>
+                      <span class="text-[11px] font-mono text-slate-400">ALU / Load-Store / Branch</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1">ALU Arithmetic/Logical কাজ Complete করে, Memory Bit/Byte হয় এবং Result Registers বা Cache-এ Store হয়।</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200">
+                <b>Concurrency তাৎপর্য:</b> আধুনিক CPU-তে Instruction Pipelining, Out-of-Order Execution এবং Multiple Cores কাজ করে—যার ফলে High-Level Java কোড হার্ডওয়্যার স্তরে Reorder এবং Cache-এ Buffered হতে পারে।
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 03: CHAPTER 01.2 ====================
+      {
+        chapter: "Chapter 01 • CPU: The Brain of the Computer",
+        chapterShort: "CPU Cache & MESI Protocol",
+        title: "CPU Cache Hierarchy (L1, L2, L3) ও Cache Coherence",
+        subtitle: "কেন CPU Cache প্রয়োজন এবং Multi-Core Systemে Memory Visibility problem কীভাবে তৈরি হয়।",
+        keywords: "L1 L2 L3 Cache Latency Cache Line False Sharing MESI Protocol Volatile",
+        render: () => `
+          ${slideHeader("CHAPTER 01 • SLIDE 03", "CPU Cache Hierarchy (L1, L2, L3) ও Cache Coherence", "Memory Wall problem সমাধান, Cache Line এবং MESI Coherence Protocol-এর ভূমিকা।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-base font-bold text-sky-300 mb-3">Memory Hierarchy &amp; Access Latency</h3>
+              <table class="cmp-table w-full text-xs rounded-xl overflow-hidden">
+                <thead>
+                  <tr>
+                    <th>Storage Level</th>
+                    <th>Typical Size</th>
+                    <th>Latency</th>
+                    <th>Scope</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold text-emerald-300">CPU Registers</td>
+                    <td>~Bytes – KB</td>
+                    <td class="font-mono">~0.3 ns (1 cycle)</td>
+                    <td>Per Hardware Thread</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-sky-300">L1 Cache (I/D)</td>
+                    <td>32 KB – 64 KB</td>
+                    <td class="font-mono">~1 ns (3–4 cycles)</td>
+                    <td>Per Core (Private)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-indigo-300">L2 Cache</td>
+                    <td>256 KB – 2 MB</td>
+                    <td class="font-mono">~4 ns (10–14 cycles)</td>
+                    <td>Per Core (Private)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-purple-300">L3 Cache (LLC)</td>
+                    <td>8 MB – 64+ MB</td>
+                    <td class="font-mono">~15 ns (40–50 cycles)</td>
+                    <td>Shared Across Cores</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-rose-300">Main Memory (RAM)</td>
+                    <td>8 GB – 256+ GB</td>
+                    <td class="font-mono">~60–100 ns</td>
+                    <td>System-Wide Shared</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+                CPU মূল Memory থেকে এক বাইট করে ডাটা আনে না; বরং সাধারণত <b>64-byte Cache Line</b> ব্লক আকারে ডাটা লোড করে।
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-amber-300">MESI Protocol ও False Sharing</h3>
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1.5">
+                <div class="font-semibold text-indigo-300">MESI Cache Coherence States:</div>
+                <ul class="list-disc pl-4 text-slate-300 space-y-1">
+                  <li><b>Modified (M):</b> শুধু বর্তমান Core-এর Cache-এ পরিবর্তিত মান আছে; RAM পুরনো।</li>
+                  <li><b>Exclusive (E):</b> শুধু বর্তমান Core-এ আছে এবং RAM-এর সাথে মিলে গেছে।</li>
+                  <li><b>Shared (S):</b> একাধিক Core-এর Cache-এ একই Read-Only কপি আছে।</li>
+                  <li><b>Invalid (I):</b> অন্য Core ডাটা Update করায় এই Cache Line বাতিল হয়েছে।</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-950/35 border border-rose-500/30 text-xs">
+                <div class="font-semibold text-rose-300 mb-1">False Sharing কি?</div>
+                <p class="text-slate-300 leading-relaxed">দুটি আলাদা ভেরিয়েবল যদি একই 64-byte Cache Line-এ থাকে এবং ভিন্ন ভিন্ন Core-এ থাকা দুটি Thread সেগুলো Update করে, তবে অকারণে পুরো Cache Line বারবার Invalidate হয়। Java-তে <span class="code-inline">@Contended</span> বা Padding দিয়ে এটি এড়ানো হয়।</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 04: CHAPTER 01.3 ====================
+      {
+        chapter: "Chapter 01 • CPU: The Brain of the Computer",
+        chapterShort: "Multi-Core, Hyper-Threading & Context Switch",
+        title: "Multi-Core, SMT (Hyper-Threading) ও Context Switching",
+        subtitle: "OS Scheduler কীভাবে একাধিক Thread-কে সীমিত CPU Core-এ চালায় এবং এর খরচ কত।",
+        keywords: "Multi-Core Hyper-Threading SMT Time Slicing Preemptive Scheduling Context Switch",
+        render: () => `
+          ${slideHeader("CHAPTER 01 • SLIDE 04", "Multi-Core, SMT (Hyper-Threading) ও Context Switching", "Physical Cores বনাম Logical Processors এবং Context Switch Overhead বিশ্লেষণ।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-indigo-300">Physical Core vs Hyper-Threading (SMT)</h3>
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+                <div class="font-semibold text-emerald-300">Multi-Core Processor</div>
+                <p class="text-slate-300 mt-1">একটি চিপের ভেতরে একাধিক স্বতন্ত্র Execution Core থাকে (প্রতিটির নিজস্ব ALU, CU এবং L1/L2 Cache থাকে), যা প্রকৃত Parallel Execution দেয়।</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+                <div class="font-semibold text-sky-300">Simultaneous Multithreading (SMT / Hyper-Threading)</div>
+                <p class="text-slate-300 mt-1">একটি Physical Core-এ দুটি Architectural State (Registers + PC) রাখা হয়। যখন একটি Thread Cache Miss-এর জন্য অপেক্ষা করে, তখন অন্য Logical Thread ALU ব্যবহার করে (~15–30% থ্রুপুট বৃদ্ধি)।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-xs text-indigo-200 font-mono">
+                Runtime.getRuntime().availableProcessors() // Logical CPUs রিটার্ন করে
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-rose-300">Context Switching-এর অভ্যন্তরীণ খরচ</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                যখন OS Preemptive Scheduler একটি Thread থামিয়ে অন্য Thread চালায়, তখন নিচের কাজগুলো করতে হয়:
+              </p>
+              <ol class="list-decimal pl-5 text-xs text-slate-300 space-y-1.5">
+                <li>User Mode থেকে Kernel Mode-এ পরিবর্তন (System Call / Interrupt)।</li>
+                <li>বর্তমান Thread-এর Registers, Program Counter ও Stack Pointer সংরক্ষণ (PCB/TCB-তে)।</li>
+                <li>নতুন Thread-এর Register State লোড করা।</li>
+                <li><b>Indirect Cost:</b> L1/L2 Cache ও TLB (Translation Lookaside Buffer) Cold হয়ে যাওয়ায় Cache Miss বেড়ে যাওয়া।</li>
+              </ol>
+              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs text-emerald-200">
+                <b>মূল শিক্ষা:</b> হাজার হাজার Platform Thread তৈরি করলে CPU প্রকৃত কাজের চেয়ে Context Switching-এ বেশি সময় নষ্ট করে।
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 05: CHAPTER 01.4 ====================
+      {
+        chapter: "Chapter 01 • CPU: The Brain of the Computer",
+        chapterShort: "Concurrency vs Parallelism & JMM",
+        title: "Concurrency vs Parallelism এবং Java Memory Model (JMM)",
+        subtitle: "কাজের গঠন বনাম কাজের সম্পাদন, এবং Happens-Before সম্পর্কের ভিত্তি।",
+        keywords: "Concurrency Parallelism Java Memory Model JMM Happens-Before Reordering",
+        render: () => `
+          ${slideHeader("CHAPTER 01 • SLIDE 05", "Concurrency vs Parallelism এবং Java Memory Model (JMM)", "Rob Pike-এর সংজ্ঞা এবং JVM কীভাবে Hardware Memory ঝামেলা থেকে কোডকে সুরক্ষা দেয়।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-sky-300">Concurrency vs Parallelism</h3>
+              <div class="p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-xs">
+                <div class="font-bold text-indigo-300">Concurrency (Dealing with lots of things at once)</div>
+                <p class="text-slate-300 mt-1">একাধিক Task-এর অগ্রগতি সমান্তরাল বা Time-Sliced উপায়ে পরিচালনা করার ডিজাইন কাঠামো। এটি Single-Core CPU-তেও সম্ভব।</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs">
+                <div class="font-bold text-emerald-300">Parallelism (Doing lots of things at once)</div>
+                <p class="text-slate-300 mt-1">একই মুহূর্তে (Simultaneously) একাধিক CPU Core-এ একাধিক Instruction চালানো। এর জন্য Multi-Core হার্ডওয়্যার আবশ্যক।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300">
+                <b>Amdahl's Law:</b> প্রোগ্রামের যতটুকু অংশ Sequential থাকবে, তার ওপর ভিত্তি করে সর্বোচ্চ Parallel Speedup সীমাবদ্ধ হয়।
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-amber-300">Java Memory Model (JMM — JSR-133)</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                JMM নির্ধারণ করে কখন একটি Thread-এর লেখা মান অন্য Thread দেখতে পাবে (<b>Visibility</b>), এবং কোন অপারেশনগুলো Reorder করা যাবে না (<b>Ordering</b>)।
+              </p>
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1.5">
+                <div class="font-semibold text-emerald-300">প্রধান Happens-Before Guarantees:</div>
+                <ul class="list-disc pl-4 text-slate-300 space-y-1">
+                  <li><b>Monitor Lock Rule:</b> <span class="code-inline">unlock()</span> happens-before পরবর্তী <span class="code-inline">lock()</span>।</li>
+                  <li><b>Volatile Variable Rule:</b> <span class="code-inline">volatile</span> write happens-before পরবর্তী read।</li>
+                  <li><b>Thread Start Rule:</b> <span class="code-inline">thread.start()</span> happens-before নতুন Thread-এর যেকোনো কাজ।</li>
+                  <li><b>Thread Join Rule:</b> Thread-এর সব কাজ happens-before <span class="code-inline">thread.join()</span> রিটার্ন।</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 06: CHAPTER 02.1 ====================
+      {
+        chapter: "Chapter 02 • Threads: Units of Execution",
+        chapterShort: "Process vs Thread & Memory",
+        title: "Process বনাম Thread এবং JVM Memory Architecture",
+        subtitle: "একই Process-এর Thread-গুলো কী কী শেয়ার করে এবং কী কী নিজস্ব রাখে।",
+        keywords: "Process vs Thread Heap Metaspace JVM Stack Program Counter Native Stack",
+        render: () => `
+          ${slideHeader("CHAPTER 02 • SLIDE 06", "Process বনাম Thread এবং JVM Memory Architecture", "Isolation বনাম Lightweight Sharing এবং JVM Runtime Data Areas।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-base font-bold text-indigo-300 mb-3">Process vs Thread তুলনা</h3>
+              <table class="cmp-table w-full text-xs rounded-xl overflow-hidden">
+                <thead>
+                  <tr>
+                    <th>বৈশিষ্ট্য</th>
+                    <th>Process</th>
+                    <th>Thread (Platform)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold">Memory Space</td>
+                    <td>সম্পূর্ণ আলাদা Virtual Address Space</td>
+                    <td>একই Process-এর Heap ও Metaspace শেয়ার করে</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Creation Cost</td>
+                    <td>ভারী (OS Fork/Spawn, উচ্চ RAM)</td>
+                    <td>তুলনামূলক হালকা (~1 MB default stack)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Communication</td>
+                    <td>IPC (Pipes, Sockets, Shared Memory)</td>
+                    <td>সরাসরি Shared Objects ও Variables</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Fault Isolation</td>
+                    <td>একটি ক্র্যাশ করলে অন্যটি নিরাপদ থাকে</td>
+                    <td>Uncaught Error পুরো JVM থামাতে পারে</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-emerald-300">JVM Runtime Data Areas</h3>
+              <div class="p-3.5 rounded-xl bg-emerald-950/35 border border-emerald-500/30 text-xs">
+                <div class="font-bold text-emerald-300">Shared Across All Threads (Thread-Safety প্রয়োজন):</div>
+                <ul class="list-disc pl-4 text-slate-300 mt-1 space-y-1">
+                  <li><b>Heap Memory:</b> সকল Object এবং Instance Variables এখানে থাকে।</li>
+                  <li><b>Metaspace:</b> Class Metadata, Static Variables ও Bytecode থাকে।</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-sky-950/35 border border-sky-500/30 text-xs">
+                <div class="font-bold text-sky-300">Private Per Thread (স্বভাবতই Thread-Safe):</div>
+                <ul class="list-disc pl-4 text-slate-300 mt-1 space-y-1">
+                  <li><b>JVM Stack:</b> প্রতিটি Method Call-এর Stack Frame, Local Variables ও Object References।</li>
+                  <li><b>PC Register:</b> বর্তমান Thread কোন Bytecode Instruction চালাচ্ছে তার ঠিকানা।</li>
+                  <li><b>Native Method Stack:</b> JNI (C/C++) কল পরিচালনার জন্য।</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 07: CHAPTER 02.2 ====================
+      {
+        chapter: "Chapter 02 • Threads: Units of Execution",
+        chapterShort: "Creating Threads in Java",
+        title: "Java-তে Thread তৈরির ৪টি উপায়",
+        subtitle: "Thread class, Runnable, Callable + Future এবং Modern Java 21 Thread.ofPlatform() API।",
+        keywords: "extends Thread implements Runnable Callable Future Thread.ofPlatform start vs run",
+        render: () => `
+          ${slideHeader("CHAPTER 02 • SLIDE 07", "Java-তে Thread তৈরির ৪টি উপায়", "Task ও Execution Mechanism আলাদা রাখার গুরুত্ব এবং start() বনাম run() পার্থক্য।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div>
+              ${codeBlock("ThreadCreationDemo.java", `
+// ১. Runnable (Recommended: Task আলাদা রাখে)
+Runnable task = () -> System.out.println("Running on: " + Thread.currentThread().getName());
+Thread t1 = new Thread(task, "worker-1");
+t1.start(); // নতুন Call Stack তৈরি করে
+
+// ২. Java 21+ Builder API
+Thread t2 = Thread.ofPlatform()
+    .name("order-worker-", 1)
+    .daemon(false)
+    .start(task);
+
+// ৩. Callable + FutureTask (Return value + Checked Exception)
+FutureTask<Integer> futureTask = new FutureTask<>(() -> 40 + 2);
+new Thread(futureTask).start();
+Integer result = futureTask.get(); // 42
+              `)}
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-amber-300">গুরুত্বপূর্ণ নিয়ম ও Best Practices</h3>
+              <div class="p-3.5 rounded-xl bg-rose-950/35 border border-rose-500/30 text-xs">
+                <div class="font-bold text-rose-300">t.start() বনাম t.run()</div>
+                <p class="text-slate-300 mt-1 leading-relaxed"><span class="code-inline">t.start()</span> OS-এর মাধ্যমে নতুন Native Thread তৈরি করে আলাদা Stack-এ <span class="code-inline">run()</span> চালায়। সরাসরি <span class="code-inline">t.run()</span> কল করলে কোনো নতুন Thread তৈরি হয় না—বর্তমান Thread-এই সাধারণ মেথডের মতো চলে!</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1.5">
+                <div class="font-semibold text-sky-300">User Thread vs Daemon Thread:</div>
+                <p class="text-slate-300">যতক্ষণ অন্তত একটি <b>User (Non-Daemon) Thread</b> জীবিত থাকে, JVM বন্ধ হয় না। সব User Thread শেষ হলে JVM সব <b>Daemon Thread</b> (যেমন GC, Background Cleaner) হঠাৎ বন্ধ করে exit করে।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-xs text-indigo-200">
+                <b>গুরুত্বপূর্ণ:</b> একই Thread অবজেক্টে দুবার <span class="code-inline">start()</span> কল করলে <span class="code-inline">IllegalThreadStateException</span> থ্রো হয়।
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 08: CHAPTER 02.3 ====================
+      {
+        chapter: "Chapter 02 • Threads: Units of Execution",
+        chapterShort: "Thread Lifecycle (6 States)",
+        title: "Java Thread Lifecycle (java.lang.Thread.State)",
+        subtitle: "NEW থেকে TERMINATED পর্যন্ত ৬টি স্টেট এবং প্রতিটি ট্রানজিশনের ট্রিগার।",
+        keywords: "NEW RUNNABLE BLOCKED WAITING TIMED_WAITING TERMINATED Thread.State",
+        render: () => `
+          ${slideHeader("CHAPTER 02 • SLIDE 08", "Java Thread Lifecycle (java.lang.Thread.State)", "JVM-এর দৃষ্টিতে একটি Thread কোন ৬টি অবস্থায় থাকতে পারে এবং কীভাবে স্টেট পরিবর্তন হয়।")}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-slate-400">
+              <div class="font-mono text-xs font-bold text-slate-300">1. NEW</div>
+              <p class="text-xs text-slate-300 mt-1.5">Thread অবজেক্ট তৈরি হয়েছে (<span class="code-inline">new Thread()</span>), কিন্তু এখনো <span class="code-inline">start()</span> কল করা হয়নি।</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-400">
+              <div class="font-mono text-xs font-bold text-emerald-300">2. RUNNABLE</div>
+              <p class="text-xs text-slate-300 mt-1.5"><span class="code-inline">start()</span> কল করার পর JVM-এ প্রস্তুত। এটি বর্তমানে CPU-তে চলছে অথবা OS Scheduler-এর Ready Queue-তে অপেক্ষমান।</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-400">
+              <div class="font-mono text-xs font-bold text-rose-300">3. BLOCKED</div>
+              <p class="text-xs text-slate-300 mt-1.5">অন্য Thread-এর দখলে থাকা <span class="code-inline">synchronized</span> Monitor Lock পাওয়ার জন্য Entry Set-এ অপেক্ষা করছে।</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-400">
+              <div class="font-mono text-xs font-bold text-amber-300">4. WAITING</div>
+              <p class="text-xs text-slate-300 mt-1.5">সময়সীমাহীন অপেক্ষা: <span class="code-inline">obj.wait()</span>, <span class="code-inline">t.join()</span>, বা <span class="code-inline">LockSupport.park()</span> কল করার ফলে।</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-sky-400">
+              <div class="font-mono text-xs font-bold text-sky-300">5. TIMED_WAITING</div>
+              <p class="text-xs text-slate-300 mt-1.5">নির্দিষ্ট সময়ের জন্য অপেক্ষা: <span class="code-inline">Thread.sleep(ms)</span>, <span class="code-inline">wait(ms)</span>, <span class="code-inline">join(ms)</span>, বা <span class="code-inline">parkNanos()</span>।</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-purple-400">
+              <div class="font-mono text-xs font-bold text-purple-300">6. TERMINATED</div>
+              <p class="text-xs text-slate-300 mt-1.5"><span class="code-inline">run()</span> মেথড স্বাভাবিকভাবে শেষ হয়েছে অথবা Uncaught Exception-এর কারণে বন্ধ হয়েছে।</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 mt-4 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <b class="text-indigo-300">BLOCKED vs WAITING পার্থক্য:</b> <span class="code-inline">BLOCKED</span> মানে শুধু Intrinsic Monitor Lock প্রবেশের অপেক্ষা; আর <span class="code-inline">WAITING</span> মানে স্বেচ্ছায় <span class="code-inline">wait()</span>, <span class="code-inline">join()</span> বা <span class="code-inline">Lock.lock()</span> (LockSupport) দিয়ে অন্য সিগন্যালের অপেক্ষা।
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 09: CHAPTER 03.1 ====================
+      {
+        chapter: "Chapter 03 • Thread Control & Synchronization",
+        chapterShort: "Thread Control & Interruption",
+        title: "Thread Control Methods এবং Cooperative Interruption",
+        subtitle: "sleep(), join(), yield() এবং কেন stop() বাতিল করে interrupt() ব্যবহার করা হয়।",
+        keywords: "sleep join yield interrupt isInterrupted InterruptedException Cooperative Cancellation",
+        render: () => `
+          ${slideHeader("CHAPTER 03 • SLIDE 09", "Thread Control Methods এবং Cooperative Interruption", "নিরাপদভাবে Thread থামানো এবং InterruptedException সঠিকভাবে হ্যান্ডেল করার নিয়ম।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-2.5 text-xs">
+              <h3 class="text-base font-bold text-sky-300 mb-2">প্রধান Thread Control Methods</h3>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span class="font-mono font-bold text-emerald-300">Thread.sleep(Duration)</span>
+                <p class="text-slate-300 mt-1">বর্তমান Thread-কে নির্দিষ্ট সময় বিরতি দেয়; তবে <b>কোনো Monitor Lock ছাড়ে না</b>।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span class="font-mono font-bold text-indigo-300">otherThread.join()</span>
+                <p class="text-slate-300 mt-1">অন্য Thread-এর কাজ শেষ না হওয়া পর্যন্ত বর্তমান Thread-কে <span class="code-inline">WAITING</span> অবস্থায় রাখে।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span class="font-mono font-bold text-amber-300">Thread.yield()</span>
+                <p class="text-slate-300 mt-1">OS Scheduler-কে ইঙ্গিত দেয় যে বর্তমান Thread CPU ছাড়তে প্রস্তুত (তবে OS এটি উপেক্ষা করতে পারে)।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/30">
+                <span class="font-mono font-bold text-rose-300">Cooperative Interruption</span>
+                <p class="text-slate-300 mt-1"><span class="code-inline">t.interrupt()</span> শুধু একটি boolean flag সেট করে। Blocking মেথড (<span class="code-inline">sleep</span>/<span class="code-inline">wait</span>) চললে তা <span class="code-inline">InterruptedException</span> থ্রো করে এবং flag রিসেট করে দেয়!</p>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("GracefulInterruptWorker.java", `
+public class GracefulWorker implements Runnable {
+    @Override
+    public void run() {
+        while (!Thread.currentThread().isInterrupted()) {
+            try {
+                // কাজ এবং ব্লকিং অপারেশন
+                Thread.sleep(200);
+            } catch (InterruptedException e) {
+                // Exception ধরলে JVM interrupt flag ক্লিয়ার করে দেয়!
+                // তাই উপরের স্তরকে জানাতে পুনরায় interrupt() কল করুন:
+                Thread.currentThread().interrupt();
+                break; // রিসোর্স ক্লিনআপ করে লুপ থেকে বের হন
+            }
+        }
+        System.out.println("Worker safely stopped.");
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 10: CHAPTER 03.2 ====================
+      {
+        chapter: "Chapter 03 • Thread Control & Synchronization",
+        chapterShort: "Race Condition, synchronized & volatile",
+        title: "Race Condition, Intrinsic Lock (synchronized) এবং volatile",
+        subtitle: "Atomicity, Visibility ও Ordering problemর সমাধান এবং Monitor Lock-এর অভ্যন্তরীণ গঠন।",
+        keywords: "Race Condition Check-Then-Act synchronized Monitor Lock volatile",
+        render: () => `
+          ${slideHeader("CHAPTER 03 • SLIDE 10", "Race Condition, Intrinsic Lock (synchronized) এবং volatile", "কেন count++ Thread-Safe নয় এবং synchronized বনাম volatile কখন ব্যবহার করবেন।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-rose-300">Concurrency-র ৩টি মৌলিক ঝুঁকি</h3>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-amber-300">1. Atomicity Violation (Race Condition)</div>
+                <p class="text-slate-300 mt-1"><span class="code-inline">count++</span> আসলে ৩টি আলাদা ধাপ: Read → Increment → Write। দুটি Thread একসাথে চালালে একটি Update হারিয়ে যায় (Lost Update)।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-sky-300">2. Visibility Problem</div>
+                <p class="text-slate-300 mt-1">এক Thread-এর Update করা মান CPU Cache-এ আটকে থাকলে অন্য Thread পুরনো মান দেখতে পায়।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-purple-300">3. Instruction Reordering</div>
+                <p class="text-slate-300 mt-1">JIT Compiler এবং CPU পারফরম্যান্স বাড়াতে স্বাধীন ইন্সট্রাকশন আগে-পরে চালাতে পারে।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30">
+                <b class="text-emerald-300">synchronized vs volatile:</b><br/>
+                <span class="code-inline">volatile</span> শুধু <b>Visibility + Ordering</b> দেয় (Compound operation নিরাপদ নয়)।<br/>
+                <span class="code-inline">synchronized</span> <b>Atomicity + Visibility + Ordering</b> তিনটিই নিশ্চিত করে।
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("MonitorAndVolatileDemo.java", `
+public class SafeCounter {
+    private int count = 0;
+    private final Object lock = new Object();
+
+    // Private Lock Object ব্যবহার করা Best Practice
+    public void increment() {
+        synchronized (lock) {
+            count++; // Atomic + Visible
+        }
+    }
+
+    public int get() {
+        synchronized (lock) {
+            return count;
+        }
+    }
+}
+
+// Single-writer flag-এর জন্য volatile যথেষ্ট
+class TaskRunner {
+    private volatile boolean running = true;
+    public void stop() { running = false; }
+    public void run() {
+        while (running) { /* কাজ চলবে */ }
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 11: CHAPTER 04.1 ====================
+      {
+        chapter: "Chapter 04 • Inter-Thread Communication",
+        chapterShort: "wait(), notify() & Guarded Blocks",
+        title: "Inter-Thread Communication: wait(), notify() ও notifyAll()",
+        subtitle: "Object Monitor-এর Entry Set ও Wait Set এবং Spurious Wakeup থেকে বাঁচার উপায়।",
+        keywords: "wait notify notifyAll IllegalMonitorStateException Spurious Wakeup Guarded Block",
+        render: () => `
+          ${slideHeader("CHAPTER 04 • SLIDE 11", "Inter-Thread Communication: wait(), notify() ও notifyAll()", "কেন wait/notify Object ক্লাসে থাকে এবং কেন সর্বদা while লুপের ভেতরে wait() কল করতে হয়।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-indigo-300">Object Monitor-এর দুটি Queue</h3>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-rose-300">1. Entry Set (Lock Acquisition Queue)</div>
+                <p class="text-slate-300 mt-1">যারা <span class="code-inline">synchronized</span> ব্লকে ঢোকার জন্য Lock পাওয়ার অপেক্ষায় (<span class="code-inline">BLOCKED</span>) আছে।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-amber-300">2. Wait Set (Condition Wait Queue)</div>
+                <p class="text-slate-300 mt-1">যারা <span class="code-inline">obj.wait()</span> কল করে স্বেচ্ছায় Lock ছেড়ে দিয়েছে এবং <span class="code-inline">WAITING</span> অবস্থায় সিগন্যালের অপেক্ষা করছে।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 space-y-1">
+                <div><b>নিয়ম ১:</b> Lock না নিয়ে <span class="code-inline">wait()</span>/<span class="code-inline">notify()</span> কল করলে <span class="code-inline">IllegalMonitorStateException</span> হয়।</div>
+                <div><b>নিয়ম ২:</b> কখনো <span class="code-inline">if</span> দিয়ে নয়, সর্বদা <span class="code-inline">while (!condition)</span> দিয়ে <span class="code-inline">wait()</span> কল করুন (Spurious Wakeup এড়াতে)।</div>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("BoundedBufferWaitNotify.java", `
+public class BoundedBuffer<T> {
+    private final Queue<T> queue = new LinkedList<>();
+    private final int capacity;
+
+    public BoundedBuffer(int capacity) { this.capacity = capacity; }
+
+    public synchronized void put(T item) throws InterruptedException {
+        while (queue.size() == capacity) {
+            wait(); // Lock ছেড়ে Wait Set-এ যাবে
+        }
+        queue.add(item);
+        notifyAll(); // অপেক্ষমাণ Consumer-দের জাগাবে
+    }
+
+    public synchronized T take() throws InterruptedException {
+        while (queue.isEmpty()) {
+            wait(); // ডাটা না আসা পর্যন্ত অপেক্ষা
+        }
+        T item = queue.remove();
+        notifyAll(); // অপেক্ষমাণ Producer-দের জাগাবে
+        return item;
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 12: CHAPTER 04.2 ====================
+      {
+        chapter: "Chapter 04 • Inter-Thread Communication",
+        chapterShort: "Deadlock, Livelock & Starvation",
+        title: "Concurrency Liveness Hazards: Deadlock, Livelock ও Starvation",
+        subtitle: "Coffman-এর ৪টি শর্ত, Deadlock প্রতিরোধ কৌশল এবং Thread Dump দিয়ে শনাক্তকরণ।",
+        keywords: "Deadlock Livelock Starvation Coffman Conditions Lock Ordering jstack ThreadMXBean",
+        render: () => `
+          ${slideHeader("CHAPTER 04 • SLIDE 12", "Concurrency Liveness Hazards: Deadlock, Livelock ও Starvation", "System থমকে যাওয়ার কারণসমূহ এবং প্রোডাকশনে সেগুলো সমাধানের উপায়।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-rose-300">Coffman-এর ৪টি শর্ত (Deadlock-এর জন্য সবগুলো লাগবে)</h3>
+              <ol class="list-decimal pl-5 text-slate-300 space-y-1.5">
+                <li><b>Mutual Exclusion:</b> রিসোর্স একবারে একটি Thread ব্যবহার করতে পারবে।</li>
+                <li><b>Hold and Wait:</b> একটি Lock ধরে রেখে অন্য Lock-এর জন্য অপেক্ষা করা।</li>
+                <li><b>No Preemption:</b> জোর করে কারো কাছ থেকে Lock কেড়ে নেওয়া যাবে না।</li>
+                <li><b>Circular Wait:</b> T1 অপেক্ষা করছে T2-এর জন্য, আর T2 অপেক্ষা করছে T1-এর জন্য।</li>
+              </ol>
+
+              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30 space-y-1">
+                <div class="font-bold text-emerald-300">প্রতিরোধের সেরা ৩ উপায়:</div>
+                <p class="text-slate-300">১. <b>Global Lock Ordering:</b> সব Thread একই ক্রমে (যেমন <span class="code-inline">System.identityHashCode</span> বা ID অনুসারে) Lock নেবে।</p>
+                <p class="text-slate-300">২. <b>Timeout Lock:</b> <span class="code-inline">lock.tryLock(timeout)</span> ব্যবহার করে ব্যর্থ হলে রোলব্যাক করা।</p>
+                <p class="text-slate-300">৩. <b>Open Calls:</b> Lock ধরে রাখা অবস্থায় বাইরের মেথড কল না করা।</p>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-amber-300">Livelock vs Starvation &amp; Detection</h3>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-sky-300">Livelock</div>
+                <p class="text-slate-300 mt-1">Thread-গুলো <span class="code-inline">BLOCKED</span> নয়, বরং একে অপরকে জায়গা দিতে গিয়ে ক্রমাগত স্টেট বদলাচ্ছে কিন্তু কোনো কাজ এগোচ্ছে না (Randomized Backoff দিয়ে সমাধান হয়)।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-purple-300">Starvation</div>
+                <p class="text-slate-300 mt-1">উচ্চ অগ্রাধিকার বা লোভী Thread-এর কারণে কোনো Thread দীর্ঘক্ষণ CPU বা Lock না পাওয়া (Fair Lock দিয়ে সমাধান হয়)।</p>
+              </div>
+              ${codeBlock("DeadlockDetector.java", `
+ThreadMXBean bean = ManagementFactory.getThreadMXBean();
+long[] deadlockedIds = bean.findDeadlockedThreads();
+if (deadlockedIds != null) {
+    System.err.println("Deadlock detected! Count: " + deadlockedIds.length);
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 13: CHAPTER 05.1 ====================
+      {
+        chapter: "Chapter 05 • Lock & Atomic APIs",
+        chapterShort: "ReentrantLock & Condition",
+        title: "Explicit Locking: ReentrantLock এবং Condition API",
+        subtitle: "synchronized-এর সীমাবদ্ধতা দূর করে Fair Lock, tryLock, lockInterruptibly এবং Multiple Conditions।",
+        keywords: "ReentrantLock Fair Lock tryLock lockInterruptibly Condition await signal",
+        render: () => `
+          ${slideHeader("CHAPTER 05 • SLIDE 13", "Explicit Locking: ReentrantLock এবং Condition API", "java.util.concurrent.locks প্যাকেজের মাধ্যমে সূক্ষ্ম ও নিরাপদ লক নিয়ন্ত্রণ।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-2.5 text-xs">
+              <h3 class="text-base font-bold text-sky-300">synchronized-এর চেয়ে ReentrantLock-এর সুবিধা</h3>
+              <ul class="list-disc pl-4 text-slate-300 space-y-2">
+                <li><b>Non-Blocking Attempt:</b> <span class="code-inline">tryLock()</span> বা <span class="code-inline">tryLock(time, unit)</span> দিয়ে নির্দিষ্ট সময় পর হাল ছেড়ে দেওয়া যায়।</li>
+                <li><b>Interruptible Lock Wait:</b> <span class="code-inline">lockInterruptibly()</span> অপেক্ষমাণ অবস্থায় <span class="code-inline">interrupt()</span> সাড়া দেয়।</li>
+                <li><b>Fairness Policy:</b> <span class="code-inline">new ReentrantLock(true)</span> FIFO ক্রমে দীর্ঘক্ষণ অপেক্ষমাণ Thread-কে আগে সুযোগ দেয় (Starvation কমায়, তবে থ্রুপুট কিছুটা কমে)।</li>
+                <li><b>Multiple Wait-Sets:</b> একটি Lock-এর অধীনে একাধিক <span class="code-inline">Condition</span> (যেমন <span class="code-inline">notFull</span>, <span class="code-inline">notEmpty</span>) তৈরি করা যায়।</li>
+              </ul>
+              <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/30 text-rose-200">
+                <b>সতর্কতা:</b> <span class="code-inline">unlock()</span> সর্বদা <span class="code-inline">finally</span> ব্লকে রাখতে হবে, নতুবা Exception হলে Lock চিরতরে আটকে থাকবে।
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("ReentrantLockConditionDemo.java", `
+public class SmartQueue<T> {
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition notFull  = lock.newCondition();
+    private final Condition notEmpty = lock.newCondition();
+    private final Queue<T> items = new LinkedList<>();
+    private final int max = 10;
+
+    public void enqueue(T item) throws InterruptedException {
+        lock.lock();
+        try {
+            while (items.size() == max) {
+                notFull.await(); // শুধু Producer-দের জন্য wait-set
+            }
+            items.add(item);
+            notEmpty.signal(); // শুধু একটি Consumer-কে জাগাবে
+        } finally {
+            lock.unlock();
+        }
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 14: CHAPTER 05.2 ====================
+      {
+        chapter: "Chapter 05 • Lock & Atomic APIs",
+        chapterShort: "ReadWriteLock & StampedLock",
+        title: "ReadWriteLock এবং Optimistic StampedLock",
+        subtitle: "Read-Heavy Systemে কনকারেন্সি বহুগুণ বাড়ানোর কৌশল।",
+        keywords: "ReentrantReadWriteLock StampedLock tryOptimisticRead validate",
+        render: () => `
+          ${slideHeader("CHAPTER 05 • SLIDE 14", "ReadWriteLock এবং Optimistic StampedLock", "একাধিক Reader-কে একসাথে চলার সুযোগ দিয়ে Read-Heavy Systemের পারফরম্যান্স বৃদ্ধি।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-indigo-300">ReentrantReadWriteLock নিয়মাবলি</h3>
+              <ul class="list-disc pl-4 text-slate-300 space-y-1.5">
+                <li><b>Read Lock (Shared):</b> কোনো Writer না থাকলে অসংখ্য Reader একসাথে Read Lock নিতে পারে।</li>
+                <li><b>Write Lock (Exclusive):</b> Write Lock নিতে হলে কোনো Reader বা অন্য Writer থাকা চলবে না।</li>
+                <li><b>Lock Downgrading:</b> Write Lock ধরে রেখে Read Lock নেওয়া যায়, তারপর Write Lock ছাড়া যায় (কিন্তু Read থেকে Write Upgrade সরাসরি সম্ভব নয়—Deadlock হয়)।</li>
+              </ul>
+              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30">
+                <div class="font-bold text-emerald-300">StampedLock (Java 8+)</div>
+                <p class="text-slate-300 mt-1">এটি Reentrant নয়, তবে <b>Optimistic Reading</b> সাপোর্ট করে—যেখানে Reader কোনো Lock না নিয়েই ডাটা পড়ে এবং শেষে <span class="code-inline">validate(stamp)</span> দিয়ে যাচাই করে এর মাঝে কোনো Write হয়েছে কিনা!</p>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("StampedLockPoint.java", `
+public class Point {
+    private double x, y;
+    private final StampedLock sl = new StampedLock();
+
+    public void move(double deltaX, double deltaY) {
+        long stamp = sl.writeLock();
+        try {
+            x += deltaX;
+            y += deltaY;
+        } finally {
+            sl.unlockWrite(stamp);
+        }
+    }
+
+    public double distanceFromOrigin() {
+        long stamp = sl.tryOptimisticRead(); // কোনো Lock নেই!
+        double currentX = x, currentY = y;
+        if (!sl.validate(stamp)) { // এর মাঝে Write হলে Fallback
+            stamp = sl.readLock();
+            try {
+                currentX = x; currentY = y;
+            } finally {
+                sl.unlockRead(stamp);
+            }
+        }
+        return Math.hypot(currentX, currentY);
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 15: CHAPTER 05.3 ====================
+      {
+        chapter: "Chapter 05 • Lock & Atomic APIs",
+        chapterShort: "Atomic APIs, CAS & LongAdder",
+        title: "Lock-Free Programming: Atomic APIs, CAS এবং LongAdder",
+        subtitle: "Compare-And-Swap (CAS) হার্ডওয়্যার ইন্সট্রাকশন, ABA Problem এবং High-Contention Counter।",
+        keywords: "AtomicInteger AtomicReference CAS Compare-And-Swap ABA AtomicStampedReference LongAdder",
+        render: () => `
+          ${slideHeader("CHAPTER 05 • SLIDE 15", "Lock-Free Programming: Atomic APIs, CAS এবং LongAdder", "Thread Suspend না করেই CPU-এর Atomic Hardware Instruction দিয়ে কনকারেন্ট Update।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-emerald-300">CAS (Compare-And-Swap) কীভাবে কাজ করে?</h3>
+              <p class="text-slate-300 leading-relaxed">
+                CAS ৩টি মান নেয়: <span class="code-inline">(Memory Location V, Expected Old Value A, New Value B)</span>। CPU একক Atomic ইন্সট্রাকশনে (যেমন x86 <span class="code-inline">LOCK CMPXCHG</span>) যাচাই করে <span class="code-inline">V == A</span> হলে <span class="code-inline">V = B</span> করে। ব্যর্থ হলে লুপে পুনরায় চেষ্টা করে।
+              </p>
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200">
+                <b>ABA Problem:</b> মান A থেকে B হয়ে আবার A হলে সাধারণ CAS বুঝতে পারে না পরিবর্তন হয়েছে। সমাধান: <span class="code-inline">AtomicStampedReference</span> (Value + Version Stamp)।
+              </div>
+              <div class="p-3 rounded-xl bg-sky-950/35 border border-sky-500/30">
+                <b class="text-sky-300">AtomicLong vs LongAdder:</b><br/>
+                উচ্চ Contention-এ <span class="code-inline">AtomicLong</span>-এ CAS Retry বেড়ে যায়। <span class="code-inline">LongAdder</span> একাধিক অভ্যন্তরীণ <span class="code-inline">Cell[]</span>-এ ভাগ করে যোগ করে এবং <span class="code-inline">sum()</span> কল করলে মোট যোগফল দেয় (Metrics/Counters-এর জন্য সেরা)।
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("AtomicAndLongAdderDemo.java", `
+AtomicInteger seq = new AtomicInteger(100);
+int next = seq.updateAndGet(prev -> prev + 5); // Lock-free CAS
+
+// ABA-Safe Reference
+AtomicStampedReference<String> ref =
+    new AtomicStampedReference<>("INIT", 1);
+int[] stampHolder = new int[1];
+String current = ref.get(stampHolder);
+ref.compareAndSet(current, "UPDATED", stampHolder[0], stampHolder[0] + 1);
+
+// High-Throughput Metrics Counter
+LongAdder requestCounter = new LongAdder();
+requestCounter.increment();
+long totalRequests = requestCounter.sum();
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 16: CHAPTER 06.1 ====================
+      {
+        chapter: "Chapter 06 • Advance Thread Coordination",
+        chapterShort: "CountDownLatch & CyclicBarrier",
+        title: "Thread Coordination: CountDownLatch বনাম CyclicBarrier",
+        subtitle: "এক বা একাধিক Thread-কে নির্দিষ্ট ইভেন্ট বা মিটিং পয়েন্টে সমন্বয় করার টুলস।",
+        keywords: "CountDownLatch CyclicBarrier await countDown Reusable Generation",
+        render: () => `
+          ${slideHeader("CHAPTER 06 • SLIDE 16", "Thread Coordination: CountDownLatch বনাম CyclicBarrier", "One-shot গেট বনাম পুনরায় ব্যবহারযোগ্য মিটিং পয়েন্ট।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-base font-bold text-indigo-300 mb-3">তুলনামূলক বিশ্লেষণ</h3>
+              <table class="cmp-table w-full text-xs rounded-xl overflow-hidden">
+                <thead>
+                  <tr>
+                    <th>বৈশিষ্ট্য</th>
+                    <th>CountDownLatch</th>
+                    <th>CyclicBarrier</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold">Reusability</td>
+                    <td><b>One-time:</b> Count 0 হলে আর রিসেট হয় না</td>
+                    <td><b>Reusable:</b> সব Thread পৌঁছালে স্বয়ংক্রিয়ভাবে রিসেট হয়</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Waiting Role</td>
+                    <td>Main/Coordinator Thread অপেক্ষা করে; Worker-রা <span class="code-inline">countDown()</span> করে</td>
+                    <td>সব Worker Thread নিজেরাই একে অপরের জন্য <span class="code-inline">await()</span> করে</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Barrier Action</td>
+                    <td>নেই</td>
+                    <td>সবাই পৌঁছালে একটি <span class="code-inline">Runnable</span> অ্যাকশন চালানো যায়</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Use Case</td>
+                    <td>Application Startup, Microservice Health Check</td>
+                    <td>Parallel Matrix/Simulation Phases</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              ${codeBlock("LatchAndBarrierDemo.java", `
+// 1. CountDownLatch: ৩টি সার্ভিস রেডি হওয়া পর্যন্ত অপেক্ষা
+CountDownLatch startupLatch = new CountDownLatch(3);
+// প্রতিটি সার্ভিস রেডি হলে: startupLatch.countDown();
+startupLatch.await(5, TimeUnit.SECONDS); // সব রেডি হলে তবেই এগোবে
+
+// 2. CyclicBarrier: ৩টি Worker প্রতি ধাপে একত্রিত হবে
+CyclicBarrier barrier = new CyclicBarrier(3,
+    () -> System.out.println("=== Phase Completed! Moving to next ==="));
+
+Runnable phaseWorker = () -> {
+    try {
+        // Phase 1 কাজ...
+        barrier.await(); // ৩ জনই এখানে না আসা পর্যন্ত অপেক্ষা
+        // Phase 2 কাজ...
+        barrier.await(); // Barrier পুনরায় ব্যবহৃত হলো!
+    } catch (Exception e) { Thread.currentThread().interrupt(); }
+};
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 17: CHAPTER 06.2 ====================
+      {
+        chapter: "Chapter 06 • Advance Thread Coordination",
+        chapterShort: "Semaphore, Phaser & Exchanger",
+        title: "Semaphore, Phaser এবং Exchanger",
+        subtitle: "Permit-ভিত্তিক Throttling, Dynamic Multi-Phase Barrier এবং Two-Thread Data Swap।",
+        keywords: "Semaphore acquire release Phaser Exchanger Throttling Rate Limit",
+        render: () => `
+          ${slideHeader("CHAPTER 06 • SLIDE 17", "Semaphore, Phaser এবং Exchanger", "সীমিত রিসোর্স নিয়ন্ত্রণ এবং ডায়নামিক ফেজ সিনক্রোনাইজেশন।")}
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+            <div class="glass-card rounded-2xl p-4 space-y-2">
+              <div class="font-bold text-sm text-emerald-300">1. Semaphore</div>
+              <p class="text-slate-300 leading-relaxed">একসাথে সর্বোচ্চ <b>N</b> সংখ্যক Thread-কে কোনো রিসোর্স (যেমন DB Connection Pool বা External API Rate Limit) ব্যবহারের অনুমতি (Permits) দেয়।</p>
+              <div class="p-2.5 rounded-lg bg-slate-900/80 font-mono text-[11px] text-sky-300">
+                Semaphore sem = new Semaphore(5, true);<br/>
+                sem.acquire();<br/>
+                try { callExternalApi(); }<br/>
+                finally { sem.release(); }
+              </div>
+              <p class="text-slate-400">নোট: যে Thread <span class="code-inline">acquire()</span> করেছে, অন্য Thread-ও <span class="code-inline">release()</span> করতে পারে (কোনো Ownership নেই)।</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 space-y-2">
+              <div class="font-bold text-sm text-indigo-300">2. Phaser (Java 7+)</div>
+              <p class="text-slate-300 leading-relaxed">CyclicBarrier ও CountDownLatch-এর সমন্বিত ও নমনীয় সংস্করণ—যেখানে রানটাইমে <span class="code-inline">register()</span> এবং <span class="code-inline">arriveAndDeregister()</span> করে অংশগ্রহণকারীর সংখ্যা বাড়ানো-কমানো যায়।</p>
+              <div class="p-2.5 rounded-lg bg-slate-900/80 font-mono text-[11px] text-indigo-300">
+                Phaser phaser = new Phaser(1);<br/>
+                phaser.register();<br/>
+                phaser.arriveAndAwaitAdvance();<br/>
+                phaser.arriveAndDeregister();
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 space-y-2">
+              <div class="font-bold text-sm text-amber-300">3. Exchanger&lt;V&gt;</div>
+              <p class="text-slate-300 leading-relaxed">দুটি Thread-এর জন্য একটি Rendezvous Point তৈরি করে, যেখানে উভয় Thread <span class="code-inline">exchange(data)</span> কল করে নিরাপদে একে অপরের সাথে অবজেক্ট অদল-বদল করে।</p>
+              <div class="p-2.5 rounded-lg bg-slate-900/80 font-mono text-[11px] text-amber-300">
+                Exchanger&lt;Buffer&gt; ex = new Exchanger&lt;&gt;();<br/>
+                // Producer fills buffer, swaps empty:<br/>
+                buf = ex.exchange(buf);
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 18: CHAPTER 07.1 ====================
+      {
+        chapter: "Chapter 07 • ThreadLocal & Concurrent Collections",
+        chapterShort: "ThreadLocal & Memory Leak Prevention",
+        title: "ThreadLocal, InheritableThreadLocal এবং Memory Leak ঝুঁকি",
+        subtitle: "Thread-Confinement প্যাটার্ন, ThreadLocalMap-এর WeakReference এবং Thread Pool-এ remove()-এর গুরুত্ব।",
+        keywords: "ThreadLocal InheritableThreadLocal ThreadLocalMap WeakReference Memory Leak remove",
+        render: () => `
+          ${slideHeader("CHAPTER 07 • SLIDE 18", "ThreadLocal, InheritableThreadLocal এবং Memory Leak ঝুঁকি", "প্রতিটি Thread-এর নিজস্ব কনটেক্সট সংরক্ষণ এবং Thread Pool-এ সম্ভাব্য Memory লিক প্রতিরোধ।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-sky-300">অভ্যন্তরীণ গঠন ও Memory Leak কেন হয়?</h3>
+              <p class="text-slate-300 leading-relaxed">
+                প্রতিটি <span class="code-inline">Thread</span> অবজেক্টের ভেতরে একটি <span class="code-inline">ThreadLocalMap</span> থাকে। এর <b>Key</b> হলো <span class="code-inline">WeakReference&lt;ThreadLocal&gt;</span>, কিন্তু <b>Value</b> হলো <b>Strong Reference</b>!
+              </p>
+              <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/30 text-rose-200 space-y-1">
+                <div class="font-bold">Thread Pool-এ কেন এটি বিপজ্জনক?</div>
+                <p>Thread Pool-এর Worker Thread কখনো মারা যায় না; তা পুনরায় ব্যবহৃত হয়। রিকোয়েস্ট শেষে <span class="code-inline">remove()</span> কল না করলে:</p>
+                <p>১. পুরনো বড় Value অবজেক্ট GC হতে পারে না (<b>Memory Leak</b>)।</p>
+                <p>২. পরবর্তী ইউজারের রিকোয়েস্টে আগের ইউজারের ডাটা লিক হতে পারে (<b>Security Bug</b>)।</p>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("RequestContextHolder.java", `
+public class RequestContext {
+    private static final ThreadLocal<String> CORRELATION_ID =
+        ThreadLocal.withInitial(() -> "N/A");
+
+    public static void set(String id) { CORRELATION_ID.set(id); }
+    public static String get() { return CORRELATION_ID.get(); }
+
+    // অত্যন্ত জরুরি: finally ব্লকে অবশ্যই কল করতে হবে
+    public static void clear() { CORRELATION_ID.remove(); }
+}
+
+// ব্যবহারের সঠিক নিয়ম:
+try {
+    RequestContext.set("REQ-98231");
+    processOrder();
+} finally {
+    RequestContext.clear(); // বাধ্যতামূলক ক্লিনআপ
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 19: CHAPTER 07.2 ====================
+      {
+        chapter: "Chapter 07 • ThreadLocal & Concurrent Collections",
+        chapterShort: "ConcurrentHashMap & CopyOnWrite",
+        title: "Concurrent Collections: ConcurrentHashMap ও CopyOnWriteArrayList",
+        subtitle: "Synchronized Wrapper বনাম Lock-Striping / CAS এবং Weakly Consistent Iterators।",
+        keywords: "ConcurrentHashMap CopyOnWriteArrayList ConcurrentSkipListMap Weakly Consistent Iterator",
+        render: () => `
+          ${slideHeader("CHAPTER 07 • SLIDE 19", "Concurrent Collections: ConcurrentHashMap ও CopyOnWriteArrayList", "Legacy Synchronized Collections-এর সীমাবদ্ধতা এবং আধুনিক High-Concurrency কালেকশন।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-emerald-300">ConcurrentHashMap (Java 8+ Architecture)</h3>
+              <ul class="list-disc pl-4 text-slate-300 space-y-1.5">
+                <li><b>Node-Level Locking + CAS:</b> পুরো ম্যাপ লক না করে ফাঁকা Bucket-এ <b>CAS</b> এবং সংঘর্ষ হলে শুধু সেই Bucket-এর প্রথম Node-এ <span class="code-inline">synchronized</span> ব্যবহার করে।</li>
+                <li><b>Lock-Free Reads:</b> <span class="code-inline">get()</span> অপারেশনে কোনো লক লাগে না (<span class="code-inline">volatile</span> Node fields ব্যবহার করে)।</li>
+                <li><b>Null নিষিদ্ধ:</b> <span class="code-inline">null</span> key বা value রাখা যায় না (অস্পষ্টতা এড়াতে)।</li>
+                <li><b>Weakly Consistent Iterator:</b> <span class="code-inline">ConcurrentModificationException</span> থ্রো করে না।</li>
+              </ul>
+              <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30">
+                <b class="text-indigo-300">CopyOnWriteArrayList:</b> প্রতিবার Write করলে পুরো Array কপি হয়; কিন্তু Read সম্পূর্ণ Lock-Free। তাই <b>99% Read, 1% Write</b> (যেমন Event Listeners)-এর জন্য আদর্শ।
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("ConcurrentMapAtomicOps.java", `
+ConcurrentHashMap<String, LongAdder> apiHits = new ConcurrentHashMap<>();
+
+// ভুল পদ্ধতি (Non-atomic check-then-act):
+// if (!map.containsKey(k)) map.put(k, ...);
+
+// সঠিক ও Atomic পদ্ধতি:
+apiHits.computeIfAbsent("/api/orders", k -> new LongAdder()).increment();
+
+// অন্যান্য Atomic Map Operations:
+ConcurrentHashMap<String, Integer> scores = new ConcurrentHashMap<>();
+scores.merge("teamA", 10, Integer::sum);
+scores.computeIfPresent("teamA", (k, v) -> v + 5);
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 20: CHAPTER 07.3 ====================
+      {
+        chapter: "Chapter 07 • ThreadLocal & Concurrent Collections",
+        chapterShort: "BlockingQueue Implementations",
+        title: "BlockingQueue Implementations এবং Producer-Consumer Pipeline",
+        subtitle: "Backpressure ব্যবস্থাপনা এবং ৭টি প্রধান BlockingQueue-এর ব্যবহারক্ষেত্র।",
+        keywords: "BlockingQueue ArrayBlockingQueue LinkedBlockingQueue SynchronousQueue DelayQueue PriorityBlockingQueue",
+        render: () => `
+          ${slideHeader("CHAPTER 07 • SLIDE 20", "BlockingQueue Implementations এবং Producer-Consumer Pipeline", "Memory Exhaustion প্রতিরোধে Bounded Queue এবং সঠিক Queue নির্বাচন।")}
+          <div class="glass-card rounded-2xl p-5 mb-4">
+            <table class="cmp-table w-full text-xs rounded-xl overflow-hidden">
+              <thead>
+                <tr>
+                  <th>Implementation</th>
+                  <th>Capacity / Ordering</th>
+                  <th>Internal Mechanism</th>
+                  <th>Best Use Case</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-mono text-sky-300 font-semibold">ArrayBlockingQueue</td>
+                  <td>Bounded (Fixed) • FIFO</td>
+                  <td>Single ReentrantLock + Array</td>
+                  <td>Predictable memory footprint, strict backpressure</td>
+                </tr>
+                <tr>
+                  <td class="font-mono text-emerald-300 font-semibold">LinkedBlockingQueue</td>
+                  <td>Optional Bounded • FIFO</td>
+                  <td>Two Locks (<span class="code-inline">putLock</span> &amp; <span class="code-inline">takeLock</span>)</td>
+                  <td>High-throughput Producer-Consumer pipelines</td>
+                </tr>
+                <tr>
+                  <td class="font-mono text-indigo-300 font-semibold">SynchronousQueue</td>
+                  <td>Zero Capacity (0)</td>
+                  <td>Direct Thread-to-Thread Handoff</td>
+                  <td><span class="code-inline">Executors.newCachedThreadPool()</span></td>
+                </tr>
+                <tr>
+                  <td class="font-mono text-amber-300 font-semibold">PriorityBlockingQueue</td>
+                  <td>Unbounded • Priority</td>
+                  <td>Binary Heap + Single Lock</td>
+                  <td>Priority-based task scheduling</td>
+                </tr>
+                <tr>
+                  <td class="font-mono text-purple-300 font-semibold">DelayQueue</td>
+                  <td>Unbounded • Expiry Time</td>
+                  <td>PriorityQueue of <span class="code-inline">Delayed</span> items</td>
+                  <td>Cache eviction, Scheduled retry timers</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-rose-950/35 border border-rose-500/30 text-rose-200">
+              <b>Production Tip:</b> <span class="code-inline">new LinkedBlockingQueue&lt;&gt;()</span> ডিফল্টভাবে <span class="code-inline">Integer.MAX_VALUE</span> ক্যাপাসিটি নেয়। প্রোডাকশনে সর্বদা সুনির্দিষ্ট Bound দিন, নতুবা Producer দ্রুত হলে <b>OutOfMemoryError</b> হতে পারে।
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-950/35 border border-emerald-500/30 text-emerald-200">
+              <b>Method Behavior:</b> ব্লকিং চাইলে <span class="code-inline">put()</span> / <span class="code-inline">take()</span>, টাইমআউট চাইলে <span class="code-inline">offer(e, t, u)</span> / <span class="code-inline">poll(t, u)</span> ব্যবহার করুন।
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 21: CHAPTER 08.1 ====================
+      {
+        chapter: "Chapter 08 • ThreadGroup & Executor Framework",
+        chapterShort: "ThreadGroup & ExecutorService",
+        title: "Legacy ThreadGroup থেকে আধুনিক Executor Framework",
+        subtitle: "কেন ThreadGroup বাতিল হয়েছে এবং ExecutorService কীভাবে Task Submission ও Execution আলাদা করে।",
+        keywords: "ThreadGroup Executor ExecutorService Executors newFixedThreadPool newCachedThreadPool",
+        render: () => `
+          ${slideHeader("CHAPTER 08 • SLIDE 21", "Legacy ThreadGroup থেকে আধুনিক Executor Framework", "Thread Reuse, Lifecycle Management এবং Graceful Shutdown প্যাটার্ন।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-amber-300">কেন ThreadGroup এখন Legacy?</h3>
+              <p class="text-slate-300 leading-relaxed">
+                Java 1.0-এর <span class="code-inline">ThreadGroup</span> মূলত Applets-এর নিরাপত্তার জন্য তৈরি হয়েছিল। এর <span class="code-inline">activeCount()</span> কেবল অনুমান দেয় এবং <span class="code-inline">stop()</span>/<span class="code-inline">suspend()</span> মেথডগুলো অনিরাপদ হওয়ায় Deprecated। এর বদলে <b>ExecutorService</b> ব্যবহার করা হয়।
+              </p>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                <div class="font-bold text-sky-300">Executors Factory Methods ও সতর্কতা:</div>
+                <ul class="list-disc pl-4 text-slate-300 space-y-1">
+                  <li><span class="code-inline">newFixedThreadPool(n)</span>: Unbounded Queue ব্যবহার করে (OOM ঝুঁকি)।</li>
+                  <li><span class="code-inline">newCachedThreadPool()</span>: অসীম Thread তৈরি করতে পারে (CPU/RAM ঝুঁকি)।</li>
+                  <li><span class="code-inline">newSingleThreadExecutor()</span>: ক্রমানুসারে একের পর এক Task চালায়।</li>
+                  <li><span class="code-inline">newScheduledThreadPool(n)</span>: বিলম্বিত বা পর্যায়ক্রমিক কাজের জন্য।</li>
+                </ul>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("GracefulExecutorShutdown.java", `
+ExecutorService pool = Executors.newFixedThreadPool(4);
+try {
+    Future<String> f = pool.submit(() -> "Invoice #104 Generated");
+    System.out.println(f.get(2, TimeUnit.SECONDS));
+} finally {
+    // Oracle Recommended Two-Phase Shutdown:
+    pool.shutdown(); // নতুন Task নেওয়া বন্ধ করবে
+    try {
+        if (!pool.awaitTermination(10, TimeUnit.SECONDS)) {
+            pool.shutdownNow(); // চলমান Task-গুলো interrupt করবে
+        }
+    } catch (InterruptedException e) {
+        pool.shutdownNow();
+        Thread.currentThread().interrupt();
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 22: CHAPTER 08.2 ====================
+      {
+        chapter: "Chapter 08 • ThreadGroup & Executor Framework",
+        chapterShort: "ThreadPoolExecutor Internals",
+        title: "ThreadPoolExecutor-এর অভ্যন্তরীণ কার্যপ্রণালী ও Tuning",
+        subtitle: "corePoolSize, maximumPoolSize, workQueue এবং ৪টি Rejection Policy-এর ক্রম।",
+        keywords: "ThreadPoolExecutor corePoolSize maximumPoolSize RejectedExecutionHandler CallerRunsPolicy",
+        render: () => `
+          ${slideHeader("CHAPTER 08 • SLIDE 22", "ThreadPoolExecutor-এর অভ্যন্তরীণ কার্যপ্রণালী ও Tuning", "একটি নতুন Task সাবমিট হলে ThreadPoolExecutor ঠিক কোন ক্রমে সিদ্ধান্ত নেয়।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-indigo-300">Task Execution Decision Flow (গুরুত্বপূর্ণ!)</h3>
+              <ol class="list-decimal pl-5 text-slate-300 space-y-2">
+                <li>বর্তমান Worker সংখ্যা <span class="code-inline">&lt; corePoolSize</span> হলে → সাথে সাথে নতুন <b>Core Thread</b> তৈরি করে Task চালায়।</li>
+                <li><span class="code-inline">corePoolSize</span> পূর্ণ হলে → Task-টি <b>workQueue</b>-তে জমা রাখে।</li>
+                <li>Queue পূর্ণ হয়ে গেলে এবং Worker <span class="code-inline">&lt; maximumPoolSize</span> হলে → নতুন <b>Non-Core Thread</b> তৈরি করে।</li>
+                <li>Queue পূর্ণ এবং <span class="code-inline">maximumPoolSize</span>-ও পূর্ণ হলে → <b>RejectedExecutionHandler</b> ট্রিগার হয়!</li>
+              </ol>
+
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                <div class="font-bold text-emerald-300">৪টি Built-in Rejection Policies:</div>
+                <p class="text-slate-300">• <b>AbortPolicy (Default):</b> <span class="code-inline">RejectedExecutionException</span> থ্রো করে।</p>
+                <p class="text-slate-300">• <b>CallerRunsPolicy:</b> যে Thread সাবমিট করেছে সে নিজেই চালায় (Natural Backpressure!)।</p>
+                <p class="text-slate-300">• <b>DiscardPolicy:</b> নীরবে নতুন Task ফেলে দেয়।</p>
+                <p class="text-slate-300">• <b>DiscardOldestPolicy:</b> Queue-এর সবচেয়ে পুরনো Task ফেলে নতুনটি নেয়।</p>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("CustomThreadPoolConfig.java", `
+int cores = Runtime.getRuntime().availableProcessors();
+
+ThreadPoolExecutor customPool = new ThreadPoolExecutor(
+    cores,                          // corePoolSize
+    cores * 2,                      // maximumPoolSize
+    60L, TimeUnit.SECONDS,          // keepAliveTime
+    new ArrayBlockingQueue<>(500),  // Bounded Queue (OOM-Safe)
+    Thread.ofPlatform().name("payment-pool-", 1).factory(),
+    new ThreadPoolExecutor.CallerRunsPolicy() // Backpressure
+);
+
+// Pool Sizing Formula:
+// CPU-Bound: N_threads = N_cpu + 1
+// I/O-Bound: N_threads = N_cpu * (1 + WaitTime / ComputeTime)
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 23: CHAPTER 08.3 ====================
+      {
+        chapter: "Chapter 08 • ThreadGroup & Executor Framework",
+        chapterShort: "ForkJoinPool & Work-Stealing",
+        title: "ForkJoinPool এবং Work-Stealing Algorithm",
+        subtitle: "Divide-and-Conquer প্যারালালিজম এবং Deque-ভিত্তিক Work-Stealing মেকানিজম।",
+        keywords: "ForkJoinPool RecursiveTask RecursiveAction Work-Stealing Deque commonPool",
+        render: () => `
+          ${slideHeader("CHAPTER 08 • SLIDE 23", "ForkJoinPool এবং Work-Stealing Algorithm", "বড় CPU-Intensive কাজকে ছোট সাব-টাস্কে ভাগ করে সব Core ব্যস্ত রাখার কৌশল।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-purple-300">Work-Stealing কীভাবে কাজ করে?</h3>
+              <p class="text-slate-300 leading-relaxed">
+                সাধারণ ThreadPoolExecutor-এ সব Worker একটি Shared Queue নিয়ে প্রতিযোগিতা করে। কিন্তু <b>ForkJoinPool</b>-এ প্রতিটি Worker Thread-এর নিজস্ব Double-Ended Queue (<b>Deque</b>) থাকে:
+              </p>
+              <ul class="list-disc pl-4 text-slate-300 space-y-1.5">
+                <li>নিজের Deque-এর <b>Head (LIFO)</b> থেকে নিজের সাব-টাস্ক নেয় (Cache Locality ভালো থাকে)।</li>
+                <li>কোনো Worker অলস হয়ে পড়লে, সে অন্য ব্যস্ত Worker-এর Deque-এর <b>Tail (FIFO)</b> থেকে বড় কাজ চুরি (Steal) করে!</li>
+                <li>Java Parallel Streams এবং <span class="code-inline">CompletableFuture</span> ডিফল্টভাবে <span class="code-inline">ForkJoinPool.commonPool()</span> ব্যবহার করে।</li>
+              </ul>
+              <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/30 text-rose-200">
+                <b>সতর্কতা:</b> <span class="code-inline">commonPool()</span>-এ কখনো Blocking I/O (DB/HTTP call) চালাবেন না—এতে পুরো JVM-এর Parallel Streams থমকে যেতে পারে!
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("ParallelSumTask.java", `
+public class SumTask extends RecursiveTask<Long> {
+    private static final int THRESHOLD = 10_000;
+    private final long[] arr;
+    private final int start, end;
+
+    public SumTask(long[] arr, int start, int end) {
+        this.arr = arr; this.start = start; this.end = end;
+    }
+
+    @Override
+    protected Long compute() {
+        if (end - start <= THRESHOLD) {
+            long sum = 0;
+            for (int i = start; i < end; i++) sum += arr[i];
+            return sum;
+        }
+        int mid = (start + end) >>> 1;
+        SumTask left = new SumTask(arr, start, mid);
+        SumTask right = new SumTask(arr, mid, end);
+        left.fork();                  // Async সাবমিট
+        long rightRes = right.compute(); // বর্তমান Thread-এ রান
+        return rightRes + left.join();   // Result একত্রিত
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 24: CHAPTER 09.1 ====================
+      {
+        chapter: "Chapter 09 • CompletableFuture Async Programming",
+        chapterShort: "CompletableFuture Pipelines",
+        title: "CompletableFuture: Non-Blocking Async Pipelines",
+        subtitle: "Future-এর সীমাবদ্ধতা অতিক্রম করে supplyAsync, thenApply, thenCompose এবং Custom Executor।",
+        keywords: "CompletableFuture supplyAsync runAsync thenApply thenCompose thenAccept Async",
+        render: () => `
+          ${slideHeader("CHAPTER 09 • SLIDE 24", "CompletableFuture: Non-Blocking Async Pipelines", "Declarative উপায়ে একাধিক Asynchronous ধাপ চেইন করা।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-2.5 text-xs">
+              <h3 class="text-base font-bold text-sky-300">প্রধান Transformation Methods</h3>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span class="font-mono font-bold text-emerald-300">thenApply(fn)</span>
+                <p class="text-slate-300 mt-1">Stream-এর <span class="code-inline">map()</span>-এর মতো: আগের ধাপের Result নিয়ে সিঙ্ক্রোনাসভাবে নতুন মান রিটার্ন করে।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span class="font-mono font-bold text-indigo-300">thenCompose(fn)</span>
+                <p class="text-slate-300 mt-1">Stream-এর <span class="code-inline">flatMap()</span>-এর মতো: যদি ফাংশনটি নিজেই আরেকটি <span class="code-inline">CompletableFuture</span> রিটার্ন করে, তবে নেস্টেড Future এড়াতে এটি ব্যবহৃত হয়।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span class="font-mono font-bold text-amber-300">*Async(fn, customExecutor)</span>
+                <p class="text-slate-300 mt-1">I/O অপারেশনের জন্য সর্বদা দ্বিতীয় প্যারামিটারে নিজস্ব <span class="code-inline">Executor</span> পাস করুন।</p>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("OrderAsyncPipeline.java", `
+ExecutorService ioPool = Executors.newFixedThreadPool(8);
+
+CompletableFuture<String> receiptFuture =
+    CompletableFuture.supplyAsync(() -> fetchUser(42L), ioPool)
+        .thenComposeAsync(user -> createOrderAsync(user), ioPool)
+        .thenApply(order -> "Receipt #" + order.id())
+        .orTimeout(3, TimeUnit.SECONDS); // Java 9+ Timeout
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 25: CHAPTER 09.2 ====================
+      {
+        chapter: "Chapter 09 • CompletableFuture Async Programming",
+        chapterShort: "Combining & Exception Handling",
+        title: "Combining Futures এবং Async Exception Handling",
+        subtitle: "thenCombine, allOf, anyOf এবং exceptionally, handle, whenComplete-এর পার্থক্য।",
+        keywords: "thenCombine allOf anyOf exceptionally handle whenComplete completeOnTimeout",
+        render: () => `
+          ${slideHeader("CHAPTER 09 • SLIDE 25", "Combining Futures এবং Async Exception Handling", "একাধিক প্যারালাল API কল একত্রিত করা এবং Resilient Fallback ডিজাইন।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-2.5 text-xs">
+              <h3 class="text-base font-bold text-emerald-300">Combining &amp; Error Recovery</h3>
+              <ul class="list-disc pl-4 text-slate-300 space-y-1.5">
+                <li><b>thenCombine(f2, biFn):</b> দুটি স্বাধীন Future শেষ হলে উভয়ের Result মিলিয়ে নতুন মান তৈরি করে।</li>
+                <li><b>CompletableFuture.allOf(f1, f2, f3):</b> সবগুলো Future শেষ হওয়া পর্যন্ত অপেক্ষা করে (Return type <span class="code-inline">Void</span>)।</li>
+                <li><b>CompletableFuture.anyOf(f1, f2):</b> যেকোনো একটি আগে শেষ হলেই তার Result দেয়।</li>
+                <li><b>exceptionally(ex -&gt; fallback):</b> শুধু Exception ঘটলে বিকল্প মান রিটার্ন করে।</li>
+                <li><b>handle((res, ex) -&gt; ...):</b> সফলতা ও ব্যর্থতা—উভয় ক্ষেত্রেই চলে এবং Result রূপান্তর করতে পারে।</li>
+                <li><b>whenComplete((res, ex) -&gt; ...):</b> Logging/Metrics-এর জন্য; Result বা Exception পরিবর্তন করে না।</li>
+              </ul>
+            </div>
+
+            <div>
+              ${codeBlock("DashboardAggregator.java", `
+CompletableFuture<Profile> profileF =
+    CompletableFuture.supplyAsync(() -> loadProfile(uid), ioPool);
+CompletableFuture<Wallet> walletF =
+    CompletableFuture.supplyAsync(() -> loadWallet(uid), ioPool)
+        .completeOnTimeout(Wallet.empty(), 800, TimeUnit.MILLISECONDS);
+
+CompletableFuture<Dashboard> dashboardF = profileF
+    .thenCombine(walletF, Dashboard::new)
+    .handle((dash, ex) -> {
+        if (ex != null) {
+            log.error("Aggregation failed", ex);
+            return Dashboard.fallback();
+        }
+        return dash;
+    });
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 26: CHAPTER 10.1 ====================
+      {
+        chapter: "Chapter 10 • Virtual Thread (Project Loom)",
+        chapterShort: "Virtual Threads Architecture",
+        title: "Virtual Threads (Java 21 LTS): Project Loom বিপ্লব",
+        subtitle: "1:1 Platform Thread-এর সীমাবদ্ধতা ভেঙে M:N Scheduling এবং মিলিয়ন কনকারেন্ট টাস্ক।",
+        keywords: "Virtual Thread Project Loom Carrier Thread Continuation Mount Unmount newVirtualThreadPerTaskExecutor",
+        render: () => `
+          ${slideHeader("CHAPTER 10 • SLIDE 26", "Virtual Threads (Java 21 LTS): Project Loom বিপ্লব", "সহজ Blocking কোড লিখেই Reactive-মানের High-Throughput অর্জন।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-purple-300">Platform Thread vs Virtual Thread</h3>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="font-bold text-rose-300">Platform Thread (1:1 OS Thread)</div>
+                <p class="text-slate-300 mt-1">প্রতিটি Thread-এ ~1 MB Fixed Stack এবং OS Kernel Context Switch লাগে। ৫,০০০+ Thread হলেই RAM ও CPU চাপে পড়ে।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30">
+                <div class="font-bold text-emerald-300">Virtual Thread (M:N JVM-Managed)</div>
+                <p class="text-slate-300 mt-1">JVM-এর <span class="code-inline">ForkJoinPool</span>-এর অল্প কয়েকটি <b>Carrier Thread</b>-এর ওপর লক্ষ লক্ষ Virtual Thread চলে। যখন কোনো Virtual Thread Blocking I/O (Socket/JDBC)-তে পড়ে, JVM এর <b>Continuation Stack</b> Heap-এ রেখে Carrier Thread মুক্ত করে দেয় (<b>Unmount</b>)!</p>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-indigo-200">
+                <b>গুরুত্বপূর্ণ নিয়ম:</b> Virtual Thread কখনো <b>Pool করবেন না</b>! প্রতিটি টাস্কের জন্য নতুন Virtual Thread তৈরি করুন (<span class="code-inline">newVirtualThreadPerTaskExecutor()</span>)।
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("VirtualThreadScaleDemo.java", `
+// ১ লাখ কনকারেন্ট I/O টাস্ক মাত্র কয়েক মেগাবাইট RAM-এ!
+try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    IntStream.range(0, 100_000).forEach(i ->
+        executor.submit(() -> {
+            Thread.sleep(Duration.ofSeconds(1)); // Carrier Unmount হয়!
+            return i;
+        })
+    );
+} // AutoCloseable: সব টাস্ক শেষ না হওয়া পর্যন্ত অপেক্ষা করে
+
+// সরাসরি তৈরি:
+Thread vt = Thread.ofVirtual()
+    .name("vt-payment-", 1)
+    .start(() -> processGatewayCall());
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 27: CHAPTER 10.2 ====================
+      {
+        chapter: "Chapter 10 • Virtual Thread (Project Loom)",
+        chapterShort: "Thread Pinning & Java 24 JEP 491",
+        title: "Virtual Thread Pinning, ReentrantLock ও Java 24 (JEP 491)",
+        subtitle: "কখন Carrier Thread আটকে যায়, কীভাবে শনাক্ত করবেন এবং আধুনিক সমাধান।",
+        keywords: "Thread Pinning synchronized ReentrantLock jdk.tracePinnedThreads JEP 491 Java 24",
+        render: () => `
+          ${slideHeader("CHAPTER 10 • SLIDE 27", "Virtual Thread Pinning, ReentrantLock ও Java 24 (JEP 491)", "Virtual Thread ব্যবহারে পারফরম্যান্স বটলনেক এড়ানোর প্রোডাকশন গাইড।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-amber-300">Thread Pinning কী?</h3>
+              <p class="text-slate-300 leading-relaxed">
+                যখন একটি Virtual Thread Blocking অপারেশন করে কিন্তু তার Carrier Platform Thread থেকে Unmount হতে পারে না, তাকে <b>Pinning</b> বলে।
+              </p>
+              <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/30 space-y-1.5">
+                <div class="font-bold text-rose-300">Java 21-এ Pinning-এর ২টি প্রধান কারণ:</div>
+                <p class="text-slate-300">১. <span class="code-inline">synchronized</span> ব্লক বা মেথডের ভেতরে Blocking I/O চালানো।</p>
+                <p class="text-slate-300">২. Native Method (JNI) বা Foreign Function কল চলাকালীন ব্লক হওয়া।</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30 space-y-1">
+                <div class="font-bold text-emerald-300">সমাধান ও Java 24 Update:</div>
+                <p class="text-slate-300">• Java 21-এ দীর্ঘ I/O লকের জন্য <span class="code-inline">synchronized</span> বদলে <span class="code-inline">ReentrantLock</span> ব্যবহার করুন।</p>
+                <p class="text-slate-300">• <b>Java 24 (JEP 491):</b> <span class="code-inline">synchronized</span> ব্লকের ভেতরেও Virtual Thread এখন Carrier Unmount করতে পারে!</p>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("PinningSafeService.java", `
+// Java 21-এ Virtual Thread-Friendly Locking:
+public class ExternalTokenCache {
+    private final ReentrantLock lock = new ReentrantLock();
+    private String token;
+
+    public String getToken() {
+        lock.lock(); // Virtual Thread নিরাপদে Unmount হতে পারে
+        try {
+            if (token == null) {
+                token = fetchFromAuthServer(); // Network I/O
+            }
+            return token;
+        } finally {
+            lock.unlock();
+        }
+    }
+}
+// JVM Flag (Java 21): -Djdk.tracePinnedThreads=full
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 28: CHAPTER 11.1 ====================
+      {
+        chapter: "Chapter 11 • Scoped Values & Structured Concurrency",
+        chapterShort: "ScopedValue (Modern ThreadLocal)",
+        title: "ScopedValue: Virtual Threads যুগের নিরাপদ Context Sharing",
+        subtitle: "ThreadLocal-এর বদলে Immutable, Bounded-Lifetime এবং O(1) Inheritance মডেল।",
+        keywords: "ScopedValue ScopedValue.where run call ThreadLocal Immutability",
+        render: () => `
+          ${slideHeader("CHAPTER 11 • SLIDE 28", "ScopedValue: Virtual Threads যুগের নিরাপদ Context Sharing", "কেন লক্ষ লক্ষ Virtual Thread-এ ThreadLocal-এর পরিবর্তে ScopedValue ব্যবহার করা শ্রেয়।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-base font-bold text-purple-300 mb-3">ThreadLocal vs ScopedValue</h3>
+              <table class="cmp-table w-full text-xs rounded-xl overflow-hidden">
+                <thead>
+                  <tr>
+                    <th>বৈশিষ্ট্য</th>
+                    <th>ThreadLocal</th>
+                    <th>ScopedValue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold">Mutability</td>
+                    <td>Mutable (<span class="code-inline">set()</span> যেকোনো সময় বদলানো যায়)</td>
+                    <td><b>Immutable</b> (শুধু <span class="code-inline">where()</span> স্কোপে সেট হয়)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Lifetime</td>
+                    <td><span class="code-inline">remove()</span> না করা পর্যন্ত স্থায়ী (Leak ঝুঁকি)</td>
+                    <td>স্কোপ ব্লক শেষ হলেই <b>স্বয়ংক্রিয়ভাবে মুক্ত</b></td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Child Inheritance</td>
+                    <td><span class="code-inline">InheritableThreadLocal</span> পুরো ম্যাপ কপি করে</td>
+                    <td><span class="code-inline">StructuredTaskScope</span>-এ Zero-Copy শেয়ারিং</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              ${codeBlock("ScopedValueAuthDemo.java", `
+public class SecurityContext {
+    public static final ScopedValue<UserPrincipal> CURRENT_USER =
+        ScopedValue.newInstance();
+
+    public void handleRequest(UserPrincipal user) {
+        ScopedValue.where(CURRENT_USER, user).run(() -> {
+            // এই স্কোপ এবং এর ভেতরের সব মেথডে মানটি পাওয়া যাবে
+            auditLog();
+            processBusinessLogic();
+        }); // এখানে পৌঁছালে CURRENT_USER স্বয়ংক্রিয়ভাবে আনবাইন্ড!
+    }
+
+    private void auditLog() {
+        if (CURRENT_USER.isBound()) {
+            System.out.println("User: " + CURRENT_USER.get().username());
+        }
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 29: CHAPTER 11.2 ====================
+      {
+        chapter: "Chapter 11 • Scoped Values & Structured Concurrency",
+        chapterShort: "StructuredTaskScope",
+        title: "Structured Concurrency (StructuredTaskScope)",
+        subtitle: "Unstructured Thread Leak বন্ধ করে Parent-Child Task Lifecycle এক সুতোয় বাঁধা।",
+        keywords: "StructuredTaskScope ShutdownOnFailure ShutdownOnSuccess Subtask fork join",
+        render: () => `
+          ${slideHeader("CHAPTER 11 • SLIDE 29", "Structured Concurrency (StructuredTaskScope)", "একটি কাজ একাধিক সাব-টাস্কে ভাগ হলে তাদের জীবনচক্রও মূল ব্লকের ভেতরেই সীমাবদ্ধ থাকবে।")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+              <h3 class="text-base font-bold text-emerald-300">Unstructured Concurrency-র problem বনাম সমাধান</h3>
+              <p class="text-slate-300 leading-relaxed">
+                সাধারণ <span class="code-inline">ExecutorService</span>-এ দুটি সাব-টাস্ক চলার সময় প্রথমটি ব্যর্থ হলেও দ্বিতীয়টি অযথা চলতে থাকে (<b>Thread Leak</b>) এবং মূল Thread Interrupt হলে সাব-টাস্কগুলো তা জানতে পারে না।
+              </p>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-indigo-300">২টি প্রধান Built-in Policy:</div>
+                <p class="text-slate-300">• <b>ShutdownOnFailure (InvokeAll):</b> যেকোনো একটি Subtask ব্যর্থ হলে বাকি চলমান Subtask-গুলো সাথে সাথে Cancel করে Exception ছোড়ে।</p>
+                <p class="text-slate-300">• <b>ShutdownOnSuccess (InvokeAny):</b> যেকোনো একটি Subtask সফল হলেই তার Result নিয়ে বাকিগুলো Cancel করে দেয় (যেমন Multi-Mirror/Replica কল)।</p>
+              </div>
+            </div>
+
+            <div>
+              ${codeBlock("StructuredOrderAggregation.java", `
+OrderSummary loadSummary(long userId) throws Exception {
+    try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
+        Subtask<User> userTask   = scope.fork(() -> fetchUser(userId));
+        Subtask<List<Order>> ord = scope.fork(() -> fetchOrders(userId));
+
+        scope.join()            // সব Subtask শেষ বা ব্যর্থ হওয়া পর্যন্ত অপেক্ষা
+             .throwIfFailed();  // একটি ব্যর্থ হলে অন্যটি স্বয়ংক্রিয় Cancel!
+
+        return new OrderSummary(userTask.get(), ord.get());
+    }
+}
+              `)}
+            </div>
+          </div>
+        `
+      },
+
+      // ==================== SLIDE 30: SUMMARY & DECISION MATRIX ====================
+      {
+        chapter: "Chapter 11 • Scoped Values & Structured Concurrency",
+        chapterShort: "Summary & Decision Matrix",
+        title: "Architecture Decision Matrix & Production Best Practices",
+        subtitle: "কোন পরিস্থিতিতে কোন Concurrency Tool নির্বাচন করবেন তার চূড়ান্ত গাইডলাইন।",
+        keywords: "Summary Decision Matrix Best Practices Virtual Threads ExecutorService CompletableFuture",
+        render: () => `
+          ${slideHeader("CHAPTER 11 • SLIDE 30", "Architecture Decision Matrix & Production Best Practices", "সঠিক problemর জন্য সঠিক Java Concurrency টুল নির্বাচন।")}
+          <div class="glass-card rounded-2xl p-5 mb-4">
+            <table class="cmp-table w-full text-xs rounded-xl overflow-hidden">
+              <thead>
+                <tr>
+                  <th>Scenario / Workload</th>
+                  <th>Recommended Tool</th>
+                  <th>কেন এটি সেরা?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-semibold text-purple-300">High-Throughput Blocking I/O (REST, DB, gRPC)</td>
+                  <td class="font-mono text-emerald-300">Virtual Threads + StructuredTaskScope</td>
+                  <td>মিলিয়ন কনকারেন্ট কানেকশন, সহজ ডিবাগিং ও স্বয়ংক্রিয় Cancellation</td>
+                </tr>
+                <tr>
+                  <td class="font-semibold text-sky-300">CPU-Intensive Parallel Computation</td>
+                  <td class="font-mono text-indigo-300">Fixed ThreadPool (N_cpu) / ForkJoinPool</td>
+                  <td>অতিরিক্ত Context Switching ছাড়াই সব CPU Core-এর সর্বোচ্চ ব্যবহার</td>
+                </tr>
+                <tr>
+                  <td class="font-semibold text-amber-300">Event-Driven Async Composition</td>
+                  <td class="font-mono text-sky-300">CompletableFuture + Custom Executor</td>
+                  <td>নন-ব্লকিং পাইপলাইন, টাইমআউট ও ফাইন-গ্রেইন্ড ফলব্যাক হ্যান্ডলিং</td>
+                </tr>
+                <tr>
+                  <td class="font-semibold text-emerald-300">High-Contention Metrics / Counters</td>
+                  <td class="font-mono text-amber-300">LongAdder / Atomic* / ConcurrentHashMap</td>
+                  <td>Lock-free CAS এবং Cell-striping-এর মাধ্যমে সর্বোচ্চ থ্রুপুট</td>
+                </tr>
+                <tr>
+                  <td class="font-semibold text-rose-300">Request-Scoped Context (User/Tenant ID)</td>
+                  <td class="font-mono text-purple-300">ScopedValue (Java 21+)</td>
+                  <td>Immutable, Zero-Leak এবং Virtual Thread-এর সাথে নিখুঁত সামঞ্জস্য</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="text-slate-300">
+              <b class="text-emerald-300">Golden Rule:</b> সর্বদা আগে <b>Immutability</b> ও <b>Thread Confinement</b> চেষ্টা করুন; তারপর <b>Concurrent Collections / Atomics</b>; এবং একান্ত প্রয়োজনে <b>Locks</b> ব্যবহার করুন।
+            </div>
+            <button onclick="goToSlide(0)" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+              ↺ শুরুতে ফিরে যান
+            </button>
+          </div>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // NAVIGATION, SEARCH, SIDEBAR & KEYBOARD SHORTCUTS
+    // =========================================================================
+    let currentSlide = 0;
+
+    function applyBilingualFormatting() {
+      const container = document.getElementById('slideContainer');
+      if (!container) return;
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !/[A-Za-z]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (parent.closest('pre, code, script, style, .en-inline, .code-inline')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+
+      textNodes.forEach(textNode => {
+        const span = document.createElement('span');
+        span.innerHTML = formatBilingual(textNode.nodeValue);
+        textNode.parentNode.replaceChild(span, textNode);
+      });
+    }
+
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentSlide = index;
+      const slide = SLIDES[index];
+
+      const container = document.getElementById('slideContainer');
+      container.innerHTML = `<div class="slide-enter">${slide.render()}</div>`;
+      applyBilingualFormatting();
+
+      document.getElementById('headerChapterTag').textContent = slide.chapter;
+      document.getElementById('slideCounter').textContent = `${index + 1} / ${SLIDES.length}`;
+      document.getElementById('prevSlideBtn').disabled = index === 0;
+      document.getElementById('nextSlideBtn').disabled = index === SLIDES.length - 1;
+
+      const pct = ((index + 1) / SLIDES.length) * 100;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('slideViewport').scrollTop = 0;
+      updateSidebarActive();
+    }
+
+    function goToSlide(index) {
+      renderSlide(index);
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('hidden');
+      }
+    }
+
+    function buildSidebar(filter = '') {
+      const nav = document.getElementById('sidebarNav');
+      const q = filter.trim().toLowerCase();
+      nav.innerHTML = '';
+
+      let matches = 0;
+      SLIDES.forEach((s, idx) => {
+        const hay = `${s.chapter} ${s.title} ${s.subtitle} ${s.keywords}`.toLowerCase();
+        if (q && !hay.includes(q)) return;
+        matches++;
+
+        const btn = document.createElement('button');
+        btn.dataset.slideIdx = idx;
+        btn.onclick = () => goToSlide(idx);
+        btn.className = `w-full text-left px-3 py-2 rounded-xl text-xs transition flex items-start gap-2.5 ${
+          idx === currentSlide
+            ? 'bg-indigo-600/25 border border-indigo-500/50 text-white'
+            : 'hover:bg-slate-900 text-slate-300 border border-transparent'
+        }`;
+        btn.innerHTML = `
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 shrink-0 mt-0.5">${String(idx + 1).padStart(2, '0')}</span>
+          <div class="min-w-0">
+            <div class="font-semibold truncate">${formatBilingual(s.chapterShort)}</div>
+            <div class="text-[11px] text-slate-400 truncate">${formatBilingual(s.title)}</div>
+          </div>
+        `;
+        nav.appendChild(btn);
+      });
+
+      if (matches === 0) {
+        nav.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">"${filter}" এর সাথে মিলে এমন কোনো স্লাইড পাওয়া যায়নি।</div>`;
+      }
+    }
+
+    function updateSidebarActive() {
+      const buttons = document.querySelectorAll('#sidebarNav button[data-slide-idx]');
+      buttons.forEach(btn => {
+        const idx = Number(btn.dataset.slideIdx);
+        if (idx === currentSlide) {
+          btn.className = 'w-full text-left px-3 py-2 rounded-xl text-xs transition flex items-start gap-2.5 bg-indigo-600/25 border border-indigo-500/50 text-white';
+          btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } else {
+          btn.className = 'w-full text-left px-3 py-2 rounded-xl text-xs transition flex items-start gap-2.5 hover:bg-slate-900 text-slate-300 border border-transparent';
+        }
+      });
+    }
+
+    document.getElementById('prevSlideBtn').addEventListener('click', () => renderSlide(currentSlide - 1));
+    document.getElementById('nextSlideBtn').addEventListener('click', () => renderSlide(currentSlide + 1));
+
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    });
+
+    const searchInput = document.getElementById('topicSearch');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      clearBtn.classList.toggle('hidden', val.length === 0);
+      buildSidebar(val);
+    });
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearBtn.classList.add('hidden');
+      buildSidebar('');
+      searchInput.focus();
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    const helpDialog = document.getElementById('helpDialog');
+    const toggleHelp = (force) => {
+      const show = typeof force === 'boolean' ? force : helpDialog.classList.contains('hidden');
+      helpDialog.classList.toggle('hidden', !show);
+    };
+    document.getElementById('helpBtn').addEventListener('click', () => toggleHelp(true));
+    document.getElementById('closeHelpBtn').addEventListener('click', () => toggleHelp(false));
+    helpDialog.addEventListener('click', (e) => {
+      if (e.target === helpDialog) toggleHelp(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement?.tagName;
+      if (e.key === 'Escape' && !helpDialog.classList.contains('hidden')) {
+        e.preventDefault();
+        toggleHelp(false);
+        return;
+      }
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        renderSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        renderSlide(currentSlide - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        renderSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        renderSlide(SLIDES.length - 1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        document.getElementById('fullscreenBtn').click();
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        document.getElementById('toggleSidebarBtn').click();
+      } else if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        window.print();
+      } else if (e.key === '?') {
+        e.preventDefault();
+        toggleHelp();
+      }
+    });
+
+    buildSidebar();
+    renderSlide(0);
+  </script>
+</body>
+</html>
