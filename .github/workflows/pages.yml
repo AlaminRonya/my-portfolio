@@ -1,3 +1,9 @@
+# ==========================================================
+# GitHub Pages Deployment
+# Repository: AlaminRonya/my-portfolio
+# Website: https://alaminronya.github.io/my-portfolio/
+# ==========================================================
+
 name: Deploy static content to Pages
 
 on:
@@ -17,18 +23,30 @@ concurrency:
 
 jobs:
   deploy:
+    name: Build and Deploy Portfolio
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Verify Website Files
+        run: |
+          if [ ! -f index.html ]; then
+            echo "Error: index.html not found in repository root."
+            exit 1
+          fi
+
+          echo "Website entry point found."
+
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: "."
@@ -36,3 +54,8 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Deployment Summary
+        run: |
+          echo "## GitHub Pages Deployment Successful" >> "$GITHUB_STEP_SUMMARY"
+          echo "Website: ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
