@@ -1,27 +1,40 @@
 
-# GitHub Pages Deployment Workflow
+# ==========================================================
+# GitHub Pages Deployment
+# Repository: AlaminRonya/my-portfolio
+# Website: https://alaminronya.github.io/my-portfolio/
+# ==========================================================
+
 name: Deploy static content to Pages
 
+# ----------------------------------------------------------
+# Workflow Triggers
+# ----------------------------------------------------------
 on:
-  # Automatically deploy when code is pushed to main
   push:
     branches:
       - main
 
-  # Allow manual deployment
   workflow_dispatch:
 
-# GitHub Pages deployment permissions
+# ----------------------------------------------------------
+# GitHub Permissions
+# ----------------------------------------------------------
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Prevent conflicting deployments
+# ----------------------------------------------------------
+# Deployment Concurrency
+# ----------------------------------------------------------
 concurrency:
-  group: my-portfolio-deployment
+  group: my-portfolio-pages
   cancel-in-progress: true
 
+# ----------------------------------------------------------
+# Deployment Job
+# ----------------------------------------------------------
 jobs:
   deploy:
     name: Build and Deploy Portfolio
@@ -32,21 +45,37 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      # Step 1: Checkout source code
+      # 1. Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Step 2: Configure GitHub Pages
+      # 2. Configure GitHub Pages
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      # Step 3: Upload static website files
-      - name: Upload Website Artifact
+      # 3. Verify website entry point
+      - name: Verify Website Files
+        run: |
+          if [ ! -f index.html ]; then
+            echo "Error: index.html not found in repository root."
+            exit 1
+          fi
+
+          echo "Website entry point found."
+
+      # 4. Upload static website files
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
 
-      # Step 4: Deploy to GitHub Pages
+      # 5. Deploy website
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # 6. Deployment summary
+      - name: Deployment Summary
+        run: |
+          echo "## GitHub Pages Deployment Successful" >> $GITHUB_STEP_SUMMARY
+          echo "Website: ${{ steps.deployment.outputs.page_url }}" >> $GITHUB_STEP_SUMMARY
