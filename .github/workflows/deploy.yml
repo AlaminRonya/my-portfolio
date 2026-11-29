@@ -1,47 +1,52 @@
 
-# Simple workflow for deploying static content to GitHub Pages
+# GitHub Pages Deployment Workflow
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
+  # Automatically deploy when code is pushed to main
   push:
-    branches: ["main"]
+    branches:
+      - main
 
-  # Allows manual deployment from the Actions tab
+  # Allow manual deployment
   workflow_dispatch:
 
-# Sets permissions for GitHub Pages deployment
+# GitHub Pages deployment permissions
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow one concurrent deployment
+# Prevent conflicting deployments
 concurrency:
-  group: "pages"
+  group: my-portfolio-deployment
   cancel-in-progress: true
 
 jobs:
   deploy:
+    name: Build and Deploy Portfolio
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
-    runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
+      # Step 1: Checkout source code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Pages
+      # Step 2: Configure GitHub Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      # Step 3: Upload static website files
+      - name: Upload Website Artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          # Upload entire repository
           path: '.'
 
+      # Step 4: Deploy to GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
