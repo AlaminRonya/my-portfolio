@@ -205,6 +205,25 @@
         background: transparent;
     }
 
+    .blog-filter-btn.active {
+    background-color: #ff4d29 !important;
+    border-color: #ff4d29 !important;
+    color: #fff !important;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: #fff3f0;
+    color: #ff4d29;
+    font-weight: 500;
+}
+
+.blog-modal-content {
+    white-space: pre-line;
+    line-height: 1.8;
+    color: #334155;
+    font-size: 15px;
+}
 
     </style>
 </head>
@@ -262,8 +281,20 @@
                     <li class="nav-item"><a class="nav-link" href="#portfolio">Projects</a></li>
                     <li class="nav-item"><a class="nav-link" href="#education">Education</a></li>
                     <li class="nav-item"><a class="nav-link" href="#profiles">Profiles</a></li>
-                    <li class="nav-item"><a class="nav-link" href="threading.html">Thread</a></li>
-                    <li class="nav-item"><a class="nav-link" href="virtual_thread_interactive.html">Virtual Thread</a></li>
+                    <!-- <li class="nav-item"><a class="nav-link" href="threading.html">Thread</a></li>
+                    <li class="nav-item"><a class="nav-link" href="virtual_thread_interactive.html">Virtual Thread</a></li> -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#blog" id="blogDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            Blog
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="blogDropdown">
+                            <li><a class="dropdown-item" href="#blog">All Blog Posts</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="threading.html">Thread</a></li>
+                            <li><a class="dropdown-item" href="virtual_thread_interactive.html">Virtual Thread</a></li>
+                        </ul>
+                    </li>
                 </ul>
                 <a href="#" data-bs-toggle="modal" data-bs-target="#exampleModal" class="btn btn-brand ms-lg-3">Contact</a>
             </div>
