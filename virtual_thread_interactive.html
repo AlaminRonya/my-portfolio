@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fig: Internal Work of Virtual-Thread — Interactive Architecture</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --dot-color: #cbd5e1;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #eef2f6;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Architectural Engineering Canvas Backdrop */
+    .engineering-canvas {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(#cbd5e1 1.15px, transparent 1.15px),
+        radial-gradient(#e2e8f0 1.15px, #f8fafc 1.15px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      box-shadow:
+        0 20px 45px -12px rgba(15, 23, 42, 0.14),
+        0 4px 14px -4px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Glassmorphic Layer Containers */
+    .arch-layer {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(148, 163, 184, 0.75);
+      box-shadow:
+        0 10px 25px -5px rgba(15, 23, 42, 0.08),
+        0 2px 6px -1px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Node Styles: Sapphire/Indigo for Virtual Threads & OS-Level Threads */
+    .node-vt {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 55%, #bfdbfe 100%);
+      border: 1.3px solid #60a5fa;
+      box-shadow:
+        0 4px 10px -2px rgba(37, 99, 235, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    /* Standalone Platform Threads (1:1) */
+    .node-platform-standalone {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%);
+      border: 1.3px solid #fb7185;
+      box-shadow:
+        0 4px 10px -2px rgba(225, 29, 72, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    /* Carrier Threads & Kernel Workers (M:N Hosts) */
+    .node-carrier {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%);
+      border: 1.4px solid #f97316;
+      box-shadow:
+        0 4px 10px -2px rgba(234, 88, 12, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    /* CPU Silicon Layer */
+    .node-cpu {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 55%, #a7f3d0 100%);
+      border: 1.5px solid #34d399;
+      box-shadow:
+        0 10px 24px -4px rgba(5, 150, 105, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .interactive-node {
+      cursor: pointer;
+    }
+
+    .interactive-node:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 10px 22px -4px rgba(37, 99, 235, 0.3);
+      border-color: #2563eb;
+      z-index: 35;
+    }
+
+    .node-selected {
+      outline: 2.5px solid #2563eb;
+      outline-offset: 2px;
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16), 0 10px 22px -4px rgba(37, 99, 235, 0.35);
+      z-index: 35;
+    }
+
+    /* Dimmed state when filtering or hovering specific paths */
+    .dimmed {
+      opacity: 0.22 !important;
+      filter: grayscale(70%);
+    }
+
+    /* Animated Dotted Lines */
+    .flow-line {
+      stroke-dasharray: 4 4;
+      transition: stroke 0.25s ease, opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+
+    .flow-line-active {
+      animation: dashFlow 0.85s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -16;
+      }
+    }
+
+    /* Clock hand spin */
+    @keyframes spinClock {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .clock-spin {
+      transform-origin: 24px 24px;
+      animation: spinClock 4s linear infinite;
+    }
+
+    .paused .clock-spin,
+    .paused .flow-line-active,
+    .paused .led-blink {
+      animation-play-state: paused;
+    }
+
+    /* Mounted Active Pulse */
+    @keyframes activePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(37, 99, 235, 0); }
+    }
+
+    .mounted-glow {
+      animation: activePulse 1.5s infinite;
+      border-color: #2563eb !important;
+    }
+
+    /* Blocking I/O Unmounted Glow */
+    @keyframes ioBlockedPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.6); border-color: #ea580c; }
+      50% { box-shadow: 0 0 0 8px rgba(234, 88, 12, 0); border-color: #f97316; }
+    }
+
+    .io-waiting-glow {
+      animation: ioBlockedPulse 1.25s infinite;
+      background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%) !important;
+    }
+
+    /* CPU Silicon Activity LED */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .led-blink {
+      animation: ledPulse 1.1s ease-in-out infinite;
+    }
+
+    /* Red Dispatch Bus Glow */
+    .dispatch-bus {
+      background: linear-gradient(90deg, #dc2626 0%, #ef4444 50%, #dc2626 100%);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(226, 232, 240, 0.6);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4 lg:p-6">
+
+  <!-- Floating Hover Tooltip -->
+  <div id="hover-tooltip" class="fixed pointer-events-none z-50 hidden max-w-[260px] rounded-xl bg-slate-900/95 text-white px-3 py-2 shadow-xl border border-slate-700/80 backdrop-blur-md transition-opacity duration-150">
+    <div id="tooltip-tag" class="text-[9.5px] font-mono-code uppercase tracking-wider text-sky-400 font-bold">JVM Layer</div>
+    <div id="tooltip-title" class="text-xs font-extrabold text-white mt-0.5">Node Title</div>
+    <div id="tooltip-hint" class="text-[10.5px] text-slate-300 mt-0.5 leading-snug">Click to inspect internals</div>
+  </div>
+
+  <!-- Top Interactive Control Bar -->
+  <header class="max-w-[1460px] w-full mx-auto mb-4 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-slate-300/80 p-3 sm:p-4">
+    <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Title & Live Status -->
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 flex items-center justify-center text-white shadow-md shrink-0 ring-2 ring-blue-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7zm4 4h8m-8 4h5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+              Internal Work of Java Virtual-Thread (Project Loom)
+            </h1>
+            <span id="sim-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              M:N Active Execution
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+            <p class="text-xs text-slate-600">
+              Hover or click any node to trace execution paths & inspect JVM/OS internals.
+            </p>
+            <!-- Mini-HUD Context Switch Latency Comparison Pill -->
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-mono-code">
+              <span class="text-rose-700 font-semibold">Kernel PCB: ~1–10 µs</span>
+              <span class="text-slate-400">vs</span>
+              <span class="text-blue-700 font-bold">JVM Mount/Unmount: ~100 ns</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Group -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Play / Pause -->
+        <button id="btn-play-pause" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-sm cursor-pointer">
+          <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+          </svg>
+          <svg id="icon-play" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+          </svg>
+          <span id="label-play-pause">Pause Flow</span>
+        </button>
+
+        <!-- Speed Selector -->
+        <div class="inline-flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500 px-2">Speed:</span>
+          <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">0.5x</button>
+          <button data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-xs font-semibold bg-white text-blue-700 shadow-sm transition cursor-pointer">1x</button>
+          <button data-speed="2" class="speed-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">2x</button>
+        </div>
+
+        <!-- Path Filter Tabs -->
+        <div class="inline-flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+          <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer">All Threads</button>
+          <button data-filter="virtual" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Virtual Thread (M:N)</button>
+          <button data-filter="platform" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Platform Thread (1:1)</button>
+        </div>
+
+        <!-- Blocking I/O Unmount/Mount Interactive Trigger -->
+        <button id="btn-blocking-io" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-600 hover:to-orange-700 active:scale-95 transition shadow-md cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span id="label-blocking-io">Trigger Blocking I/O</span>
+        </button>
+
+        <!-- Portfolio Navigation Button -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-home" onclick="window.location.href='index.html'" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 border border-slate-300 transition cursor-pointer">
+            Portfolio
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Blocking I/O Walkthrough Banner -->
+    <div id="io-event-banner" class="hidden mt-3 pt-3 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="io-step-badge" class="px-2.5 py-1 rounded-lg font-mono-code font-bold bg-orange-100 text-orange-800 border border-orange-300">STEP 1/3: UNMOUNT</span>
+        <span id="io-event-text" class="font-medium text-slate-800">
+          VT-1 hits blocking Socket I/O! JVM invokes <code class="font-mono-code bg-slate-100 px-1 rounded">Continuation.yield()</code>, saving VT-1's stack frames into a Heap <strong>StackChunk</strong> and freeing Carrier-Thread-1.
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-io-next-step" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition shadow-sm cursor-pointer">
+          Next Step: Mount VT-2 →
+        </button>
+        <button id="btn-reset-io" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 border border-slate-300 transition cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Architectural Diagram + Technical Inspector Sidebar -->
+  <main class="max-w-[1460px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+    <!-- Left/Center: Interactive Architectural Diagram Canvas (8 cols on xl) -->
+    <section id="diagram-wrapper" class="xl:col-span-8 w-full flex flex-col items-center">
+      <!-- Responsive Scale / Scroll Viewport -->
+      <div id="diagram-scroll-container" class="w-full overflow-x-auto pb-3 flex justify-start lg:justify-center">
+        <div id="diagram-canvas" class="engineering-canvas relative w-[860px] min-w-[860px] select-none rounded-2xl p-5 border border-slate-300">
+
+          <!-- =====================================================================
+               1. JVM LAYER (TOP CONTAINER)
+               ===================================================================== -->
+          <div id="layer-jvm" class="arch-layer relative w-full h-[468px] rounded-xl p-5 z-10">
+
+            <!-- Top-Left: Java Logo + JVM + Author Attribution Block -->
+            <div class="absolute top-4 left-4 z-20 flex flex-col">
+              <!-- Java Card Badge -->
+              <div data-node="jvm-container" data-tooltip-tag="JVM Layer" data-tooltip-title="Java Virtual Machine (JVM)" class="interactive-node w-[84px] h-[78px] rounded-xl bg-gradient-to-b from-white via-slate-50 to-slate-100 border border-slate-300 shadow-md flex flex-col items-center justify-center p-1.5">
+                <!-- Inline SVG Java Coffee Cup Logo -->
+                <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none">
+                  <path d="M27 21C24 17 31 14 28 9" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M34 20C31 16 38 13 35 7" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M20 27H41V35C41 40.5 36.5 45 31 45H30C24.5 45 20 40.5 20 35V27Z" fill="#2563eb"/>
+                  <path d="M41 29H44.5C46.5 29 48 30.5 48 32.5C48 34.5 46.5 36 44.5 36H41" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M16 48C23 51 39 51 46 48" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M19 52C26 54.5 36 54.5 43 52" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <span class="text-[13px] font-extrabold text-[#c83232] leading-none mt-0.5">Java</span>
+              </div>
+
+              <div class="text-center w-[84px] mt-1.5 font-extrabold text-[15px] text-slate-900 tracking-wide">JVM</div>
+
+              <!-- Author Attribution Block (Exact text preserved) -->
+              <div class="mt-3 text-[12.5px] font-bold text-slate-900 leading-[1.48] bg-white/80 backdrop-blur-sm px-2.5 py-2 rounded-lg border border-slate-200/80 shadow-sm">
+                <div>Md. Al Amin</div>
+                <div>Email: <a href="mailto:webclubrony@gmail.com" class="text-blue-700 hover:text-blue-800 underline decoration-blue-300">webclubrony@gmail.com</a></div>
+                <div>Phone-Number: 01750349979</div>
+              </div>
+
+              <!-- Dynamic JVM Heap StackChunk Indicator (Appears during Blocking I/O Demo) -->
+              <div id="jvm-heap-stackchunk" class="hidden mt-3 w-[210px] rounded-xl bg-amber-50/95 border border-amber-300 p-2.5 shadow-md transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-amber-800">JVM Heap Memory</span>
+                  <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <div class="px-2 py-1 rounded bg-white border border-amber-300 font-mono-code text-[10px] font-bold text-slate-800 shadow-xs">
+                    VT-1 StackChunk (~320B)
+                  </div>
+                  <span class="text-[10px] font-semibold text-amber-900 leading-tight">Unmounted & Parked</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Virtual Threads Row (VT-1, VT-2, VT-3, ........, VT-M) -->
+            <div class="absolute top-6 left-[328px] right-6 flex items-center justify-between z-20">
+              <!-- VT-1 -->
+              <div id="node-vt-1" data-node="virtual-threads" data-group="virtual" data-tooltip-tag="User-Mode Thread" data-tooltip-title="Virtual Thread VT-1" class="interactive-node node-vt w-[40px] h-[68px] rounded-lg flex flex-col items-center justify-center relative">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 mb-1"></span>
+                <span class="text-[11px] font-extrabold text-slate-900">VT-1</span>
+                <span id="badge-vt-1" class="hidden absolute -top-3 px-1.5 py-0.5 rounded-md bg-orange-600 text-white text-[8.5px] font-bold shadow whitespace-nowrap">I/O WAIT</span>
+              </div>
+
+              <!-- VT-2 -->
+              <div id="node-vt-2" data-node="virtual-threads" data-group="virtual" data-tooltip-tag="User-Mode Thread" data-tooltip-title="Virtual Thread VT-2" class="interactive-node node-vt w-[40px] h-[68px] rounded-lg flex flex-col items-center justify-center relative">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 mb-1"></span>
+                <span class="text-[11px] font-extrabold text-slate-900">VT-2</span>
+                <span id="badge-vt-2" class="hidden absolute -top-3 px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[8.5px] font-bold shadow whitespace-nowrap">MOUNTED</span>
+              </div>
+
+              <!-- VT-3 -->
+              <div id="node-vt-3" data-node="virtual-threads" data-group="virtual" data-tooltip-tag="User-Mode Thread" data-tooltip-title="Virtual Thread VT-3" class="interactive-node node-vt w-[40px] h-[68px] rounded-lg flex flex-col items-center justify-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 mb-1"></span>
+                <span class="text-[11px] font-extrabold text-slate-900">VT-3</span>
+              </div>
+
+              <!-- Ellipsis Block -->
+              <div id="node-vt-dots" data-node="virtual-threads" data-group="virtual" data-tooltip-tag="Millions of VTs" data-tooltip-title="Scalable Virtual Thread Pool" class="interactive-node node-vt w-[40px] h-[68px] rounded-lg flex items-center justify-center ml-8">
+                <span class="text-[12px] font-extrabold text-slate-900 tracking-widest">........</span>
+              </div>
+
+              <!-- VT-M -->
+              <div id="node-vt-m" data-node="virtual-threads" data-group="virtual" data-tooltip-tag="User-Mode Thread" data-tooltip-title="Virtual Thread VT-M" class="interactive-node node-vt w-[40px] h-[68px] rounded-lg flex flex-col items-center justify-center ml-14">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mb-1"></span>
+                <span class="text-[11px] font-extrabold text-slate-900">VT-M</span>
+              </div>
+            </div>
+
+            <!-- Red Horizontal Bus Bar (JVM) -->
+            <div data-group="virtual" class="dispatch-bus absolute top-[134px] left-[328px] right-6 h-[4.5px] rounded-full z-20"></div>
+
+            <!-- JVM Scheduler Row: CLOCK + JVM SCHEDULER M:N + Context-Switching of PCB -->
+            <div data-group="virtual" class="absolute top-[186px] left-[378px] right-10 flex items-center justify-between z-20">
+              <!-- Green Clock Icon -->
+              <div data-node="jvm-clock" data-tooltip-tag="JVM Timing" data-tooltip-title="JVM Scheduler Clock" class="interactive-node flex flex-col items-center p-1 rounded-xl">
+                <div class="w-[46px] h-[46px] rounded-full bg-gradient-to-b from-emerald-100 to-emerald-200 border border-emerald-400 shadow-sm flex items-center justify-center">
+                  <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="16" stroke="#10b981" stroke-width="2.5" fill="#ecfdf5"/>
+                    <path d="M12 15L8 19M36 15L40 19" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+                    <g class="clock-spin">
+                      <line x1="24" y1="24" x2="24" y2="14" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                    <line x1="24" y1="24" x2="31" y2="27" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="24" cy="24" r="2" fill="#065f46"/>
+                  </svg>
+                </div>
+                <span class="text-[9.5px] font-extrabold text-slate-900 mt-1 tracking-tight">CLOCK</span>
+              </div>
+
+              <!-- Chevron/Arrow Shape: JVM SCHEDULER M:N -->
+              <div id="node-jvm-scheduler" data-node="jvm-scheduler" data-tooltip-tag="ForkJoinPool FIFO" data-tooltip-title="JVM SCHEDULER M:N" class="interactive-node relative w-[205px] h-[42px] flex items-center justify-center ml-2">
+                <svg class="absolute inset-0 w-full h-full drop-shadow-sm" viewBox="0 0 205 42" fill="none">
+                  <path d="M2 2 H190 L203 21 L190 40 H2 L14 21 Z" fill="url(#coralGrad)" stroke="#fb923c" stroke-width="1.4"/>
+                  <defs>
+                    <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="42" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#ffedd5"/>
+                      <stop offset="1" stop-color="#fed7aa"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="relative z-10 text-center leading-tight pl-2">
+                  <div class="text-[9.5px] font-extrabold text-slate-900">JVM</div>
+                  <div class="text-[9.5px] font-extrabold text-slate-900">SCHEDULER M:N</div>
+                </div>
+              </div>
+
+              <!-- Context-Switching of PCB Block (Blue Switch/Box Icon) -->
+              <div data-node="jvm-pcb" data-tooltip-tag="Continuation Yield/Run" data-tooltip-title="Context-Switching of PCB" class="interactive-node flex flex-col items-center ml-4 p-1 rounded-xl">
+                <div class="w-[48px] h-[58px] bg-gradient-to-b from-sky-600 to-blue-800 rounded-lg shadow-md border border-blue-900 flex flex-col items-center justify-between p-1.5 text-white">
+                  <svg class="w-7 h-3.5" viewBox="0 0 28 14" fill="none">
+                    <path d="M3 4H25M25 4L21 1.5M25 4L21 6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M25 10H3M3 10L7 7.5M3 10L7 12.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <div class="w-full h-[1px] bg-sky-300/60"></div>
+                  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="4" width="16" height="16" stroke="white" stroke-width="1.3"/>
+                    <line x1="9" y1="2" x2="9" y2="22" stroke="white" stroke-width="1.2"/>
+                    <line x1="15" y1="2" x2="15" y2="22" stroke="white" stroke-width="1.2"/>
+                    <line x1="2" y1="9" x2="22" y2="9" stroke="white" stroke-width="1.2"/>
+                    <line x1="2" y1="15" x2="22" y2="15" stroke="white" stroke-width="1.2"/>
+                  </svg>
+                </div>
+                <span class="text-[9.5px] font-extrabold text-slate-900 mt-1 whitespace-nowrap">Context-Switching of PCB</span>
+              </div>
+            </div>
+
+            <!-- Platform Threads & Carrier Threads Row (Bottom half of JVM Box) -->
+            <div class="absolute top-[336px] left-[92px] right-[188px] flex items-center justify-between z-20">
+              <!-- Platform-Thread 1 (Standalone 1:1) -->
+              <div id="node-pt-0" data-node="platform-thread" data-group="platform" data-tooltip-tag="1:1 Legacy Thread" data-tooltip-title="Platform-Thread" class="interactive-node node-platform-standalone w-[92px] h-[46px] rounded-lg flex items-center justify-center px-1 text-center">
+                <span class="text-[10px] font-extrabold text-slate-900">Platform-Thread</span>
+              </div>
+
+              <!-- Platform-Thread 2 (Standalone 1:1) -->
+              <div id="node-pt-1" data-node="platform-thread" data-group="platform" data-tooltip-tag="1:1 Legacy Thread" data-tooltip-title="Platform-Thread" class="interactive-node node-platform-standalone w-[92px] h-[46px] rounded-lg flex items-center justify-center px-1 text-center">
+                <span class="text-[10px] font-extrabold text-slate-900">Platform-Thread</span>
+              </div>
+
+              <!-- Platform-Thread 3 (Standalone 1:1) -->
+              <div id="node-pt-2" data-node="platform-thread" data-group="platform" data-tooltip-tag="1:1 Legacy Thread" data-tooltip-title="Platform-Thread" class="interactive-node node-platform-standalone w-[92px] h-[46px] rounded-lg flex items-center justify-center px-1 text-center">
+                <span class="text-[10px] font-extrabold text-slate-900">Platform-Thread</span>
+              </div>
+
+              <!-- Platform-Thread-1 OR Carrier-Thread-1 -->
+              <div id="node-carrier-1" data-node="carrier-thread" data-group="virtual" data-tooltip-tag="M:N Host Carrier" data-tooltip-title="Platform-Thread-1 OR Carrier-Thread-1" class="interactive-node node-carrier w-[96px] h-[50px] rounded-lg flex flex-col items-center justify-center px-1 text-center leading-[1.15] relative">
+                <span class="text-[9.5px] font-extrabold text-slate-900">Platform-Thread-1</span>
+                <span class="text-[8px] font-extrabold text-orange-800">OR</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Carrier-Thread-1</span>
+                <span id="carrier-1-mount-tag" class="hidden absolute -bottom-5 px-2 py-0.5 rounded-md bg-blue-700 text-white text-[8px] font-mono-code font-bold shadow whitespace-nowrap">Running VT-2</span>
+              </div>
+
+              <!-- Platform-Thread-N OR Carrier-Thread-N -->
+              <div id="node-carrier-n" data-node="carrier-thread" data-group="virtual" data-tooltip-tag="M:N Host Carrier" data-tooltip-title="Platform-Thread-N OR Carrier-Thread-N" class="interactive-node node-carrier w-[96px] h-[50px] rounded-lg flex flex-col items-center justify-center px-1 text-center leading-[1.15]">
+                <span class="text-[9.5px] font-extrabold text-slate-900">Platform-Thread-N</span>
+                <span class="text-[8px] font-extrabold text-orange-800">OR</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Carrier-Thread-N</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- =====================================================================
+               2. OS LAYER (MIDDLE CONTAINER)
+               ===================================================================== -->
+          <div id="layer-os" class="arch-layer relative w-[574px] h-[254px] mx-auto mt-[28px] rounded-xl p-4 z-10">
+
+            <!-- OS & Kernel Threads Row -->
+            <div class="absolute top-5 left-4 right-4 flex items-center justify-between z-20">
+              <!-- OS-Level Thread-0 -->
+              <div id="node-os-0" data-node="os-thread" data-group="platform" data-tooltip-tag="Kernel Thread" data-tooltip-title="OS-Level Thread-0" class="interactive-node node-vt w-[64px] h-[44px] rounded-lg flex flex-col items-center justify-center text-center leading-tight">
+                <span class="text-[9.5px] font-extrabold text-slate-900">OS-Level</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Thread-0</span>
+              </div>
+
+              <!-- OS-Level Thread-1 -->
+              <div id="node-os-1" data-node="os-thread" data-group="platform" data-tooltip-tag="Kernel Thread" data-tooltip-title="OS-Level Thread-1" class="interactive-node node-vt w-[64px] h-[44px] rounded-lg flex flex-col items-center justify-center text-center leading-tight">
+                <span class="text-[9.5px] font-extrabold text-slate-900">OS-Level</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Thread-1</span>
+              </div>
+
+              <!-- OS-Level Thread-N -->
+              <div id="node-os-n" data-node="os-thread" data-group="platform" data-tooltip-tag="Kernel Thread" data-tooltip-title="OS-Level Thread-N" class="interactive-node node-vt w-[64px] h-[44px] rounded-lg flex flex-col items-center justify-center text-center leading-tight">
+                <span class="text-[9.5px] font-extrabold text-slate-900">OS-Level</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Thread-N</span>
+              </div>
+
+              <!-- Kernel-Level Worker-Thread-0 -->
+              <div id="node-kernel-0" data-node="kernel-worker" data-group="virtual" data-tooltip-tag="Carrier Kernel Thread" data-tooltip-title="Kernel-Level Worker-Thread-0" class="interactive-node node-carrier w-[92px] h-[44px] rounded-lg flex flex-col items-center justify-center text-center leading-tight ml-3">
+                <span class="text-[9.5px] font-extrabold text-slate-900">Kernel-Level</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Worker-Thread-0</span>
+              </div>
+
+              <!-- Kernel-Level Worker-Thread-1 -->
+              <div id="node-kernel-1" data-node="kernel-worker" data-group="virtual" data-tooltip-tag="Carrier Kernel Thread" data-tooltip-title="Kernel-Level Worker-Thread-1" class="interactive-node node-carrier w-[92px] h-[44px] rounded-lg flex flex-col items-center justify-center text-center leading-tight">
+                <span class="text-[9.5px] font-extrabold text-slate-900">Kernel-Level</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Worker-Thread-1</span>
+              </div>
+
+              <!-- Kernel-Level Worker-Thread-N -->
+              <div id="node-kernel-n" data-node="kernel-worker" data-group="virtual" data-tooltip-tag="Carrier Kernel Thread" data-tooltip-title="Kernel-Level Worker-Thread-N" class="interactive-node node-carrier w-[92px] h-[44px] rounded-lg flex flex-col items-center justify-center text-center leading-tight">
+                <span class="text-[9.5px] font-extrabold text-slate-900">Kernel-Level</span>
+                <span class="text-[9.5px] font-extrabold text-slate-900">Worker-Thread-N</span>
+              </div>
+            </div>
+
+            <!-- Red Horizontal Bus Bar (OS) -->
+            <div class="dispatch-bus absolute top-[94px] left-6 right-6 h-[4.5px] rounded-full z-20"></div>
+
+            <!-- Bottom Row inside OS: Linux Tux Mascot + OS Clock + OS Scheduler + Context-Switching of PCB -->
+            <div class="absolute bottom-2.5 left-4 right-8 flex items-end justify-between z-20">
+              <!-- Linux Tux Mascot + "OS" Label -->
+              <div data-node="os-layer" data-tooltip-tag="Operating System" data-tooltip-title="OS Kernel (Linux)" class="interactive-node flex flex-col items-center p-1 rounded-xl">
+                <svg class="w-[68px] h-[78px]" viewBox="0 0 80 92" fill="none">
+                  <path d="M40 10C29 10 24 20 24 32C24 42 15 52 15 64C15 76 26 80 40 80C54 80 65 76 65 64C65 52 56 42 56 32C56 20 51 10 40 10Z" fill="#334155"/>
+                  <path d="M40 33C31 33 25 44 25 58C25 71 31 76 40 76C49 76 55 71 55 58C55 44 49 33 40 33Z" fill="#f8fafc"/>
+                  <ellipse cx="35.5" cy="22" rx="3" ry="4" fill="white"/>
+                  <ellipse cx="44.5" cy="22" rx="3" ry="4" fill="white"/>
+                  <circle cx="36.2" cy="22.5" r="1.5" fill="#0f172a"/>
+                  <circle cx="43.8" cy="22.5" r="1.5" fill="#0f172a"/>
+                  <path d="M33 27.5C33 25.5 47 25.5 47 27.5C47 30 43 32.5 40 32.5C37 32.5 33 30 33 27.5Z" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
+                  <path d="M24 38C16 44 10 55 12 61C14 64 20 57 25 49" fill="#334155"/>
+                  <path d="M56 38C64 44 70 55 68 61C66 64 60 57 55 49" fill="#334155"/>
+                  <path d="M16 74C10 74 7 79 11 83C15 86 27 84 32 80C34 78 26 74 16 74Z" fill="#f59e0b"/>
+                  <path d="M64 74C70 74 73 79 69 83C65 86 53 84 48 80C46 78 54 74 64 74Z" fill="#f59e0b"/>
+                </svg>
+                <span class="text-[13px] font-extrabold text-slate-900 mt-0.5">OS</span>
+              </div>
+
+              <!-- OS Green Clock -->
+              <div data-node="os-clock" data-tooltip-tag="Hardware Timer" data-tooltip-title="OS Preemption Clock" class="interactive-node flex flex-col items-center mb-4 p-1 rounded-xl">
+                <div class="w-[44px] h-[44px] rounded-full bg-gradient-to-b from-emerald-100 to-emerald-200 border border-emerald-400 shadow-sm flex items-center justify-center">
+                  <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="16" stroke="#10b981" stroke-width="2.5" fill="#ecfdf5"/>
+                    <path d="M12 15L8 19M36 15L40 19" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+                    <g class="clock-spin">
+                      <line x1="24" y1="24" x2="24" y2="14" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                    <line x1="24" y1="24" x2="31" y2="27" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="24" cy="24" r="2" fill="#065f46"/>
+                  </svg>
+                </div>
+                <span class="text-[9.5px] font-extrabold text-slate-900 mt-1">CLOCK</span>
+              </div>
+
+              <!-- Chevron/Arrow Shape: OS SCHEDULER -->
+              <div id="node-os-scheduler" data-node="os-scheduler" data-tooltip-tag="Kernel Preemptive Scheduler" data-tooltip-title="OS SCHEDULER" class="interactive-node relative w-[198px] h-[40px] flex items-center justify-center mb-7">
+                <svg class="absolute inset-0 w-full h-full drop-shadow-sm" viewBox="0 0 198 40" fill="none">
+                  <path d="M2 2 H184 L196 20 L184 38 H2 L14 20 Z" fill="url(#coralGradOS)" stroke="#fb7185" stroke-width="1.4"/>
+                  <defs>
+                    <linearGradient id="coralGradOS" x1="0" y1="0" x2="0" y2="38" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#ffe4e6"/>
+                      <stop offset="1" stop-color="#fecdd3"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="relative z-10 text-center leading-tight pl-2">
+                  <div class="text-[9.5px] font-extrabold text-slate-900">OS</div>
+                  <div class="text-[9.5px] font-extrabold text-slate-900">SCHEDULER</div>
+                </div>
+              </div>
+
+              <!-- OS Context-Switching of PCB Block -->
+              <div data-node="os-pcb" data-tooltip-tag="Kernel Task Struct" data-tooltip-title="Context-Switching of PCB" class="interactive-node flex flex-col items-center mb-3 p-1 rounded-xl">
+                <div class="w-[46px] h-[56px] bg-gradient-to-b from-sky-600 to-blue-800 rounded-lg shadow-md border border-blue-900 flex flex-col items-center justify-between p-1.5 text-white">
+                  <svg class="w-7 h-3.5" viewBox="0 0 28 14" fill="none">
+                    <path d="M3 4H25M25 4L21 1.5M25 4L21 6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M25 10H3M3 10L7 7.5M3 10L7 12.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <div class="w-full h-[1px] bg-sky-300/60"></div>
+                  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="4" width="16" height="16" stroke="white" stroke-width="1.3"/>
+                    <line x1="9" y1="2" x2="9" y2="22" stroke="white" stroke-width="1.2"/>
+                    <line x1="15" y1="2" x2="15" y2="22" stroke="white" stroke-width="1.2"/>
+                    <line x1="2" y1="9" x2="22" y2="9" stroke="white" stroke-width="1.2"/>
+                    <line x1="2" y1="15" x2="22" y2="15" stroke="white" stroke-width="1.2"/>
+                  </svg>
+                </div>
+                <span class="text-[9.5px] font-extrabold text-slate-900 mt-1 whitespace-nowrap">Context-Switching of PCB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- =====================================================================
+               3. HARDWARE / CPU LAYER (BOTTOM CONTAINER)
+               ===================================================================== -->
+          <div id="layer-cpu" data-node="cpu-cores" data-tooltip-tag="Physical Hardware" data-tooltip-title="CPU Silicon (CORE-1 & CORE-2)" class="interactive-node node-cpu relative w-[216px] h-[136px] mx-auto mt-[26px] rounded-2xl p-3 flex flex-col items-center justify-between z-20">
+            <div class="w-full flex items-center justify-around mt-1">
+              <!-- CORE-1 Microchip -->
+              <div id="node-core-1" class="flex flex-col items-center relative">
+                <span class="led-blink absolute -top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]"></span>
+                <svg class="w-[62px] h-[62px]" viewBox="0 0 64 64" fill="none">
+                  <path d="M22 8V14M28 8V14M36 8V14M42 8V14" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M22 50V56M28 50V56M36 50V56M42 50V56" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M8 22H14M8 28H14M8 36H14M8 42H14" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M50 22H56M50 28H56M50 36H56M50 42H56" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="14" y="14" width="36" height="36" rx="4" stroke="#065f46" stroke-width="2.6" fill="#ecfdf5"/>
+                  <path d="M21 26V21H26M38 21H43V26M43 38V43H38M26 43H21V38" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <span class="text-[9.5px] font-extrabold text-slate-900 mt-0.5">CORE-1</span>
+              </div>
+
+              <!-- CORE-2 Microchip -->
+              <div id="node-core-2" class="flex flex-col items-center relative">
+                <span class="led-blink absolute -top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]" style="animation-delay: 0.55s;"></span>
+                <svg class="w-[62px] h-[62px]" viewBox="0 0 64 64" fill="none">
+                  <path d="M22 8V14M28 8V14M36 8V14M42 8V14" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M22 50V56M28 50V56M36 50V56M42 50V56" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M8 22H14M8 28H14M8 36H14M8 42H14" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M50 22H56M50 28H56M50 36H56M50 42H56" stroke="#065f46" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="14" y="14" width="36" height="36" rx="4" stroke="#065f46" stroke-width="2.6" fill="#ecfdf5"/>
+                  <path d="M21 26V21H26M38 21H43V26M43 38V43H38M26 43H21V38" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <span class="text-[9.5px] font-extrabold text-slate-900 mt-0.5">CORE-2</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-extrabold text-slate-900 tracking-wider">CPU</div>
+          </div>
+
+          <!-- Figure Caption matching original bottom text -->
+          <div class="text-center mt-3.5 text-[15px] font-extrabold text-slate-950 tracking-tight">
+            Fig: Internal Work of Virtual-Thread
+          </div>
+
+          <!-- =====================================================================
+               SVG OVERLAY (DYNAMICALLY COMPUTED CONNECTOR GEOMETRY + LABELED PACKETS)
+               ===================================================================== -->
+          <svg id="connections-svg" class="absolute inset-0 w-full h-full pointer-events-none z-30" fill="none">
+            <defs>
+              <marker id="arrow-solid" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1e293b"/>
+              </marker>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+              </marker>
+            </defs>
+
+            <!-- Dynamic Static/Dashed Connectors Group -->
+            <g id="static-connectors-layer"></g>
+
+            <!-- Dynamic Animated Task Packets Layer -->
+            <g id="packet-layer"></g>
+          </svg>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Interactive Technical Inspector Panel (4 cols on xl) -->
+    <aside class="xl:col-span-4 w-full bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-slate-300/80 p-4 sm:p-5 flex flex-col gap-4 sticky top-4">
+      <!-- Inspector Header -->
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700">Architecture Inspector</h2>
+        </div>
+        <span id="inspector-layer-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">
+          Project Loom Overview
+        </span>
+      </div>
+
+      <!-- Dynamic Component Details -->
+      <div id="inspector-content" class="space-y-3.5">
+        <div>
+          <h3 id="inspector-title" class="text-lg font-extrabold text-slate-900">
+            M:N Virtual Thread Scheduling
+          </h3>
+          <p id="inspector-subtitle" class="text-xs font-semibold text-blue-700 mt-0.5">
+            Lightweight User-Mode Threads Managed by the JVM
+          </p>
+        </div>
+
+        <p id="inspector-description" class="text-sm text-slate-700 leading-relaxed">
+          Unlike traditional Java <strong>Platform Threads</strong> (which wrap 1:1 around expensive OS threads), <strong>Virtual Threads</strong> (<code class="font-mono-code text-xs bg-slate-100 px-1 py-0.5 rounded">java.lang.VirtualThread</code>) are scheduled by the JVM in an <strong>M:N</strong> relationship onto a small pool of Carrier Threads.
+        </p>
+
+        <!-- Key Architectural Facts -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/90 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Key Internals</div>
+          <ul id="inspector-bullets" class="space-y-2 text-xs text-slate-700">
+            <li class="flex items-start gap-2">
+              <span class="text-blue-600 font-bold mt-0.5">▸</span>
+              <span><strong>Millions of Threads (VT-1..VT-M):</strong> Virtual thread stacks are stored as resizable <em>stackChunk</em> objects in the Java Heap (~few hundred bytes vs. ~1MB for OS threads).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-blue-600 font-bold mt-0.5">▸</span>
+              <span><strong>Zero OS Context-Switch Cost:</strong> Mounting and unmounting a Virtual Thread on a Carrier Thread happens purely in user space via <code class="font-mono-code">Continuation.yield()</code>.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-blue-600 font-bold mt-0.5">▸</span>
+              <span><strong>1:1 Carrier-to-Kernel Mapping:</strong> Each Carrier Thread is backed 1:1 by an OS Kernel-Level Worker Thread scheduled across physical CPU cores.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Java Code Snippet Preview with Copy Button -->
+        <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 shadow-inner">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400">Java 21+ API</span>
+              <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-[9.5px] font-mono-code text-emerald-300 border border-emerald-500/30">JDK 21 LTS</span>
+            </div>
+            <button id="btn-copy-code" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10.5px] font-medium text-slate-200 border border-slate-700 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-code-label">Copy</span>
+            </button>
+          </div>
+          <pre id="inspector-code" class="font-mono-code text-[11px] leading-relaxed text-sky-200 overflow-x-auto">try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    IntStream.range(0, 100_000).forEach(i ->
+        executor.submit(() -> {
+            Thread.sleep(Duration.ofSeconds(1)); // Unmounts VT!
+            return i;
+        })
+    );
+}</pre>
+        </div>
+      </div>
+
+      <!-- Quick Component Selector Pills -->
+      <div class="pt-2 border-t border-slate-200">
+        <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Quick Inspect Nodes:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-select-node="virtual-threads" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">VT-1..VT-M</button>
+          <button data-select-node="jvm-scheduler" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200 transition cursor-pointer">JVM M:N Scheduler</button>
+          <button data-select-node="carrier-thread" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200 transition cursor-pointer">Carrier Threads</button>
+          <button data-select-node="platform-thread" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">Platform Threads</button>
+          <button data-select-node="one-to-one" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-300 transition cursor-pointer">1:1 Mapping</button>
+          <button data-select-node="os-scheduler" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">OS Scheduler</button>
+          <button data-select-node="jvm-pcb" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">PCB Context Switch</button>
+          <button data-select-node="cpu-cores" class="quick-node-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">CPU Cores</button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-700">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-blue-600 shadow-xs"></span>
+          <span>Virtual Thread (M:N)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-600 shadow-xs"></span>
+          <span>Platform Thread (1:1)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-1 bg-red-600 rounded"></span>
+          <span>Thread Dispatch Bus</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 border-t-2 border-dashed border-slate-700"></span>
+          <span>Scheduling / 1:1 Binding</span>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. TECHNICAL KNOWLEDGE BASE FOR CLICK-TO-INSPECT
+      // =========================================================================
+      const nodeKnowledgeBase = {
+        'jvm-container': {
+          layer: 'JVM User Space',
+          title: 'Java Virtual Machine (JVM)',
+          subtitle: 'Runtime Environment & Project Loom Execution Engine',
+          description: 'The JVM manages both legacy Platform Threads and modern lightweight Virtual Threads. By introducing an M:N user-mode scheduler inside the JVM, Java decouples concurrency from OS thread limits.',
+          bullets: [
+            'User-Space Management: Virtual thread lifecycles, stack frames, and continuations live inside JVM memory.',
+            'Backward Compatibility: Virtual threads are instances of java.lang.Thread, working seamlessly with existing ThreadLocal and debugging APIs.',
+            'High Throughput: Ideal for I/O-bound microservices handling hundreds of thousands of concurrent connections.'
+          ],
+          code: `Thread vt = Thread.ofVirtual()
+    .name("worker-", 1)
+    .start(() -> System.out.println(Thread.currentThread()));`
+        },
+        'virtual-threads': {
+          layer: 'JVM Layer (Top)',
+          title: 'Virtual Threads (VT-1 to VT-M)',
+          subtitle: 'Lightweight User-Mode Threads (M Instances)',
+          description: 'Virtual Threads (VT-1, VT-2, VT-3 ... VT-M) are cheap, user-mode threads managed by the JDK rather than the OS kernel. You can spawn millions of them without exhausting system RAM.',
+          bullets: [
+            'Tiny Footprint: Starts at ~200–400 bytes in the Java Heap; grows and shrinks dynamically as methods are called.',
+            'Continuation-Backed: Built on jdk.internal.vm.Continuation, allowing execution to pause (yield) and resume on another carrier thread.',
+            'Non-Blocking Illusion: Writing simple synchronous blocking code achieves asynchronous non-blocking scalability.'
+          ],
+          code: `// Spawning 1 million virtual threads effortlessly
+for (int i = 0; i < 1_000_000; i++) {
+    Thread.startVirtualThread(() -> fetchRemoteApi());
+}`
+        },
+        'jvm-scheduler': {
+          layer: 'JVM Layer (Scheduler)',
+          title: 'JVM Scheduler (M:N Work-Stealing)',
+          subtitle: 'ForkJoinPool FIFO Carrier Scheduler',
+          description: 'The JVM Scheduler maps M Virtual Threads onto N Carrier Threads using a dedicated work-stealing ForkJoinPool operating in FIFO mode.',
+          bullets: [
+            'M:N Multiplexing: M (millions) virtual threads share N (typically equal to CPU core count) carrier threads.',
+            'Mount Operation: Copies the virtual thread’s stack frames onto a carrier thread so the CPU can execute its bytecode.',
+            'Unmount Operation: When a virtual thread hits blocking I/O (Socket, Lock, Sleep), it unmounts so the carrier immediately runs another VT.'
+          ],
+          code: `// Default scheduler parallelism equals available processors
+// Configurable via -Djdk.virtualThreadScheduler.parallelism=N
+int cores = Runtime.getRuntime().availableProcessors();`
+        },
+        'jvm-clock': {
+          layer: 'JVM Timing & Preemption',
+          title: 'JVM Scheduler Clock & Timeouts',
+          subtitle: 'Timed Park/Unpark & Cooperative Yielding',
+          description: 'Coordinates timed operations such as Thread.sleep(), Socket timeouts, and Lock.tryLock(timeout), automatically unparking sleeping virtual threads back into the scheduler queue.',
+          bullets: [
+            'Non-Blocking Sleep: Thread.sleep(Duration) unmounts the VT and registers a timer event instead of freezing an OS thread.',
+            'Cooperative Scheduling: Virtual threads yield at blocking points rather than relying on heavy OS timer interrupts.'
+          ],
+          code: `// Does NOT block any OS kernel thread!
+Thread.sleep(Duration.ofMillis(500));`
+        },
+        'jvm-pcb': {
+          layer: 'Context Switching',
+          title: 'Context-Switching of PCB / Continuation',
+          subtitle: 'User-Mode Frame Swapping vs. Kernel PCB Switch',
+          description: 'Traditional OS context switching requires saving CPU registers and flushing TLB caches in kernel mode (~1–10 µs). Virtual thread context switching simply swaps pointers in user space (~100 ns).',
+          bullets: [
+            'Kernel PCB (Process Control Block): Stores OS thread registers, program counter, and memory maps during kernel preemption.',
+            'JVM Continuation Switch: Saves only the active Java stack frames to the heap—orders of magnitude faster than kernel PCB switching.'
+          ],
+          code: `// Conceptual Continuation yield & run
+// continuation.yield(SCOPE); -> saves stackChunk to Heap
+// continuation.run();        -> mounts stackChunk onto Carrier`
+        },
+        'carrier-thread': {
+          layer: 'JVM Layer (Carriers)',
+          title: 'Platform-Thread OR Carrier-Thread (1..N)',
+          subtitle: 'Host Platform Threads Executing Virtual Threads',
+          description: 'A Carrier Thread is simply a standard Platform Thread (from the JVM ForkJoinPool) temporarily assigned to execute a Virtual Thread. When a VT unmounts, the Carrier Thread is free to pick up another VT.',
+          bullets: [
+            'Dynamic Binding: VT-1 can start on Carrier-Thread-1, unmount during I/O, and resume on Carrier-Thread-N.',
+            'Pinning Caveat: Synchronized blocks or native JNI calls can temporarily pin a VT to its carrier (resolved in Java 24+ for synchronized).'
+          ],
+          code: `// Inspecting the underlying carrier thread (diagnostic)
+// Output example: VirtualThread[#21]/runnable@ForkJoinPool-1-worker-1
+System.out.println(Thread.currentThread());`
+        },
+        'platform-thread': {
+          layer: 'JVM Layer (Legacy 1:1)',
+          title: 'Traditional Platform-Thread',
+          subtitle: '1:1 Wrapper Around an OS-Level Thread',
+          description: 'Standard Java threads created via new Thread() or Executors.newFixedThreadPool(). Each Platform Thread holds a dedicated OS thread for its entire lifetime.',
+          bullets: [
+            '1:1 Kernel Binding: One Platform Thread = One OS-Level Thread.',
+            'Expensive Memory: Reserves ~1MB of off-heap native stack memory per thread, limiting concurrency to a few thousand threads.',
+            'Blocking Penalty: If a Platform Thread waits on I/O, its underlying OS thread sits idle and cannot run other tasks.'
+          ],
+          code: `// Traditional 1:1 Platform Thread
+Thread platformThread = Thread.ofPlatform()
+    .name("legacy-worker")
+    .start(() -> processRequest());`
+        },
+        'one-to-one': {
+          layer: 'JVM ↔ OS Boundary',
+          title: '1:1 Thread Mapping Boundary',
+          subtitle: 'JNI Native Thread Creation (pthread_create)',
+          description: 'Every JVM Platform Thread—whether standalone or acting as a Carrier Thread—maps strictly 1:1 to a native OS thread managed by the operating system kernel.',
+          bullets: [
+            'Direct Binding: Platform-Thread maps 1:1 to OS-Level Thread; Carrier-Thread maps 1:1 to Kernel-Level Worker-Thread.',
+            'Scalability Bottleneck Solved: Because only N Carrier Threads exist, only N Kernel Worker Threads are needed to serve M Virtual Threads.'
+          ],
+          code: `// JVM Native Hotspot mapping (simplified)
+// JavaThread -> OSThread -> Linux pthread (clone syscall)`
+        },
+        'os-thread': {
+          layer: 'OS Kernel Layer',
+          title: 'OS-Level Threads (Thread-0..N)',
+          subtitle: 'Native Kernel Threads Serving Platform Threads',
+          description: 'Kernel-managed execution units created by the OS (e.g., Linux NPTL pthreads) to back standard Java Platform Threads.',
+          bullets: [
+            'Kernel Space Overhead: Creation, scheduling, and destruction require expensive user-to-kernel syscalls.',
+            'Preemptive Scheduling: Managed strictly by the OS Scheduler using time slices.'
+          ],
+          code: `// Linux command to view OS threads (LWPs) of a JVM process
+// ps -eLf | grep java`
+        },
+        'kernel-worker': {
+          layer: 'OS Kernel Layer',
+          title: 'Kernel-Level Worker-Threads (0..N)',
+          subtitle: 'Native Worker Threads Backing JVM Carriers',
+          description: 'These kernel threads correspond 1:1 to the JVM’s Carrier Threads. Because the JVM unmounts blocked virtual threads, these Kernel Worker Threads stay near 100% CPU utilization.',
+          bullets: [
+            'High CPU Efficiency: Never wasted waiting on slow network sockets or database queries.',
+            'Bounded Count: Typically matches the number of logical CPU cores (CORE-1, CORE-2, etc.).'
+          ],
+          code: `// Carrier pool size stays small & constant
+// Even with 500,000 active Virtual Threads!`
+        },
+        'os-layer': {
+          layer: 'Operating System (Linux)',
+          title: 'Operating System Kernel (Linux)',
+          subtitle: 'Hardware Abstraction & Preemptive Thread Scheduler',
+          description: 'The OS kernel (represented by Linux Tux) is unaware of Virtual Threads. It only sees the underlying OS-Level Threads and Kernel-Level Worker-Threads.',
+          bullets: [
+            'OS Agnosticism: Project Loom works across Linux, Windows, and macOS without requiring kernel modifications.',
+            'Hardware Dispatch: Assigns ready kernel threads onto physical CPU cores.'
+          ],
+          code: `// Linux Completely Fair Scheduler (CFS) / EEVDF
+// Schedules Kernel-Level Worker-Threads onto CORE-1 & CORE-2`
+        },
+        'os-clock': {
+          layer: 'OS Hardware Timer',
+          title: 'OS Hardware Timer Interrupt (CLOCK)',
+          subtitle: 'Preemptive Time-Slice Quantum',
+          description: 'Hardware timer interrupts trigger the OS Scheduler at regular intervals (ticks) to preempt running kernel threads and ensure fair CPU sharing across processes.',
+          bullets: [
+            'Preemptive Multitasking: Prevents any single kernel thread from monopolizing CORE-1 or CORE-2.'
+          ],
+          code: `// OS timer tick triggers kernel preemption & PCB save`
+        },
+        'os-scheduler': {
+          layer: 'OS Kernel Layer',
+          title: 'OS Scheduler',
+          subtitle: 'Dispatches Kernel Threads onto Physical CPU Cores',
+          description: 'The OS Scheduler selects runnable OS-Level Threads and Kernel-Level Worker-Threads from the red OS bus and dispatches them onto CORE-1 and CORE-2.',
+          bullets: [
+            'Core Affinity & Load Balancing: Distributes runnable kernel threads evenly across available CPU cores.',
+            'Context Switching: Saves and restores CPU registers via each thread’s Process Control Block (PCB).'
+          ],
+          code: `// OS Scheduler dispatches ready threads to CPU cores`
+        },
+        'os-pcb': {
+          layer: 'OS Kernel Memory',
+          title: 'OS Context-Switching of PCB',
+          subtitle: 'Kernel-Mode Process/Thread Control Block',
+          description: 'When the OS Scheduler switches a CPU core from one kernel thread to another, it saves CPU registers, stack pointers, and state into the thread’s PCB/TCB.',
+          bullets: [
+            'Expensive Switch: Requires privilege mode transition and often invalidates L1/L2 CPU caches.',
+            'Why Virtual Threads Win: By multiplexing M virtual threads on N kernel workers in user space, PCB switches are minimized.'
+          ],
+          code: `struct task_struct { // Linux kernel PCB/TCB
+    volatile long state;
+    void *stack;
+    struct thread_struct thread; // CPU registers
+};`
+        },
+        'cpu-cores': {
+          layer: 'Hardware Layer (Bottom)',
+          title: 'Physical CPU (CORE-1 & CORE-2)',
+          subtitle: 'Silicon Execution Units',
+          description: 'The physical processor cores executing machine instructions. Every Java Virtual Thread ultimately runs its bytecode here while mounted on a Carrier Thread scheduled onto a Core.',
+          bullets: [
+            'True Parallelism: CORE-1 and CORE-2 execute two kernel threads simultaneously.',
+            'Maximum Utilization: Virtual Threads ensure CPU cores spend cycles executing useful application logic rather than idling on I/O.'
+          ],
+          code: `// Physical execution:
+// VT-2 -> Carrier-Thread-1 -> Kernel-Worker-0 -> CORE-1`
+        }
+      };
+
+      // =========================================================================
+      // 2. PRECISION GEOMETRY & DYNAMIC SVG CONNECTOR BUILDER
+      // =========================================================================
+      const diagramCanvas = document.getElementById('diagram-canvas');
+      const connectionsSvg = document.getElementById('connections-svg');
+      const staticConnectorsLayer = document.getElementById('static-connectors-layer');
+      const packetLayer = document.getElementById('packet-layer');
+
+      function getBoxRel(el) {
+        const cRect = diagramCanvas.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        return {
+          left: eRect.left - cRect.left,
+          right: eRect.right - cRect.left,
+          top: eRect.top - cRect.top,
+          bottom: eRect.bottom - cRect.top,
+          cx: (eRect.left + eRect.right) / 2 - cRect.left,
+          cy: (eRect.top + eRect.bottom) / 2 - cRect.top,
+          width: eRect.width,
+          height: eRect.height
+        };
+      }
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      let preparedPaths = [];
+      let packets = [];
+
+      function buildPrecisionArchitecture() {
+        const canvasRect = diagramCanvas.getBoundingClientRect();
+        connectionsSvg.setAttribute('viewBox', `0 0 ${canvasRect.width} ${canvasRect.height}`);
+        staticConnectorsLayer.innerHTML = '';
+        packetLayer.innerHTML = '';
+
+        // Fetch exact DOM coordinates for every node
+        const vt1 = getBoxRel(document.getElementById('node-vt-1'));
+        const vt2 = getBoxRel(document.getElementById('node-vt-2'));
+        const vt3 = getBoxRel(document.getElementById('node-vt-3'));
+        const vtDots = getBoxRel(document.getElementById('node-vt-dots'));
+        const vtm = getBoxRel(document.getElementById('node-vt-m'));
+
+        const jvmBus = getBoxRel(document.querySelector('#layer-jvm .dispatch-bus'));
+        const jvmClock = getBoxRel(document.querySelector('[data-node="jvm-clock"]'));
+        const jvmSched = getBoxRel(document.getElementById('node-jvm-scheduler'));
+        const jvmPcb = getBoxRel(document.querySelector('[data-node="jvm-pcb"]'));
+
+        const pt0 = getBoxRel(document.getElementById('node-pt-0'));
+        const pt1 = getBoxRel(document.getElementById('node-pt-1'));
+        const pt2 = getBoxRel(document.getElementById('node-pt-2'));
+        const car1 = getBoxRel(document.getElementById('node-carrier-1'));
+        const carn = getBoxRel(document.getElementById('node-carrier-n'));
+
+        const os0 = getBoxRel(document.getElementById('node-os-0'));
+        const os1 = getBoxRel(document.getElementById('node-os-1'));
+        const osn = getBoxRel(document.getElementById('node-os-n'));
+        const ker0 = getBoxRel(document.getElementById('node-kernel-0'));
+        const ker1 = getBoxRel(document.getElementById('node-kernel-1'));
+        const kern = getBoxRel(document.getElementById('node-kernel-n'));
+
+        const osBus = getBoxRel(document.querySelector('#layer-os .dispatch-bus'));
+        const osClock = getBoxRel(document.querySelector('[data-node="os-clock"]'));
+        const osSched = getBoxRel(document.getElementById('node-os-scheduler'));
+        const osPcb = getBoxRel(document.querySelector('[data-node="os-pcb"]'));
+
+        const core1 = getBoxRel(document.getElementById('node-core-1'));
+        const core2 = getBoxRel(document.getElementById('node-core-2'));
+
+        // Helper to add polyline or line
+        function drawLine(parent, x1, y1, x2, y2, opts = {}) {
+          parent.appendChild(createSvgEl('line', {
+            x1, y1, x2, y2,
+            stroke: opts.stroke || '#1e293b',
+            'stroke-width': opts.width || '1.65',
+            'marker-end': opts.arrow || '',
+            class: opts.className || ''
+          }));
+        }
+
+        function drawPoly(parent, pts, opts = {}) {
+          parent.appendChild(createSvgEl('polyline', {
+            points: pts.map(p => p.join(',')).join(' '),
+            stroke: opts.stroke || '#1e293b',
+            'stroke-width': opts.width || '1.65',
+            fill: 'none',
+            'marker-end': opts.arrow || '',
+            class: opts.className || ''
+          }));
+        }
+
+        function drawOneToOnePill(parent, x, y) {
+          parent.appendChild(createSvgEl('rect', {
+            x: x - 13, y: y - 7.5, width: 26, height: 15, rx: 4,
+            fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': '1'
+          }));
+          const txt = createSvgEl('text', {
+            x, y: y + 3.2,
+            'text-anchor': 'middle',
+            'font-size': '9.5',
+            'font-weight': '800',
+            fill: '#0f172a'
+          });
+          txt.textContent = '1:1';
+          parent.appendChild(txt);
+        }
+
+        // Group 1: Virtual Threads -> JVM Bus -> JVM Scheduler -> Carriers
+        const gVirtual = createSvgEl('g', { 'data-group': 'virtual' });
+        [vt1, vt2, vt3, vtDots, vtm].forEach(vt => {
+          drawLine(gVirtual, vt.cx, vt.bottom + 2, vt.cx, jvmBus.top - 3, { arrow: 'url(#arrow-solid)' });
+        });
+
+        const midBusJvmY = jvmBus.cy + 16;
+        drawPoly(gVirtual, [
+          [vtDots.cx, jvmBus.bottom],
+          [vtDots.cx, midBusJvmY],
+          [jvmClock.cx, midBusJvmY],
+          [jvmClock.cx, jvmClock.top - 2]
+        ], { arrow: 'url(#arrow-solid)' });
+
+        // JVM Clock -> JVM Scheduler M:N
+        drawLine(gVirtual, jvmClock.right - 2, jvmClock.cy - 5, jvmSched.left + 8, jvmSched.cy, { arrow: 'url(#arrow-solid)' });
+
+        // JVM Scheduler M:N <-> JVM Context Switching PCB
+        drawLine(gVirtual, jvmSched.right - 1, jvmSched.cy, jvmPcb.left + 4, jvmSched.cy, { className: 'flow-line flow-line-active' });
+
+        // JVM Scheduler M:N -> Carrier-1 & Carrier-N
+        const forkY = (jvmSched.bottom + car1.top) / 2;
+        drawPoly(gVirtual, [
+          [jvmSched.cx, jvmSched.bottom + 1],
+          [jvmSched.cx, forkY],
+          [car1.cx, forkY],
+          [car1.cx, car1.top - 3]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+
+        drawPoly(gVirtual, [
+          [jvmSched.cx, forkY],
+          [carn.cx, forkY],
+          [carn.cx, carn.top - 3]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+
+        staticConnectorsLayer.appendChild(gVirtual);
+
+        // Group 2: 1:1 Platform Threads -> OS-Level Threads
+        const gPlatform1to1 = createSvgEl('g', {
+          'data-group': 'platform',
+          'data-node': 'one-to-one',
+          class: 'pointer-events-auto cursor-pointer'
+        });
+
+        const boundaryY = (pt0.bottom + os0.top) / 2 - 12;
+        const pillY = pt0.bottom + 25;
+
+        // PT-0 -> OS-0
+        drawPoly(gPlatform1to1, [
+          [pt0.cx, pt0.bottom + 2],
+          [pt0.cx, boundaryY],
+          [os0.cx, boundaryY],
+          [os0.cx, os0.top - 3]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+        drawOneToOnePill(gPlatform1to1, pt0.cx, pillY);
+
+        // PT-1 -> OS-1
+        drawPoly(gPlatform1to1, [
+          [pt1.cx, pt1.bottom + 2],
+          [pt1.cx, boundaryY],
+          [os1.cx, boundaryY],
+          [os1.cx, os1.top - 3]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+        drawOneToOnePill(gPlatform1to1, pt1.cx, pillY);
+
+        // PT-2 -> OS-N
+        drawPoly(gPlatform1to1, [
+          [pt2.cx, pt2.bottom + 2],
+          [pt2.cx, boundaryY],
+          [osn.cx, boundaryY],
+          [osn.cx, osn.top - 3]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+        drawOneToOnePill(gPlatform1to1, pt2.cx, pillY);
+
+        staticConnectorsLayer.appendChild(gPlatform1to1);
+
+        // Group 3: 1:1 Carrier Threads -> Kernel-Level Worker Threads
+        const gCarrier1to1 = createSvgEl('g', {
+          'data-group': 'virtual',
+          'data-node': 'one-to-one',
+          class: 'pointer-events-auto cursor-pointer'
+        });
+
+        // Carrier-1 -> Kernel-0
+        drawPoly(gCarrier1to1, [
+          [car1.cx, car1.bottom + 2],
+          [car1.cx, boundaryY],
+          [ker0.cx, boundaryY],
+          [ker0.cx, ker0.top - 3]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+        drawOneToOnePill(gCarrier1to1, car1.cx, pillY);
+
+        // Carrier-N -> Kernel-N
+        drawPoly(gCarrier1to1, [
+          [carn.cx, carn.bottom + 2],
+          [carn.cx, boundaryY],
+          [kern.cx, boundaryY],
+          [kern.cx, kern.top - 3]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+        drawOneToOnePill(gCarrier1to1, carn.cx, pillY);
+
+        staticConnectorsLayer.appendChild(gCarrier1to1);
+
+        // Group 4: OS Threads -> OS Bus -> OS Scheduler -> CPU Cores
+        const gOsPlatform = createSvgEl('g', { 'data-group': 'platform' });
+        [os0, os1, osn].forEach(osNode => {
+          drawLine(gOsPlatform, osNode.cx, osNode.bottom + 2, osNode.cx, osBus.top - 3, { arrow: 'url(#arrow-solid)' });
+        });
+        staticConnectorsLayer.appendChild(gOsPlatform);
+
+        const gOsVirtual = createSvgEl('g', { 'data-group': 'virtual' });
+        [ker0, ker1, kern].forEach(kerNode => {
+          drawLine(gOsVirtual, kerNode.cx, kerNode.bottom + 2, kerNode.cx, osBus.top - 3, { arrow: 'url(#arrow-solid)' });
+        });
+        staticConnectorsLayer.appendChild(gOsVirtual);
+
+        const gOsCore = createSvgEl('g');
+        const midBusOsY = osBus.cy + 18;
+        drawPoly(gOsCore, [
+          [osBus.cx, osBus.bottom],
+          [osBus.cx, midBusOsY],
+          [osClock.cx, midBusOsY],
+          [osClock.cx, osClock.top - 2]
+        ], { arrow: 'url(#arrow-solid)' });
+
+        // OS Clock -> OS Scheduler
+        drawLine(gOsCore, osClock.right - 2, osClock.cy - 5, osSched.left + 8, osSched.cy, { arrow: 'url(#arrow-solid)' });
+
+        // OS Scheduler <-> OS PCB
+        drawLine(gOsCore, osSched.right - 1, osSched.cy, osPcb.left + 4, osSched.cy, { className: 'flow-line flow-line-active' });
+
+        // OS Scheduler -> CPU CORE-1 & CORE-2
+        const cpuForkY = (osSched.bottom + core1.top) / 2 + 8;
+        drawPoly(gOsCore, [
+          [osSched.cx, osSched.bottom + 1],
+          [osSched.cx, cpuForkY],
+          [core1.cx, cpuForkY],
+          [core1.cx, core1.top - 4]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+
+        drawPoly(gOsCore, [
+          [osSched.cx, cpuForkY],
+          [core2.cx, cpuForkY],
+          [core2.cx, core2.top - 4]
+        ], { arrow: 'url(#arrow-solid)', className: 'flow-line flow-line-active' });
+
+        staticConnectorsLayer.appendChild(gOsCore);
+
+        // Re-bind 1:1 click events on newly built SVG pills
+        document.querySelectorAll('[data-node="one-to-one"]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectNode('one-to-one');
+          });
+        });
+
+        // Build Animated Task Packet Paths using exact computed coordinates
+        const rawPaths = [
+          {
+            id: 'vt1-path',
+            label: 'VT-1',
+            group: 'virtual',
+            color: '#2563eb',
+            points: [
+              [vt1.cx, vt1.bottom], [vt1.cx, jvmBus.cy], [vtDots.cx, jvmBus.cy], [vtDots.cx, midBusJvmY],
+              [jvmClock.cx, midBusJvmY], [jvmClock.cx, jvmSched.cy], [jvmSched.cx, jvmSched.cy],
+              [jvmSched.cx, forkY], [car1.cx, forkY], [car1.cx, boundaryY], [ker0.cx, boundaryY],
+              [ker0.cx, osBus.cy], [osBus.cx, osBus.cy], [osBus.cx, midBusOsY], [osClock.cx, midBusOsY],
+              [osClock.cx, osSched.cy], [osSched.cx, osSched.cy], [osSched.cx, cpuForkY],
+              [core1.cx, cpuForkY], [core1.cx, core1.cy]
+            ]
+          },
+          {
+            id: 'vt2-path',
+            label: 'VT-2',
+            group: 'virtual',
+            color: '#0284c7',
+            points: [
+              [vt2.cx, vt2.bottom], [vt2.cx, jvmBus.cy], [vtDots.cx, jvmBus.cy], [vtDots.cx, midBusJvmY],
+              [jvmClock.cx, midBusJvmY], [jvmClock.cx, jvmSched.cy], [jvmSched.cx, jvmSched.cy],
+              [jvmSched.cx, forkY], [carn.cx, forkY], [carn.cx, boundaryY], [kern.cx, boundaryY],
+              [kern.cx, osBus.cy], [osBus.cx, osBus.cy], [osBus.cx, midBusOsY], [osClock.cx, midBusOsY],
+              [osClock.cx, osSched.cy], [osSched.cx, osSched.cy], [osSched.cx, cpuForkY],
+              [core2.cx, cpuForkY], [core2.cx, core2.cy]
+            ]
+          },
+          {
+            id: 'vtm-path',
+            label: 'VT-M',
+            group: 'virtual',
+            color: '#4f46e5',
+            points: [
+              [vtm.cx, vtm.bottom], [vtm.cx, jvmBus.cy], [vtDots.cx, jvmBus.cy], [vtDots.cx, midBusJvmY],
+              [jvmClock.cx, midBusJvmY], [jvmClock.cx, jvmSched.cy], [jvmSched.cx, jvmSched.cy],
+              [jvmSched.cx, forkY], [car1.cx, forkY], [car1.cx, boundaryY], [ker0.cx, boundaryY],
+              [ker0.cx, osBus.cy], [osBus.cx, osBus.cy], [osBus.cx, midBusOsY], [osClock.cx, midBusOsY],
+              [osClock.cx, osSched.cy], [osSched.cx, osSched.cy], [osSched.cx, cpuForkY],
+              [core2.cx, cpuForkY], [core2.cx, core2.cy]
+            ]
+          },
+          {
+            id: 'pt0-path',
+            label: 'PT-0',
+            group: 'platform',
+            color: '#e11d48',
+            points: [
+              [pt0.cx, pt0.bottom], [pt0.cx, boundaryY], [os0.cx, boundaryY], [os0.cx, osBus.cy],
+              [osBus.cx, osBus.cy], [osBus.cx, midBusOsY], [osClock.cx, midBusOsY], [osClock.cx, osSched.cy],
+              [osSched.cx, osSched.cy], [osSched.cx, cpuForkY], [core1.cx, cpuForkY], [core1.cx, core1.cy]
+            ]
+          },
+          {
+            id: 'pt2-path',
+            label: 'PT-2',
+            group: 'platform',
+            color: '#db2777',
+            points: [
+              [pt2.cx, pt2.bottom], [pt2.cx, boundaryY], [osn.cx, boundaryY], [osn.cx, osBus.cy],
+              [osBus.cx, osBus.cy], [osBus.cx, midBusOsY], [osClock.cx, midBusOsY], [osClock.cx, osSched.cy],
+              [osSched.cx, osSched.cy], [osSched.cx, cpuForkY], [core2.cx, cpuForkY], [core2.cx, core2.cy]
+            ]
+          }
+        ];
+
+        preparedPaths = rawPaths.map(preparePath);
+
+        const initialOffsets = [0, 440, 880, 180, 560];
+        packets = preparedPaths.map((pData, idx) => {
+          const g = createSvgEl('g');
+          const circle = createSvgEl('circle', {
+            r: '6.2',
+            fill: pData.color,
+            stroke: '#ffffff',
+            'stroke-width': '2'
+          });
+          circle.style.filter = 'drop-shadow(0 2px 4px rgba(15,23,42,0.35))';
+
+          // Tiny pill tag above packet
+          const tagBg = createSvgEl('rect', {
+            x: '-14', y: '-19', width: '28', height: '12', rx: '3.5',
+            fill: pData.color, stroke: '#ffffff', 'stroke-width': '0.9'
+          });
+          const tagTxt = createSvgEl('text', {
+            x: '0', y: '-10.5',
+            'text-anchor': 'middle',
+            'font-size': '7.5',
+            'font-weight': '800',
+            fill: '#ffffff'
+          });
+          tagTxt.textContent = pData.label;
+
+          g.appendChild(circle);
+          g.appendChild(tagBg);
+          g.appendChild(tagTxt);
+          packetLayer.appendChild(g);
+
+          return {
+            pathIndex: idx,
+            dist: initialOffsets[idx] || 0,
+            el: g,
+            circle,
+            tagBg,
+            vt1Coords: { x: vt1.cx, y: vt1.cy }
+          };
+        });
+      }
+
+      function preparePath(pathObj) {
+        const segs = [];
+        let totalLen = 0;
+        for (let i = 0; i < pathObj.points.length - 1; i++) {
+          const [x1, y1] = pathObj.points[i];
+          const [x2, y2] = pathObj.points[i + 1];
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          segs.push({ x1, y1, x2, y2, len, startDist: totalLen });
+          totalLen += len;
+        }
+        return { ...pathObj, segs, totalLen };
+      }
+
+      function getPointAtDistance(prepPath, dist) {
+        const wrapped = dist % prepPath.totalLen;
+        for (let i = 0; i < prepPath.segs.length; i++) {
+          const s = prepPath.segs[i];
+          if (wrapped >= s.startDist && wrapped <= s.startDist + s.len) {
+            const t = s.len === 0 ? 0 : (wrapped - s.startDist) / s.len;
+            return [
+              s.x1 + (s.x2 - s.x1) * t,
+              s.y1 + (s.y2 - s.y1) * t
+            ];
+          }
+        }
+        return prepPath.points[0];
+      }
+
+      // Initialize connectors once fonts/layout settle
+      buildPrecisionArchitecture();
+      window.addEventListener('resize', buildPrecisionArchitecture);
+
+      // =========================================================================
+      // 3. CLICK-TO-INSPECT & HOVER TOOLTIPS + PATH HIGHLIGHTING
+      // =========================================================================
+      const inspectorLayerTag = document.getElementById('inspector-layer-tag');
+      const inspectorTitle = document.getElementById('inspector-title');
+      const inspectorSubtitle = document.getElementById('inspector-subtitle');
+      const inspectorDescription = document.getElementById('inspector-description');
+      const inspectorBullets = document.getElementById('inspector-bullets');
+      const inspectorCode = document.getElementById('inspector-code');
+
+      const hoverTooltip = document.getElementById('hover-tooltip');
+      const tooltipTag = document.getElementById('tooltip-tag');
+      const tooltipTitle = document.getElementById('tooltip-title');
+
+      let activeFilter = 'all';
+
+      function selectNode(nodeKey) {
+        const data = nodeKnowledgeBase[nodeKey];
+        if (!data) return;
+
+        document.querySelectorAll('.interactive-node').forEach(el => {
+          el.classList.remove('node-selected');
+          if (el.dataset.node === nodeKey) {
+            el.classList.add('node-selected');
+          }
+        });
+
+        inspectorLayerTag.textContent = data.layer;
+        inspectorTitle.textContent = data.title;
+        inspectorSubtitle.textContent = data.subtitle;
+        inspectorDescription.textContent = data.description;
+
+        inspectorBullets.innerHTML = data.bullets
+          .map(b => `<li class="flex items-start gap-2"><span class="text-blue-600 font-bold mt-0.5">▸</span><span>${b}</span></li>`)
+          .join('');
+
+        inspectorCode.textContent = data.code;
+      }
+
+      document.querySelectorAll('[data-node]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectNode(el.dataset.node);
+        });
+
+        el.addEventListener('mouseenter', () => {
+          const tag = el.dataset.tooltipTag || 'Architecture Node';
+          const title = el.dataset.tooltipTitle || el.dataset.node;
+          tooltipTag.textContent = tag;
+          tooltipTitle.textContent = title;
+          hoverTooltip.classList.remove('hidden');
+
+          // Subtle hover path highlight if filter is 'all'
+          const hoverGroup = el.dataset.group;
+          if (activeFilter === 'all' && hoverGroup) {
+            document.querySelectorAll('[data-group]').forEach(gEl => {
+              if (gEl.dataset.group !== hoverGroup) {
+                gEl.classList.add('dimmed');
+              }
+            });
+          }
+        });
+
+        el.addEventListener('mousemove', (e) => {
+          hoverTooltip.style.left = `${Math.min(window.innerWidth - 275, e.clientX + 14)}px`;
+          hoverTooltip.style.top = `${Math.max(12, e.clientY - 56)}px`;
+        });
+
+        el.addEventListener('mouseleave', () => {
+          hoverTooltip.classList.add('hidden');
+          if (activeFilter === 'all') {
+            document.querySelectorAll('[data-group]').forEach(gEl => {
+              gEl.classList.remove('dimmed');
+            });
+          }
+        });
+      });
+
+      document.querySelectorAll('.quick-node-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectNode(btn.dataset.selectNode);
+        });
+      });
+
+      // Copy Code Snippet Button (uses document.execCommand('copy') for iframe compatibility)
+      const btnCopyCode = document.getElementById('btn-copy-code');
+      const copyCodeLabel = document.getElementById('copy-code-label');
+
+      btnCopyCode.addEventListener('click', () => {
+        const textArea = document.createElement('textarea');
+        textArea.value = inspectorCode.textContent;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          copyCodeLabel.textContent = 'Copied!';
+          setTimeout(() => { copyCodeLabel.textContent = 'Copy'; }, 1800);
+        } catch (err) {
+          copyCodeLabel.textContent = 'Failed';
+        }
+        document.body.removeChild(textArea);
+      });
+
+      // =========================================================================
+      // 4. PATH FILTERING ("All Threads", "Virtual Thread (M:N)", "Platform (1:1)")
+      // =========================================================================
+      const filterButtons = document.querySelectorAll('.filter-btn');
+
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+
+          filterButtons.forEach(b => {
+            b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+
+          document.querySelectorAll('[data-group]').forEach(el => {
+            const group = el.dataset.group;
+            if (activeFilter === 'all' || group === activeFilter) {
+              el.classList.remove('dimmed');
+            } else {
+              el.classList.add('dimmed');
+            }
+          });
+        });
+      });
+
+      // =========================================================================
+      // 5. REAL-TIME ANIMATION LOOP + PLAY/PAUSE + SPEED
+      // =========================================================================
+      let isPlaying = true;
+      let simSpeed = 1;
+      let ioDemoStage = 0; // 0 = off, 1 = VT-1 unmounted to heap, 2 = VT-2 mounted on Carrier-1, 3 = VT-1 I/O ready & resumed
+
+      let lastTimestamp = null;
+      function animateLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = (timestamp - lastTimestamp) / 1000;
+        lastTimestamp = timestamp;
+
+        if (isPlaying && preparedPaths.length > 0) {
+          const baseVelocity = 195 * simSpeed;
+
+          packets.forEach((pkt) => {
+            const pData = preparedPaths[pkt.pathIndex];
+
+            // During Step 1 or 2 of Blocking I/O demo, park VT-1 packet at VT-1 / Heap
+            if ((ioDemoStage === 1 || ioDemoStage === 2) && pData.id === 'vt1-path') {
+              pkt.el.setAttribute('transform', `translate(${pkt.vt1Coords.x}, ${pkt.vt1Coords.y})`);
+              pkt.circle.setAttribute('fill', '#ea580c');
+              pkt.tagBg.setAttribute('fill', '#ea580c');
+              pkt.el.setAttribute('opacity', activeFilter === 'platform' ? '0.15' : '1');
+              return;
+            } else {
+              pkt.circle.setAttribute('fill', pData.color);
+              pkt.tagBg.setAttribute('fill', pData.color);
+            }
+
+            pkt.dist = (pkt.dist + baseVelocity * dt) % pData.totalLen;
+            const [x, y] = getPointAtDistance(pData, pkt.dist);
+            pkt.el.setAttribute('transform', `translate(${x}, ${y})`);
+
+            if (activeFilter !== 'all' && pData.group !== activeFilter) {
+              pkt.el.setAttribute('opacity', '0.12');
+            } else {
+              pkt.el.setAttribute('opacity', '1');
+            }
+          });
+        }
+
+        requestAnimationFrame(animateLoop);
+      }
+
+      requestAnimationFrame(animateLoop);
+
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const iconPause = document.getElementById('icon-pause');
+      const iconPlay = document.getElementById('icon-play');
+      const labelPlayPause = document.getElementById('label-play-pause');
+
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          diagramCanvas.classList.remove('paused');
+          iconPause.classList.remove('hidden');
+          iconPlay.classList.add('hidden');
+          labelPlayPause.textContent = 'Pause Flow';
+        } else {
+          diagramCanvas.classList.add('paused');
+          iconPause.classList.add('hidden');
+          iconPlay.classList.remove('hidden');
+          labelPlayPause.textContent = 'Resume Flow';
+        }
+      });
+
+      const speedButtons = document.querySelectorAll('.speed-btn');
+      speedButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          simSpeed = parseFloat(btn.dataset.speed);
+          speedButtons.forEach(b => {
+            b.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        });
+      });
+
+      // =========================================================================
+      // 6. 3-STEP INTERACTIVE BLOCKING I/O (UNMOUNT / MOUNT / RESUME) WALKTHROUGH
+      // =========================================================================
+      const btnBlockingIO = document.getElementById('btn-blocking-io');
+      const btnIoNextStep = document.getElementById('btn-io-next-step');
+      const btnResetIO = document.getElementById('btn-reset-io');
+      const ioEventBanner = document.getElementById('io-event-banner');
+      const ioStepBadge = document.getElementById('io-step-badge');
+      const ioEventText = document.getElementById('io-event-text');
+      const simStatusBadge = document.getElementById('sim-status-badge');
+
+      const nodeVT1 = document.getElementById('node-vt-1');
+      const nodeVT2 = document.getElementById('node-vt-2');
+      const nodeCarrier1 = document.getElementById('node-carrier-1');
+      const badgeVT1 = document.getElementById('badge-vt-1');
+      const badgeVT2 = document.getElementById('badge-vt-2');
+      const carrier1MountTag = document.getElementById('carrier-1-mount-tag');
+      const jvmHeapStackchunk = document.getElementById('jvm-heap-stackchunk');
+
+      function applyIoStage(stage) {
+        ioDemoStage = stage;
+
+        if (stage === 0) {
+          ioEventBanner.classList.add('hidden');
+          jvmHeapStackchunk.classList.add('hidden');
+          nodeVT1.classList.remove('io-waiting-glow', 'mounted-glow');
+          badgeVT1.classList.add('hidden');
+          nodeVT2.classList.remove('mounted-glow');
+          badgeVT2.classList.add('hidden');
+          nodeCarrier1.classList.remove('mounted-glow');
+          carrier1MountTag.classList.add('hidden');
+
+          simStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+          simStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>M:N Active Execution';
+          return;
+        }
+
+        ioEventBanner.classList.remove('hidden');
+
+        if (stage === 1) {
+          // Step 1: VT-1 hits blocking I/O & unmounts to Heap StackChunk
+          jvmHeapStackchunk.classList.remove('hidden');
+          nodeVT1.classList.add('io-waiting-glow');
+          badgeVT1.textContent = 'I/O WAIT';
+          badgeVT1.className = 'absolute -top-3 px-1.5 py-0.5 rounded-md bg-orange-600 text-white text-[8.5px] font-bold shadow whitespace-nowrap';
+          badgeVT1.classList.remove('hidden');
+
+          nodeVT2.classList.remove('mounted-glow');
+          badgeVT2.classList.add('hidden');
+          nodeCarrier1.classList.remove('mounted-glow');
+          carrier1MountTag.classList.add('hidden');
+
+          ioStepBadge.textContent = 'STEP 1/3: UNMOUNT TO HEAP';
+          ioStepBadge.className = 'px-2.5 py-1 rounded-lg font-mono-code font-bold bg-orange-100 text-orange-800 border border-orange-300';
+          ioEventText.innerHTML = 'VT-1 calls blocking I/O! JVM invokes <code class="font-mono-code bg-slate-100 px-1 rounded">Continuation.yield()</code>, storing VT-1’s stack frames in the <strong>JVM Heap</strong> (~320B) and freeing Carrier-Thread-1.';
+          btnIoNextStep.textContent = 'Step 2: Mount VT-2 on Carrier-1 →';
+
+          simStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-300';
+          simStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>Step 1: VT-1 Unmounted to Heap';
+          selectNode('jvm-pcb');
+        } else if (stage === 2) {
+          // Step 2: Carrier-1 mounts VT-2; Kernel Worker-0 keeps CORE-1 busy
+          nodeVT2.classList.add('mounted-glow');
+          badgeVT2.classList.remove('hidden');
+          nodeCarrier1.classList.add('mounted-glow');
+          carrier1MountTag.textContent = 'Running VT-2';
+          carrier1MountTag.classList.remove('hidden');
+
+          ioStepBadge.textContent = 'STEP 2/3: CARRIER REUSED';
+          ioStepBadge.className = 'px-2.5 py-1 rounded-lg font-mono-code font-bold bg-blue-100 text-blue-800 border border-blue-300';
+          ioEventText.innerHTML = 'Carrier-Thread-1 immediately mounts <strong>VT-2</strong>! Kernel-Level Worker-Thread-0 never blocks, keeping <strong>CORE-1</strong> at 100% utilization.';
+          btnIoNextStep.textContent = 'Step 3: I/O Ready & Resume VT-1 →';
+
+          simStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300';
+          simStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>Step 2: VT-2 Mounted on Carrier-1';
+          selectNode('carrier-thread');
+        } else if (stage === 3) {
+          // Step 3: OS epoll/io_uring signals I/O completion -> VT-1 remounts!
+          jvmHeapStackchunk.classList.add('hidden');
+          nodeVT1.classList.remove('io-waiting-glow');
+          nodeVT1.classList.add('mounted-glow');
+          badgeVT1.textContent = 'RESUMED';
+          badgeVT1.className = 'absolute -top-3 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[8.5px] font-bold shadow whitespace-nowrap';
+
+          nodeVT2.classList.remove('mounted-glow');
+          badgeVT2.classList.add('hidden');
+          carrier1MountTag.textContent = 'Resumed VT-1';
+
+          ioStepBadge.textContent = 'STEP 3/3: I/O COMPLETE & MOUNT';
+          ioStepBadge.className = 'px-2.5 py-1 rounded-lg font-mono-code font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+          ioEventText.innerHTML = 'OS non-blocking I/O completes! JVM Scheduler re-queues <strong>VT-1</strong> and mounts its StackChunk back onto an available Carrier Thread with zero OS context-switch penalty.';
+          btnIoNextStep.textContent = 'Finish Walkthrough ✓';
+
+          simStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+          simStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>Step 3: VT-1 Remounted & Active';
+          selectNode('virtual-threads');
+        }
+      }
+
+      btnBlockingIO.addEventListener('click', () => {
+        applyIoStage(ioDemoStage === 0 ? 1 : 0);
+      });
+
+      btnIoNextStep.addEventListener('click', () => {
+        if (ioDemoStage < 3) {
+          applyIoStage(ioDemoStage + 1);
+        } else {
+          applyIoStage(0);
+        }
+      });
+
+      btnResetIO.addEventListener('click', () => applyIoStage(0));
+    });
+  </script>
+</body>
+</html>
