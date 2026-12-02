@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java to JVM & Compiler Engineering Roadmap</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, JetBrains Mono & Hind Siliguri (for crisp Bangla rendering) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        bangla: ['Hind Siliguri', 'Inter', 'sans-serif']
+                    },
+                    colors: {
+                        obsidian: '#060913',
+                        slateCard: '#0d1322',
+                        slateBorder: '#1e293b',
+                        cyberCyan: '#06b6d4',
+                        cyberEmerald: '#10b981',
+                        cyberAmber: '#f59e0b',
+                        cyberPurple: '#8b5cf6'
+                    },
+                    boxShadow: {
+                        'glow-cyan': '0 0 20px rgba(6, 182, 212, 0.25)',
+                        'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.25)',
+                        'glow-amber': '0 0 20px rgba(245, 158, 11, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Subtle Grid Background */
+        body {
+            background-color: #060913;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 85% 35%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #e2e8f0;
+            scroll-behavior: smooth;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Custom Animated Checkbox */
+        .custom-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid #334155;
+            border-radius: 0.35rem;
+            background-color: #090e1a;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+        .custom-checkbox:hover {
+            border-color: #06b6d4;
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.3);
+        }
+        .custom-checkbox:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+        .custom-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1.5px;
+            width: 5px;
+            height: 10px;
+            border: solid #060913;
+            border-width: 0 2.5px 2.5px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Subway Timeline Connector */
+        .timeline-spine {
+            position: absolute;
+            left: 1.35rem;
+            top: 2rem;
+            bottom: 2rem;
+            width: 3px;
+            background: linear-gradient(180deg, #06b6d4 0%, #8b5cf6 50%, #10b981 100%);
+            border-radius: 9999px;
+            opacity: 0.45;
+        }
+        @media (min-width: 768px) {
+            .timeline-spine {
+                left: 1.85rem;
+            }
+        }
+
+        /* Hide horizontal scrollbar on pill navigation */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Sticky Engineering Telemetry Header -->
+    <header class="sticky top-0 z-40 bg-[#060913]/90 backdrop-blur-xl border-b border-slate-800/80 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+            <!-- Top Row: Title & Global Progress Stats -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center shadow-glow-cyan shrink-0">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-emerald-200 bg-clip-text text-transparent">
+                                Java to JVM &amp; Compiler Engineering Roadmap
+                            </h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                                HotSpot &amp; JIT Track
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono">From Bytecode &amp; JMM to C2 Ideal Graph &amp; OpenJDK</p>
+                    </div>
+                </div>
+
+                <!-- Telemetry Progress Widget -->
+                <div class="flex items-center gap-4 bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2">
+                    <div class="flex-1 min-w-[140px] sm:min-w-[190px]">
+                        <div class="flex justify-between items-baseline mb-1">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Mastery Progress</span>
+                            <span id="global-stats-text" class="text-xs font-mono font-bold text-emerald-400">0/155 (0%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <button id="reset-btn" title="Reset all saved progress" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition-colors text-xs font-mono flex items-center gap-1.5 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls Row: Search, Status Filter, Expand/Collapse -->
+            <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input id="search-input" type="text" placeholder="Search topics (e.g., JIT, SSA, HotSpot, x86-64, RAII, GC)..." 
+                        class="w-full pl-9 pr-8 py-1.5 bg-slate-900/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-lg text-sm text-slate-100 placeholder-slate-500 outline-none transition-all font-sans">
+                    <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-mono">✕</button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 justify-between sm:justify-end">
+                    <select id="status-filter" aria-label="Filter by completion status" class="bg-slate-900/90 border border-slate-700/80 text-slate-200 text-xs font-mono rounded-lg px-2.5 py-2 outline-none focus:border-cyan-500 cursor-pointer">
+                        <option value="all">Filter: All Topics</option>
+                        <option value="pending">Pending Only</option>
+                        <option value="completed">Completed Only</option>
+                    </select>
+
+                    <button id="toggle-all-btn" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-cyan-300 text-xs font-mono rounded-lg transition-colors whitespace-nowrap">
+                        Collapse All
+                    </button>
+                    <button id="home-btn" onclick="window.location.href='index.html'" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-cyan-300 text-xs font-mono rounded-lg transition-colors whitespace-nowrap">
+                        Website
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Jump Phase Pills -->
+            <div id="phase-pills" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Roadmap Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+        
+        <!-- Intro Banner -->
+        <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-900/95 via-[#0f172a] to-slate-900/95 border border-slate-800/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="inline-flex items-center gap-2 text-xs font-mono text-amber-400">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    SYSTEMS &amp; RUNTIME ENGINEERING CURRICULUM
+                </div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Track your journey from high-level Java concurrency down to x86-64/ARM64 assembly, C++ memory management, SSA compiler optimizations, and contributing patches to <span class="font-mono text-cyan-300">OpenJDK HotSpot</span>.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono text-slate-400 shrink-0 bg-slate-950/60 px-3.5 py-2.5 rounded-xl border border-slate-800">
+                <div>
+                    <div class="text-slate-500">PHASES</div>
+                    <div class="text-white font-bold text-sm">11 Modules</div>
+                </div>
+                <div class="h-6 w-px bg-slate-800"></div>
+                <div>
+                    <div class="text-slate-500">CAPSTONES</div>
+                    <div class="text-emerald-400 font-bold text-sm">7 Projects</div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 rounded-2xl bg-slate-900/50 border border-slate-800 border-dashed">
+            <div class="text-3xl mb-2">🔍</div>
+            <h3 class="text-base font-semibold text-slate-200">No matching engineering topics found</h3>
+            <p class="text-sm text-slate-400 mt-1">Try adjusting your search query or resetting the completion status filter.</p>
+            <button id="empty-reset-filters" class="mt-4 px-4 py-2 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20 text-xs font-mono transition-colors">
+                Clear Search &amp; Filters
+            </button>
+        </div>
+
+        <!-- Subway-Map Vertical Timeline Container -->
+        <div id="timeline-wrapper" class="relative">
+            <!-- Glowing Vertical Spine -->
+            <div class="timeline-spine" aria-hidden="true"></div>
+
+            <!-- Phases Container -->
+            <div id="phases-container" class="space-y-6">
+                <!-- Dynamically injected phases -->
+            </div>
+        </div>
+
+        <!-- Practical Projects Capstone Section -->
+        <section id="practical-projects" class="mt-14 pt-8 border-t border-slate-800/90 scroll-mt-44">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono mb-2">
+                        <span>⚡ HANDS-ON CAPSTONE LABS</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        Practical Projects
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-300 font-bangla mt-1">
+                        এই roadmap অনুসরণ করে নিচের project-গুলো তৈরি করবে।
+                    </p>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-3 self-start sm:self-auto">
+                    <span class="text-xs font-mono text-slate-400">Projects Completed:</span>
+                    <span id="projects-stats-text" class="text-sm font-mono font-bold text-amber-400">0 / 7</span>
+                </div>
+            </div>
+
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamically injected practical project cards -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Confirmation Modal (Replaces native confirm/alert) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 text-rose-400 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-white">Reset Roadmap Progress?</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                This will clear all checked topics and practical projects stored in your browser. This action cannot be undone.
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono transition-colors">
+                    Cancel
+                </button>
+                <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs font-mono shadow-lg shadow-rose-600/20 transition-colors">
+                    Yes, Reset Everything
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-[#050811] py-6 px-4 mt-12">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-mono">
+            <div>Java to JVM &amp; Compiler Engineering Roadmap</div>
+            <div>Progress automatically saved to <span class="text-slate-400">localStorage</span></div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // CURRICULUM DATA STRUCTURE (Exact English & Bangla Content Preserved)
+        // =========================================================================
+        const ROADMAP_PHASES = [
+            {
+                id: "phase-1",
+                number: 1,
+                title: "Phase 1: Advanced Java Fundamentals",
+                tag: "Foundation",
+                accent: "cyan",
+                goal: "Java language কীভাবে কাজ করে তা গভীরভাবে বোঝা।",
+                topics: [
+                    "Core Java Internals",
+                    "OOP, Generics, Collections",
+                    "Java Memory Model (JMM)",
+                    "Threads and Concurrency",
+                    "Locks, Synchronization, Atomic API",
+                    "ExecutorService and ForkJoinPool",
+                    "Virtual Threads",
+                    "Garbage Collection Fundamentals",
+                    "Java Performance Optimization"
+                ]
+            },
+            {
+                id: "phase-2",
+                number: 2,
+                title: "Phase 2: JVM Internals",
+                tag: "JVM Architecture",
+                accent: "cyan",
+                goal: "Java application JVM-এর ভিতরে কীভাবে execute হয় বোঝা।",
+                topics: [
+                    "JVM Architecture",
+                    "Class Loader Subsystem",
+                    "Runtime Data Areas",
+                    "Heap, Stack, Metaspace",
+                    "Object Creation and Memory Allocation",
+                    "Bytecode Execution",
+                    "Interpreter",
+                    "JIT Compilation",
+                    "C1 and C2 Compiler",
+                    "Tiered Compilation",
+                    "Deoptimization",
+                    "Garbage Collector Internals",
+                    "Java Flight Recorder (JFR)",
+                    "JVM Diagnostic Tools"
+                ]
+            },
+            {
+                id: "phase-3",
+                number: 3,
+                title: "Phase 3: Computer Architecture",
+                tag: "Hardware Fundamentals",
+                accent: "purple",
+                goal: "Software কীভাবে CPU ও Memory ব্যবহার করে বোঝা।",
+                topics: [
+                    "CPU Architecture",
+                    "CPU Core and Threads",
+                    "Registers",
+                    "Instruction Set Architecture (ISA)",
+                    "Program Counter",
+                    "Instruction Register",
+                    "Cache Memory (L1, L2, L3)",
+                    "RAM and Virtual Memory",
+                    "Stack and Heap at Machine Level",
+                    "CPU Pipeline",
+                    "Branch Prediction",
+                    "Cache Locality",
+                    "x86-64 Architecture",
+                    "ARM64 Architecture"
+                ]
+            },
+            {
+                id: "phase-4",
+                number: 4,
+                title: "Phase 4: Assembly Language",
+                tag: "Low-Level Programming",
+                accent: "purple",
+                goal: "Java বা C++ code থেকে তৈরি machine instructions বুঝতে পারা।",
+                topics: [
+                    "Machine Code Fundamentals",
+                    "Assembly Language Fundamentals",
+                    "x86-64 Instructions",
+                    "Registers and Operands",
+                    "Stack Frames",
+                    "Function Calls",
+                    "Calling Conventions",
+                    "Memory Addressing",
+                    "Conditional Jumps",
+                    "SIMD Instructions",
+                    "Reading Compiler-Generated Assembly",
+                    "GDB Debugging"
+                ]
+            },
+            {
+                id: "phase-5",
+                number: 5,
+                title: "Phase 5: Modern C++ Programming",
+                tag: "Required Skill",
+                accent: "amber",
+                goal: "Production-level C++ code লিখতে ও debug করতে পারা।",
+                topics: [
+                    "C++ Fundamentals",
+                    "Pointers and References",
+                    "Stack vs Heap",
+                    "Object Lifetime",
+                    "Constructors and Destructors",
+                    "RAII",
+                    "Smart Pointers",
+                    "Move Semantics",
+                    "Templates",
+                    "STL",
+                    "Lambda Expressions",
+                    "Memory Management",
+                    "Multithreading in C++",
+                    "CMake and Build Systems",
+                    "C++ Debugging"
+                ]
+            },
+            {
+                id: "phase-6",
+                number: 6,
+                title: "Phase 6: Data Structures & Algorithms",
+                tag: "Core CS",
+                accent: "emerald",
+                goal: "Compiler optimization এবং complex software problem solve করার দক্ষতা।",
+                topics: [
+                    "Arrays and Linked Lists",
+                    "Stack and Queue",
+                    "Hash Table",
+                    "Trees and Binary Search Trees",
+                    "AVL and Red-Black Trees",
+                    "Graph Algorithms",
+                    "Heap and Priority Queue",
+                    "Sorting and Searching",
+                    "Dynamic Programming",
+                    "Time and Space Complexity",
+                    "Bit Manipulation",
+                    "Recursion and Backtracking"
+                ]
+            },
+            {
+                id: "phase-7",
+                number: 7,
+                title: "Phase 7: Compiler Construction",
+                tag: "Core Engineering",
+                accent: "cyan",
+                goal: "একটি Compiler কীভাবে source code-কে optimized machine code-এ রূপান্তর করে বোঝা।",
+                topics: [
+                    "Compiler Architecture",
+                    "Lexical Analysis",
+                    "Parsing",
+                    "Abstract Syntax Tree (AST)",
+                    "Semantic Analysis",
+                    "Intermediate Representation (IR)",
+                    "Control Flow Graph (CFG)",
+                    "Data Flow Analysis",
+                    "Static Single Assignment (SSA)",
+                    "Constant Folding",
+                    "Constant Propagation",
+                    "Dead Code Elimination",
+                    "Common Subexpression Elimination",
+                    "Register Allocation",
+                    "Instruction Selection",
+                    "Code Generation"
+                ]
+            },
+            {
+                id: "phase-8",
+                number: 8,
+                title: "Phase 8: Advanced Compiler Optimization",
+                tag: "Advanced",
+                accent: "purple",
+                goal: "Runtime compiler কীভাবে application performance optimize করে তা বোঝা।",
+                topics: [
+                    "Global Value Numbering (GVN)",
+                    "Iterative Global Value Numbering (IGVN)",
+                    "Conditional Constant Propagation (CCP)",
+                    "Loop Optimization",
+                    "Loop Unrolling",
+                    "Escape Analysis",
+                    "Scalar Replacement",
+                    "Inlining",
+                    "Dead Code Elimination",
+                    "Common Subexpression Elimination",
+                    "Deoptimization",
+                    "Speculative Optimization",
+                    "Profile-Guided Optimization"
+                ]
+            },
+            {
+                id: "phase-9",
+                number: 9,
+                title: "Phase 9: HotSpot JVM Engineering",
+                tag: "Oracle Job Focus",
+                accent: "amber",
+                goal: "HotSpot source code পড়া এবং compiler implementation বোঝা।",
+                topics: [
+                    "OpenJDK Architecture",
+                    "HotSpot Source Code Structure",
+                    "HotSpot Runtime",
+                    "Interpreter Implementation",
+                    "C1 Compiler Internals",
+                    "C2 Compiler Internals",
+                    "Ideal Graph",
+                    "Ideal Graph Visualizer (IGV)",
+                    "Compiler Graph Optimization",
+                    "HotSpot Intrinsics",
+                    "JVM Flags and Diagnostic Options",
+                    "JVM Compiler Logging",
+                    "Java Virtual Machine Specification",
+                    "OpenJDK JEP Process"
+                ]
+            },
+            {
+                id: "phase-10",
+                number: 10,
+                title: "Phase 10: Testing, Debugging & Benchmarking",
+                tag: "Quality & Performance",
+                accent: "emerald",
+                goal: "Compiler bug reproduce, debug, fix এবং performance verify করা।",
+                topics: [
+                    "GDB",
+                    "rr Debugger",
+                    "JUnit",
+                    "jtreg Testing Framework",
+                    "Regression Testing",
+                    "Java Microbenchmark Harness (JMH)",
+                    "Performance Profiling",
+                    "Assembly Inspection",
+                    "Memory Profiling",
+                    "Concurrency Testing",
+                    "Cross-platform Testing",
+                    "CI/CD and Automated Builds"
+                ]
+            },
+            {
+                id: "phase-11",
+                number: 11,
+                title: "Phase 11: OpenJDK Contribution",
+                tag: "Real-World Experience",
+                accent: "amber",
+                goal: "বাস্তব OpenJDK contribution-এর মাধ্যমে Compiler Engineering experience তৈরি করা।",
+                topics: [
+                    "OpenJDK Repository Setup",
+                    "Build OpenJDK from Source",
+                    "Explore HotSpot Source Code",
+                    "Understand Existing Compiler Bugs",
+                    "Reproduce a Compiler Issue",
+                    "Implement a Small Optimization",
+                    "Write Regression Tests",
+                    "Run jtreg Tests",
+                    "Benchmark Changes",
+                    "Submit OpenJDK Pull Request",
+                    "Participate in Code Review",
+                    "Understand OpenJDK Community Workflow"
+                ]
+            }
+        ];
+
+        const PRACTICAL_PROJECTS = [
+            {
+                id: "proj-1",
+                number: 1,
+                title: "Java Bytecode Explorer",
+                description: ".class file বিশ্লেষণ।",
+                phaseBadge: "Phase 1–2",
+                difficulty: "Intermediate",
+                stack: ["Java", "Binary Parsing", "JVM Spec"],
+                checklist: [
+                    "Parse magic number (0xCAFEBABE), minor/major version, and Constant Pool entries",
+                    "Decode access flags, fields, methods, and Attributes table",
+                    "Disassemble the Code attribute into readable JVM bytecode mnemonics (like javap -c)"
+                ]
+            },
+            {
+                id: "proj-2",
+                number: 2,
+                title: "JVM Memory Visualizer",
+                description: "Heap, Stack ও GC visualization।",
+                phaseBadge: "Phase 1–2",
+                difficulty: "Intermediate",
+                stack: ["Java", "JMX / JVMTI", "JFR"],
+                checklist: [
+                    "Track Eden, Survivor (S0/S1), Old Gen, and Metaspace utilization in real time",
+                    "Simulate and visualize object promotion across GC cycles and Safepoint pauses",
+                    "Inspect thread stack frames and object reference graphs"
+                ]
+            },
+            {
+                id: "proj-3",
+                number: 3,
+                title: "Mini Compiler",
+                description: "Simple programming language থেকে machine code বা bytecode generation।",
+                phaseBadge: "Phase 4–7",
+                difficulty: "Advanced",
+                stack: ["C++ / Java", "AST / SSA", "x86-64 / Bytecode"],
+                checklist: [
+                    "Build Lexer and Recursive Descent Parser generating a typed AST",
+                    "Lower AST into Control Flow Graph (CFG) and SSA Intermediate Representation",
+                    "Emit valid JVM .class bytecode or x86-64 assembly instructions"
+                ]
+            },
+            {
+                id: "proj-4",
+                number: 4,
+                title: "C++ Expression Optimizer",
+                description: "Constant Folding ও Dead Code Elimination।",
+                phaseBadge: "Phase 5–7",
+                difficulty: "Intermediate",
+                stack: ["Modern C++20", "IR Passes", "CMake"],
+                checklist: [
+                    "Represent arithmetic and boolean expressions as a directed acyclic graph (DAG) or IR",
+                    "Implement iterative Constant Folding & Constant Propagation passes",
+                    "Prune unreachable branches and unused assignments via Dead Code Elimination (DCE)"
+                ]
+            },
+            {
+                id: "proj-5",
+                number: 5,
+                title: "JIT Benchmark Lab",
+                description: "JMH দিয়ে JIT optimization পরীক্ষা।",
+                phaseBadge: "Phase 2 & 8",
+                difficulty: "Intermediate",
+                stack: ["Java", "JMH", "JITWatch / PrintAssembly"],
+                checklist: [
+                    "Benchmark monomorphic vs megamorphic call sites to observe inline caching",
+                    "Demonstrate Escape Analysis & Scalar Replacement eliminating heap allocations",
+                    "Inspect loop unrolling and branch prediction impact using -XX:+PrintAssembly"
+                ]
+            },
+            {
+                id: "proj-6",
+                number: 6,
+                title: "HotSpot Compiler Analysis",
+                description: "C1/C2 compilation ও generated assembly বিশ্লেষণ।",
+                phaseBadge: "Phase 8–9",
+                difficulty: "Expert",
+                stack: ["OpenJDK", "IGV", "hsdis"],
+                checklist: [
+                    "Dump C2 Ideal Graph using -XX:PrintIdealGraphLevel and visualize in IGV",
+                    "Trace IGVN, CCP, and loop transformations step by step on a hot method",
+                    "Compare C1 vs C2 generated native machine code with hsdis"
+                ]
+            },
+            {
+                id: "proj-7",
+                number: 7,
+                title: "OpenJDK Contribution",
+                description: "বাস্তব bug fix বা compiler optimization।",
+                phaseBadge: "Phase 10–11",
+                difficulty: "Expert",
+                stack: ["OpenJDK", "C++", "jtreg", "JMH"],
+                checklist: [
+                    "Clone jdk/jdk, configure slowdebug/fastdebug build, and verify jtreg execution",
+                    "Reproduce an open JDK Compiler (C2/C1) JBS issue with a minimal test case",
+                    "Implement patch, validate zero regressions with jtreg, verify speed with JMH, and open a PR"
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // STATE MANAGEMENT (localStorage Persistence)
+        // =========================================================================
+        const STORAGE_KEY = 'jvm_compiler_roadmap_progress_v1';
+        let checkedItems = {};
+        let collapsedPhases = {};
+        let expandedProjects = {};
+        let searchQuery = '';
+        let statusFilter = 'all';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    checkedItems = JSON.parse(raw) || {};
+                }
+            } catch (e) {
+                console.warn('Could not load saved progress:', e);
+                checkedItems = {};
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedItems));
+            } catch (e) {
+                console.warn('Could not save progress:', e);
+            }
+        }
+
+        // Accent Color Styling Helper
+        function getAccentStyles(accent) {
+            const map = {
+                cyan: {
+                    badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+                    node: 'bg-cyan-500 border-cyan-300 shadow-glow-cyan',
+                    bar: 'bg-cyan-400',
+                    goalBorder: 'border-cyan-500/30 bg-cyan-950/20',
+                    goalText: 'text-cyan-300'
+                },
+                emerald: {
+                    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+                    node: 'bg-emerald-500 border-emerald-300 shadow-glow-emerald',
+                    bar: 'bg-emerald-400',
+                    goalBorder: 'border-emerald-500/30 bg-emerald-950/20',
+                    goalText: 'text-emerald-300'
+                },
+                amber: {
+                    badge: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+                    node: 'bg-amber-500 border-amber-300 shadow-glow-amber',
+                    bar: 'bg-amber-400',
+                    goalBorder: 'border-amber-500/30 bg-amber-950/20',
+                    goalText: 'text-amber-300'
+                },
+                purple: {
+                    badge: 'bg-purple-500/10 text-purple-300 border-purple-500/30',
+                    node: 'bg-purple-500 border-purple-300 shadow-[0_0_20px_rgba(139,92,246,0.3)]',
+                    bar: 'bg-purple-400',
+                    goalBorder: 'border-purple-500/30 bg-purple-950/20',
+                    goalText: 'text-purple-300'
+                }
+            };
+            return map[accent] || map.cyan;
+        }
+
+        // =========================================================================
+        // RENDERING LOGIC
+        // =========================================================================
+        function renderPhasePills() {
+            const container = document.getElementById('phase-pills');
+            let html = '';
+
+            ROADMAP_PHASES.forEach(phase => {
+                const total = phase.topics.length;
+                const done = phase.topics.filter((_, idx) => checkedItems[`${phase.id}-t-${idx}`]).length;
+                const isComplete = done === total && total > 0;
+
+                html += `
+                    <a href="#${phase.id}" 
+                       class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border transition-all shrink-0
+                       ${isComplete 
+                           ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' 
+                           : 'bg-slate-900/90 border-slate-800 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/40'}">
+                        <span>P${phase.number}</span>
+                        <span class="text-[10px] opacity-75">${done}/${total}</span>
+                    </a>
+                `;
+            });
+
+            html += `
+                <a href="#practical-projects" 
+                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20 transition-all shrink-0">
+                    <span>★ Projects</span>
+                </a>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function renderPhases() {
+            const container = document.getElementById('phases-container');
+            const emptyState = document.getElementById('empty-state');
+            const timelineWrapper = document.getElementById('timeline-wrapper');
+            const query = searchQuery.trim().toLowerCase();
+
+            let renderedCount = 0;
+            let html = '';
+
+            ROADMAP_PHASES.forEach(phase => {
+                const styles = getAccentStyles(phase.accent);
+                const totalTopics = phase.topics.length;
+                const completedTopics = phase.topics.filter((_, idx) => checkedItems[`${phase.id}-t-${idx}`]).length;
+                const pct = Math.round((completedTopics / totalTopics) * 100);
+                const isPhaseComplete = completedTopics === totalTopics;
+
+                // Filter topics based on search & status
+                const matchingTopics = phase.topics.map((topic, idx) => {
+                    const key = `${phase.id}-t-${idx}`;
+                    const isChecked = !!checkedItems[key];
+                    return { topic, idx, key, isChecked };
+                }).filter(item => {
+                    const matchesText = !query || 
+                        item.topic.toLowerCase().includes(query) || 
+                        phase.title.toLowerCase().includes(query) ||
+                        phase.tag.toLowerCase().includes(query) ||
+                        phase.goal.toLowerCase().includes(query);
+                    
+                    const matchesStatus = 
+                        statusFilter === 'all' ||
+                        (statusFilter === 'completed' && item.isChecked) ||
+                        (statusFilter === 'pending' && !item.isChecked);
+
+                    return matchesText && matchesStatus;
+                });
+
+                if (matchingTopics.length === 0) return;
+                renderedCount++;
+
+                const isCollapsed = !!collapsedPhases[phase.id] && !query;
+
+                html += `
+                    <article id="${phase.id}" class="relative pl-10 md:pl-14 scroll-mt-44 group">
+                        <!-- Timeline Node Marker -->
+                        <div class="absolute left-2 md:left-3.5 top-6 w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-mono font-bold z-10 transition-all
+                            ${isPhaseComplete ? 'bg-emerald-500 border-emerald-200 text-slate-950 shadow-glow-emerald' : `${styles.node} text-slate-950`}">
+                            ${isPhaseComplete ? '✓' : phase.number}
+                        </div>
+
+                        <!-- Phase Card -->
+                        <div class="rounded-2xl bg-[#0d1322]/95 border ${isPhaseComplete ? 'border-emerald-500/40' : 'border-slate-800/90'} hover:border-slate-700 transition-all shadow-xl overflow-hidden">
+                            
+                            <!-- Card Header (Clickable to Collapse/Expand) -->
+                            <div onclick="togglePhaseCollapse('${phase.id}')" class="p-4 sm:p-5 cursor-pointer select-none flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/40 hover:bg-slate-900/70 transition-colors">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold border ${styles.badge}">
+                                            ${phase.tag}
+                                        </span>
+                                        ${isPhaseComplete ? `
+                                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                                COMPLETED
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                                        ${phase.title}
+                                    </h2>
+                                </div>
+
+                                <!-- Phase Progress & Chevron -->
+                                <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/70">
+                                    <div class="w-32 sm:w-36">
+                                        <div class="flex justify-between text-[11px] font-mono mb-1">
+                                            <span class="text-slate-400">${completedTopics}/${totalTopics}</span>
+                                            <span class="${isPhaseComplete ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${pct}%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                            <div class="h-full ${isPhaseComplete ? 'bg-emerald-400' : styles.bar} transition-all duration-300 rounded-full" style="width: ${pct}%"></div>
+                                        </div>
+                                    </div>
+
+                                    <button type="button" aria-label="Toggle phase details" class="p-1.5 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white transition-transform duration-200 ${isCollapsed ? '-rotate-90' : 'rotate-0'}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Card Body (Topics + Goal Callout) -->
+                            <div class="${isCollapsed ? 'hidden' : 'block'} p-4 sm:p-5 border-t border-slate-800/80">
+                                <!-- Topics Checklist Grid -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    ${matchingTopics.map(item => `
+                                        <label for="${item.key}" class="flex items-start gap-3 p-2.5 rounded-xl border cursor-pointer transition-all select-none
+                                            ${item.isChecked 
+                                                ? 'bg-emerald-950/20 border-emerald-500/30 text-slate-400' 
+                                                : 'bg-slate-900/50 border-slate-800/80 hover:border-slate-700 hover:bg-slate-800/40 text-slate-200'}">
+                                            <input type="checkbox" id="${item.key}" ${item.isChecked ? 'checked' : ''} 
+                                                onchange="toggleItem('${item.key}')"
+                                                class="custom-checkbox mt-0.5">
+                                            <span class="text-sm font-medium leading-snug ${item.isChecked ? 'line-through decoration-emerald-500/60 text-slate-400' : 'text-slate-100'}">
+                                                ${highlightText(item.topic, query)}
+                                            </span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+
+                                <!-- Phase Goal Callout Box -->
+                                <div class="mt-4 p-3.5 rounded-xl border ${styles.goalBorder} flex items-start gap-3">
+                                    <span class="text-base leading-none mt-0.5" aria-hidden="true">🎯</span>
+                                    <div class="text-sm font-bangla leading-relaxed">
+                                        <span class="font-mono font-bold text-xs uppercase tracking-wider ${styles.goalText} mr-1.5">Goal:</span>
+                                        <span class="text-slate-200 font-medium">${phase.goal}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            });
+
+            if (renderedCount === 0) {
+                timelineWrapper.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                timelineWrapper.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                container.innerHTML = html;
+            }
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const statsEl = document.getElementById('projects-stats-text');
+            
+            const completedCount = PRACTICAL_PROJECTS.filter(p => !!checkedItems[p.id]).length;
+            statsEl.textContent = `${completedCount} / ${PRACTICAL_PROJECTS.length}`;
+
+            grid.innerHTML = PRACTICAL_PROJECTS.map(proj => {
+                const isChecked = !!checkedItems[proj.id];
+                const isExpanded = !!expandedProjects[proj.id];
+
+                return `
+                    <div class="rounded-2xl bg-[#0d1322]/95 border ${isChecked ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-slate-800 hover:border-amber-500/40'} p-5 flex flex-col justify-between transition-all shadow-lg">
+                        <div>
+                            <!-- Top Row: Checkbox + Number + Badges -->
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <label for="${proj.id}" class="flex items-center gap-3 cursor-pointer select-none">
+                                    <input type="checkbox" id="${proj.id}" ${isChecked ? 'checked' : ''} 
+                                        onchange="toggleItem('${proj.id}')"
+                                        class="custom-checkbox">
+                                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
+                                        PROJECT #${proj.number}
+                                    </span>
+                                </label>
+
+                                <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                    <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
+                                        ${proj.phaseBadge}
+                                    </span>
+                                    <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+                                        ${proj.difficulty}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Project Title & Bangla Description -->
+                            <h3 class="text-lg font-bold ${isChecked ? 'line-through text-slate-400 decoration-emerald-500/60' : 'text-white'}">
+                                ${proj.number}. ${proj.title}
+                            </h3>
+                            <p class="text-sm text-slate-300 font-bangla mt-1 leading-relaxed">
+                                ${proj.description}
+                            </p>
+
+                            <!-- Tech Stack Pills -->
+                            <div class="flex flex-wrap gap-1.5 mt-3">
+                                ${proj.stack.map(tech => `
+                                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">
+                                        ${tech}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Expandable Implementation Blueprint -->
+                        <div class="mt-4 pt-3 border-t border-slate-800/80">
+                            <button type="button" onclick="toggleProjectBlueprint('${proj.id}')" 
+                                class="w-full flex items-center justify-between text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors">
+                                <span>${isExpanded ? 'Hide Engineering Blueprint' : 'View Engineering Blueprint'}</span>
+                                <span class="transform transition-transform ${isExpanded ? 'rotate-180' : ''}">▾</span>
+                            </button>
+
+                            <ul class="${isExpanded ? 'block' : 'hidden'} mt-3 space-y-1.5 text-xs text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800/90">
+                                ${proj.checklist.map(step => `
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-amber-400 font-mono mt-0.5">→</span>
+                                        <span>${step}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateGlobalStats() {
+            let totalTopics = 0;
+            let completedTopics = 0;
+
+            ROADMAP_PHASES.forEach(phase => {
+                totalTopics += phase.topics.length;
+                phase.topics.forEach((_, idx) => {
+                    if (checkedItems[`${phase.id}-t-${idx}`]) completedTopics++;
+                });
+            });
+
+            const totalProjects = PRACTICAL_PROJECTS.length;
+            const completedProjects = PRACTICAL_PROJECTS.filter(p => !!checkedItems[p.id]).length;
+
+            const grandTotal = totalTopics + totalProjects;
+            const grandCompleted = completedTopics + completedProjects;
+            const pct = grandTotal > 0 ? Math.round((grandCompleted / grandTotal) * 100) : 0;
+
+            document.getElementById('global-stats-text').textContent = `${grandCompleted}/${grandTotal} (${pct}%)`;
+            document.getElementById('global-progress-bar').style.width = `${pct}%`;
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escaped})`, 'gi');
+            return text.replace(regex, '<mark class="bg-cyan-500/30 text-cyan-200 rounded px-0.5">$1</mark>');
+        }
+
+        function renderAll() {
+            updateGlobalStats();
+            renderPhasePills();
+            renderPhases();
+            renderProjects();
+        }
+
+        // =========================================================================
+        // INTERACTIVE HANDLERS
+        // =========================================================================
+        window.toggleItem = function(key) {
+            checkedItems[key] = !checkedItems[key];
+            if (!checkedItems[key]) {
+                delete checkedItems[key];
+            }
+            saveState();
+            renderAll();
+        };
+
+        window.togglePhaseCollapse = function(phaseId) {
+            collapsedPhases[phaseId] = !collapsedPhases[phaseId];
+            renderPhases();
+        };
+
+        window.toggleProjectBlueprint = function(projId) {
+            expandedProjects[projId] = !expandedProjects[projId];
+            renderProjects();
+        };
+
+        // Search & Filter Listeners
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        const statusFilterSelect = document.getElementById('status-filter');
+        const toggleAllBtn = document.getElementById('toggle-all-btn');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderPhases();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderPhases();
+        });
+
+        statusFilterSelect.addEventListener('change', (e) => {
+            statusFilter = e.target.value;
+            renderPhases();
+        });
+
+        document.getElementById('empty-reset-filters').addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            statusFilter = 'all';
+            statusFilterSelect.value = 'all';
+            renderPhases();
+        });
+
+        // Expand / Collapse All Phases
+        let allCollapsed = false;
+        toggleAllBtn.addEventListener('click', () => {
+            allCollapsed = !allCollapsed;
+            ROADMAP_PHASES.forEach(p => {
+                collapsedPhases[p.id] = allCollapsed;
+            });
+            toggleAllBtn.textContent = allCollapsed ? 'Expand All' : 'Collapse All';
+            renderPhases();
+        });
+
+        // Reset Progress Modal Controls
+        const resetModal = document.getElementById('reset-modal');
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            resetModal.classList.remove('hidden');
+            resetModal.classList.add('flex');
+        });
+
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+        });
+
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+            checkedItems = {};
+            saveState();
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+            renderAll();
+        });
+
+        // Close modal on backdrop click
+        resetModal.addEventListener('click', (e) => {
+            if (e.target === resetModal) {
+                resetModal.classList.add('hidden');
+                resetModal.classList.remove('flex');
+            }
+        });
+
+        // Initialize App
+        loadState();
+        renderAll();
+    </script>
+</body>
+</html>
