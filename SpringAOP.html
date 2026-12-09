@@ -1,0 +1,3820 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Comprehensive Bengali & English engineering web application covering Spring AOP deep dive, history, proxies, 10 numbered Pointcut Designators (PCD), advice types, advanced pointcut syntax, advice ordering, parameter binding, proxy internals, self-invocation fixes, AspectJ weaving, introductions, testing & observability, live pointcut playground, and an interactive Spring Boot banking audit simulator." />
+<title>Spring AOP Deep Dive — 10টি PCD, Advanced Internals ও Banking Project</title>
+
+<!-- Google Fonts: Hind Siliguri, Inter & JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- Font Awesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+<!-- Prism.js Syntax Highlighting -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+
+<style>
+  :root {
+    --bg: #08111f;
+    --panel: #101d30;
+    --panel2: #14243a;
+    --text: #e8f0fb;
+    --muted: #9fb0c7;
+    --line: #263952;
+    --cyan: #54d6e8;
+    --violet: #a78bfa;
+    --green: #6ee7b7;
+    --amber: #fbbf24;
+    --red: #fb7185;
+    --code: #07101c;
+    --sidebar-bg: rgba(9, 19, 33, 0.94);
+    --topbar-bg: rgba(8, 17, 31, 0.90);
+    --card-grad: linear-gradient(180deg, var(--panel), #0d1929);
+    --hero-grad: linear-gradient(135deg, #142b46, #111b31 65%, #211c43);
+  }
+
+  html.light {
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --panel2: #eef3f9;
+    --text: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --cyan: #0284c7;
+    --violet: #7c3aed;
+    --green: #059669;
+    --amber: #d97706;
+    --red: #e11d48;
+    --code: #0f172a;
+    --sidebar-bg: rgba(255, 255, 255, 0.95);
+    --topbar-bg: rgba(244, 247, 251, 0.92);
+    --card-grad: linear-gradient(180deg, #ffffff, #f8fafc);
+    --hero-grad: linear-gradient(135deg, #e0f2fe, #f8fafc 60%, #ede9fe);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 15% 0%, rgba(21, 39, 70, 0.45) 0, transparent 38%), var(--bg);
+    color: var(--text);
+    font: 15px/1.7 "Hind Siliguri", "Inter", system-ui, -apple-system, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+  }
+
+  button, select, input { font: inherit; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 278px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 22px 15px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    z-index: 20;
+  }
+
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .brand strong {
+    display: block;
+    color: var(--text);
+    font-size: 19px;
+    letter-spacing: 0;
+    text-transform: none;
+    margin-top: 6px;
+    line-height: 1.25;
+  }
+
+  .progress {
+    height: 6px;
+    background: var(--line);
+    border-radius: 99px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+
+  .progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  .nav { display: grid; gap: 4px; }
+
+  .nav-group {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--violet);
+    font-weight: 800;
+    margin: 12px 10px 4px;
+  }
+
+  .nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    transition: all 0.18s ease;
+  }
+
+  .nav a:hover,
+  .nav a.active {
+    background: var(--panel2);
+    color: var(--text);
+    transform: translateX(2px);
+  }
+
+  .nav a.active {
+    border-left: 3px solid var(--cyan);
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .nav small {
+    color: var(--muted);
+    opacity: 0.75;
+    margin-right: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+  }
+
+  .nav .adv-badge {
+    margin-left: auto;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--violet);
+    border: 1px solid var(--violet);
+    border-radius: 6px;
+    padding: 0 5px;
+    line-height: 1.6;
+  }
+
+  /* Main & Topbar */
+  .main { min-width: 0; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 11px 24px;
+    background: var(--topbar-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-meta {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: var(--panel2);
+  }
+
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #059669);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    color: #ffffff;
+    filter: brightness(1.08);
+    border-color: transparent;
+  }
+
+  .content {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 30px 100px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 42px 38px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--hero-grad);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  }
+
+  .hero:after {
+    content: "AOP";
+    position: absolute;
+    right: 22px;
+    bottom: -46px;
+    font-family: "Inter", sans-serif;
+    font-size: 175px;
+    font-weight: 900;
+    color: currentColor;
+    opacity: 0.04;
+    letter-spacing: -0.08em;
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 5.2vw, 56px);
+    line-height: 1.1;
+    max-width: 820px;
+    margin: 14px 0;
+    font-weight: 800;
+  }
+
+  .hero p {
+    color: var(--text);
+    opacity: 0.88;
+    max-width: 760px;
+    font-size: 16.5px;
+    margin: 0;
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 99px;
+    padding: 5px 12px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Slides / Chapters */
+  .slide {
+    padding: 48px 0 24px;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 72px;
+  }
+
+  .slide-head {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .num {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 13px;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    color: var(--cyan);
+    display: grid;
+    place-items: center;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  .slide.advanced .num {
+    color: var(--violet);
+    border-color: var(--violet);
+  }
+
+  .adv-label {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--violet);
+    border: 1px solid var(--violet);
+    border-radius: 99px;
+    padding: 1px 9px;
+    margin-bottom: 6px;
+  }
+
+  .slide h2 {
+    font-size: clamp(23px, 2.8vw, 34px);
+    line-height: 1.22;
+    margin: 0 0 6px;
+    font-weight: 800;
+  }
+
+  .slide h3.section-title {
+    font-size: 18px;
+    margin: 26px 0 8px;
+  }
+
+  .sub {
+    color: var(--muted);
+    margin: 0 0 20px;
+    font-size: 15px;
+  }
+
+  /* Presentation Slide Deck Mode */
+  body.deck-mode .slide {
+    display: none;
+    border-bottom: 0;
+    padding: 24px 0;
+    min-height: 480px;
+  }
+
+  body.deck-mode .slide.deck-active {
+    display: block;
+    animation: fadeSlide 0.25s ease;
+  }
+
+  body.deck-mode .hero { display: none; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards & Grids */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin: 18px 0;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin: 18px 0;
+  }
+
+  .card {
+    background: var(--card-grad);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    min-width: 0;
+  }
+
+  .card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+
+  .card p,
+  .card li {
+    color: var(--text);
+    opacity: 0.9;
+    font-size: 14.5px;
+  }
+
+  .card ul { padding-left: 18px; margin: 8px 0 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .tag.best { color: var(--green); }
+  .tag.ok { color: var(--amber); }
+
+  /* Callouts */
+  .callout {
+    padding: 14px 18px;
+    border-left: 4px solid var(--cyan);
+    background: rgba(84, 214, 232, 0.08);
+    border-radius: 0 12px 12px 0;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+
+  .warn { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.1); }
+  .good { border-left-color: var(--green); background: rgba(110, 231, 183, 0.1); }
+  .danger { border-left-color: var(--red); background: rgba(251, 113, 133, 0.1); }
+
+  /* Code Blocks */
+  pre {
+    background: var(--code) !important;
+    border: 1px solid #22354d;
+    border-radius: 14px;
+    padding: 16px 18px !important;
+    overflow-x: auto;
+    color: #e2e8f0 !important;
+    font: 13px/1.62 "JetBrains Mono", monospace !important;
+    margin: 12px 0;
+  }
+
+  code {
+    font-family: "JetBrains Mono", monospace;
+    color: var(--cyan);
+    font-size: 0.9em;
+  }
+
+  pre code { color: inherit; font-size: 13px; }
+
+  /* Diagrams */
+  .diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 18px;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    margin: 16px 0;
+  }
+
+  .node {
+    padding: 11px 15px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 11px;
+    text-align: center;
+    min-width: 132px;
+    font-size: 13px;
+  }
+
+  .node b {
+    display: block;
+    color: var(--cyan);
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .arrow { color: var(--violet); font-size: 20px; font-weight: 800; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    font-size: 14px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--panel2);
+    color: var(--cyan);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 800;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: var(--red); font-weight: 700; }
+
+  /* Timeline */
+  .timeline {
+    border-left: 2px solid var(--cyan);
+    margin: 20px 0 20px 12px;
+    padding-left: 24px;
+  }
+
+  .event { position: relative; margin: 0 0 20px; }
+
+  .event:before {
+    content: "";
+    position: absolute;
+    left: -31px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 0 4px rgba(84, 214, 232, 0.22);
+  }
+
+  .year { color: var(--cyan); font-weight: 800; font-size: 13.5px; }
+
+  /* Interactive Simulator & Code Box */
+  .sim-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px;
+    margin: 18px 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .pcd-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .pcd-btn {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .pcd-btn:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(84, 214, 232, 0.14);
+  }
+
+  .pcd-btn .pcd-num { display: block; font-size: 11px; font-weight: 800; color: var(--amber); }
+
+  .pcd-btn .pcd-name {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--cyan);
+  }
+
+  .console-window {
+    background: #050b14;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .console-bar {
+    background: #0f172a;
+    padding: 10px 14px;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .console-body {
+    padding: 14px 16px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #e2e8f0;
+    max-height: 340px;
+    overflow-y: auto;
+  }
+
+  .file-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  .file-tab {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .file-tab.active,
+  .file-tab:hover {
+    background: var(--panel2);
+    color: var(--cyan);
+    border-color: var(--cyan);
+  }
+
+  /* Pointcut Playground */
+  .pc-input {
+    width: 100%;
+    background: #050b14;
+    color: #e2e8f0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font: 13.5px/1.5 "JetBrains Mono", monospace;
+    outline: none;
+  }
+
+  .pc-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(84, 214, 232, 0.15); }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+
+  .preset {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font: 11.5px "JetBrains Mono", monospace;
+    cursor: pointer;
+  }
+
+  .preset:hover { color: var(--cyan); border-color: var(--cyan); }
+
+  .match-list { display: grid; gap: 6px; }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel2);
+    font: 12.5px/1.5 "JetBrains Mono", monospace;
+    transition: all 0.16s ease;
+  }
+
+  .match-row .sig { overflow-wrap: anywhere; }
+  .match-row.hit { border-color: var(--green); background: rgba(110, 231, 183, 0.08); }
+  .match-row.hit .mark { color: var(--green); }
+  .match-row.miss { opacity: 0.55; }
+  .match-row.miss .mark { color: var(--red); }
+  .match-row.blocked { border-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+  .match-row.blocked .mark { color: var(--amber); }
+
+  .match-note {
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pc-status { min-height: 22px; font-size: 13.5px; font-weight: 700; margin-bottom: 10px; }
+
+  /* Advice Order Visualizer */
+  .order-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .order-controls label {
+    display: block;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .order-controls input {
+    width: 100%;
+    margin-top: 6px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  .onion {
+    border: 2px solid var(--c, var(--cyan));
+    border-radius: 14px;
+    padding: 10px 12px 12px;
+    margin-top: 8px;
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .onion-title {
+    font: 700 12.5px "JetBrains Mono", monospace;
+    color: var(--c, var(--cyan));
+  }
+
+  .onion-core {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--panel2);
+    border: 1px dashed var(--line);
+    text-align: center;
+    font: 700 13px "JetBrains Mono", monospace;
+  }
+
+  .flow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 12px 0;
+    font: 12px "JetBrains Mono", monospace;
+  }
+
+  .flow-steps span.step {
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+  }
+
+  /* Troubleshooter */
+  .diag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .diag-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: border-color 0.16s ease;
+  }
+
+  .diag-item:hover { border-color: var(--cyan); }
+  .diag-item input { margin-top: 5px; accent-color: var(--cyan); }
+  .diag-item:has(input:checked) { border-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+
+  @media (max-width: 860px) {
+    .diag-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Quiz */
+  .quiz {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+    border-radius: 15px;
+    margin: 14px 0;
+  }
+
+  .quiz button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.16s ease;
+  }
+
+  .quiz button:hover { border-color: var(--cyan); }
+
+  .feedback { min-height: 22px; font-weight: 700; font-size: 14px; margin-top: 6px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 99;
+    background: #059669;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .footer { padding: 32px 0 10px; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 1024px) {
+    .pcd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .order-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: relative;
+      height: auto;
+      padding: 14px 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .nav-group { grid-column: 1 / -1; }
+    .topbar { padding: 10px 16px; }
+    .content { padding: 20px 16px 70px; }
+    .hero { padding: 26px 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .match-row { grid-template-columns: 22px minmax(0, 1fr); }
+    .match-note { grid-column: 2; white-space: normal; }
+  }
+
+  @media print {
+    .sidebar, .topbar, .actions, .sim-box button, .file-tabs, .quiz button { display: none !important; }
+    body.deck-mode .slide { display: block !important; }
+    .app { display: block; }
+    .content { max-width: none; padding: 0 16px; }
+    .hero, .card, pre, .slide {
+      break-inside: avoid;
+      background: #fff !important;
+      color: #111 !important;
+      border-color: #bbb !important;
+    }
+    body { background: #fff !important; color: #111 !important; }
+  }
+</style>
+</head>
+
+
+<body>
+<div class="app">
+
+  <!-- Sticky Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      ENGINEERING AOP
+      <strong>Spring AOP Deep Dive</strong>
+    </div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <nav class="nav" id="nav" aria-label="Chapter Navigation">
+      <div class="nav-group">Fundamentals</div>
+      <a href="#s1"><small>01</small> Why AOP?</a>
+      <a href="#s2"><small>02</small> History of AOP</a>
+      <a href="#s3"><small>03</small> Core Concepts</a>
+      <a href="#s4"><small>04</small> Join Point & Pointcut</a>
+      <a href="#s5"><small>05</small> Advice Types Advance</a>
+      <a href="#s6"><small>06</small> Proxy Architecture</a>
+      <a href="#s7"><small>07</small> JDK vs CGLIB Proxy</a>
+      <a href="#s8"><small>08</small> 10 PCDs (01-10 Example)</a>
+      <a href="#s9"><small>09</small> JoinPoint API</a>
+      <a href="#s10"><small>10</small> @Around & proceed()</a>
+      <a href="#s11"><small>11</small> @Retry Policy Example</a>
+      <a href="#s12"><small>12</small> @MethodLog Tracing</a>
+      <a href="#s13"><small>13</small> Code Review</a>
+      <a href="#s14"><small>14</small> Limitations</a>
+      <a href="#s15"><small>15</small> Production Patterns</a>
+      <div class="nav-group">Advanced</div>
+      <a href="#s16"><small>16</small> Pointcut Syntax & Playground <span class="adv-badge">ADV</span></a>
+      <a href="#s17"><small>17</small> Advice Ordering & @Order <span class="adv-badge">ADV</span></a>
+      <a href="#s18"><small>18</small> Parameter Binding <span class="adv-badge">ADV</span></a>
+      <a href="#s19"><small>19</small> Proxy Internals <span class="adv-badge">ADV</span></a>
+      <a href="#s20"><small>20</small> Self-Invocation Fixes <span class="adv-badge">ADV</span></a>
+      <a href="#s21"><small>21</small> AspectJ CTW0 / LTW <span class="adv-badge">ADV</span></a>
+      <a href="#s22"><small>22</small> Introductions & Annotations <span class="adv-badge">ADV</span></a>
+      <a href="#s23"><small>23</small> Testing & Observability <span class="adv-badge">ADV</span></a>
+      <div class="nav-group">Expert</div>
+      <a href="#s24"><small>24</small> Low-level API & Instantiation <span class="adv-badge">EXP</span></a>
+      <a href="#s25"><small>25</small> Spring Built-in Aspects <span class="adv-badge">EXP</span></a>
+      <a href="#s26"><small>26</small> SpEL Lock & Idempotency <span class="adv-badge">EXP</span></a>
+      <a href="#s27"><small>27</small> Async, Reactive & Loom <span class="adv-badge">EXP</span></a>
+      <a href="#s28"><small>28</small> Debugging & Troubleshooter <span class="adv-badge">EXP</span></a>
+      <div class="nav-group">Hands-on</div>
+      <a href="#s29"><small>29</small> Banking Project & Live PCD</a>
+      <a href="#s30"><small>30</small> Summary & Quiz</a>
+    </nav>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-meta">
+        <span>JAVA • SPRING AOP • ASPECTJ • 10 PCDs • ADVANCED</span>
+        <span id="deckCounter" style="color:var(--cyan);display:none;"></span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="home-btn" onclick="window.location.href='index.html'">
+          Website
+        </button>
+        <button class="btn" id="viewModeBtn" onclick="toggleViewMode()" title="Switch between Full Scroll and Slide Deck mode" aria-label="Switch between Full Scroll and Slide Deck mode">
+          <i class="fa-solid fa-person-chalkboard"></i> <span id="viewModeLabel">Slide Deck Mode</span>
+        </button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()" title="Toggle Dark/Light Theme" aria-label="Toggle Dark or Light Theme">
+          <i class="fa-solid fa-sun"></i> <span>Theme</span>
+        </button>
+        <button class="btn" id="prev" aria-label="Previous chapter"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+        <button class="btn btn-primary" id="next" aria-label="Next chapter">Next <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Hero Banner -->
+      <section class="hero">
+        <div class="eyebrow">Technical Knowledge Sharing</div>
+        <h1>Spring AOP <span style="color:var(--cyan)">Deep Dive</span> | <br/>10টি PCD, Advanced Internals & Banking Project</h1>
+        <p>
+          Aspect-Oriented Programming-এর History, Proxy internals, JDK বনাম CGLIB, 10টি Pointcut Designators (<code>01. execution</code> থেকে <code>10. @args</code>), 5 ধরনের Advice, Advanced Pointcut Syntax, Advice Ordering, Parameter Binding, Interceptor Chain, Self-Invocation সমাধান, AspectJ Weaving, Testing & Observability, Live Pointcut Playground ও Banking Audit Simulator
+        </p>
+        <div class="chips">
+          <span class="chip"><i class="fa-solid fa-book-open"></i> 30 Chapters</span>
+          <span class="chip"><i class="fa-solid fa-crosshairs"></i> 10 PCDs</span>
+          <span class="chip"><i class="fa-solid fa-microchip"></i> 8 Advanced + 5 Expert Chapters</span>
+          <span class="chip"><i class="fa-solid fa-stethoscope"></i> AOP Troubleshooter</span>
+          <span class="chip"><i class="fa-solid fa-bolt"></i> Reactive Timing Demo</span>
+          <span class="chip"><i class="fa-solid fa-flask"></i> Live Pointcut Playground</span>
+          <span class="chip"><i class="fa-solid fa-layer-group"></i> Advice Order Visualizer</span>
+          <span class="chip"><i class="fa-solid fa-building-columns"></i> Banking Audit Project</span>
+        </div>
+      </section>
+
+      <!-- 01. Why AOP? -->
+      <section class="slide" id="s1">
+        <div class="slide-head">
+          <div class="num">01</div>
+          <div>
+            <h2>Why AOP?</h2>
+            <p class="sub">একটি সাধারণ backend service সমস্যা দিয়ে শুরু করি, যা প্রায় প্রতিটি Java/Spring Project দেখা যায়।</p>
+          </div>
+        </div>
+        <p>
+          ধরুন আমাদের একটি <b>Banking / Order Service</b> আছে। প্রতিটি Business Method-এ Logging, execution timing, security/audit checks, transaction boundaries এবং retry handling দরকার। সব method-এর ভেতরে এগুলো লিখলে মূল Business Logic অপ্রয়োজনীয় boilerplate code দিয়ে ভরে যায়।
+        </p>
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Without AOP</span>
+            <h3>ছড়িয়ে-ছিটিয়ে থাকা কোড (Scattered & Tangled)</h3>
+            <pre><code class="language-java">public Order createOrder(Request req) {
+    log.info("Starting createOrder...");
+    long start = System.nanoTime();
+
+    // Core business logic
+    Order order = repository.save(req.toOrder());
+
+    long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+    log.info("Completed in {} ms", elapsedMs);
+    return order;
+}</code></pre>
+          </div>
+          <div class="card">
+            <span class="tag">With AOP</span>
+            <h3>পরিচ্ছন্ন ও আলাদা করা Concerns</h3>
+            <pre><code class="language-java">@Transactional
+@MethodLog(clazzName = "OrderService")
+@Retry(retryTimes = 3, intervalTimes = 300)
+public Order createOrder(Request req) {
+    // Pure business logic only
+    return repository.save(req.toOrder());
+}</code></pre>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Core Idea:</b> AOP মূল Business Logic থেকে <b>Cross-cutting concerns</b> আলাদা করে একটি মডুলার জায়গায় রাখে, যাতে নির্দিষ্ট execution point-এ consistent behavior প্রয়োগ করা যায়।
+        </div>
+      </section>
+
+      <!-- 02. History -->
+      <section class="slide" id="s2">
+        <div class="slide-head">
+          <div class="num">02</div>
+          <div>
+            <h2>History of AOP</h2>
+            <p class="sub">Research concept থেকে modern Spring Framework পর্যন্ত সংক্ষিপ্ত Timeline।</p>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="event">
+            <div class="year">1990-এর দশকের শুরু–মাঝামাঝি · Separation of Concerns</div>
+            <b>Cross-cutting concerns নিয়ে গবেষণা শুরু হয়।</b>
+            <p>Researchers দেখান যে logging, synchronization, persistence এবং security-এর মতো concern অনেক class ও module জুড়ে ছড়িয়ে থাকে; এগুলোকে একটি মাত্র OOP class-এ সুন্দরভাবে আটকে রাখা যায় না।</p>
+          </div>
+          <div class="event">
+            <div class="year">1997 · Xerox PARC ও AspectJ-এর সূচনা</div>
+            <b>Aspect-Oriented Programming একটি practical approach হিসেবে গড়ে ওঠে।</b>
+            <p>Gregor Kiczales এবং তাঁর সহকর্মীরা Join Point, Pointcut, Advice এবং Aspect-এর ধারণা জনপ্রিয় করেন।</p>
+          </div>
+          <div class="event">
+            <div class="year">2001 · AspectJ Public Release</div>
+            <b>Java-তে Cross-cutting behavior প্রকাশ করার শক্তিশালী টুল হিসেবে AspectJ আসে।</b>
+            <p>এটি compiler/weaver-এর মাধ্যমে bytecode level-এ aspect যুক্ত করার সক্ষমতা দেয়।</p>
+          </div>
+          <div class="event">
+            <div class="year">2004 – 2006 · Spring 1.0 & Spring 2.0 (@AspectJ)</div>
+            <b>Spring Framework-এ Proxy-based AOP ও @AspectJ annotation যুক্ত হয়।</b>
+            <p>আলাদা language extension ছাড়াই Spring IoC container-এর সাথে যুক্ত হয়ে declarative <code>@Transactional</code> এবং custom aspects সহজ হয়ে ওঠে।</p>
+          </div>
+          <div class="event">
+            <div class="year">2018 – 2023 · Spring Boot 2 / Spring 6 যুগ</div>
+            <b>CGLIB default, Observability ও AOT/Native Image সাপোর্ট।</b>
+            <p>Spring Boot 2.0 থেকে <code>spring.aop.proxy-target-class=true</code> default; Spring 6 / Boot 3-এ Micrometer Observation-এর <code>@Observed</code> aspect এবং GraalVM native image-এর জন্য build-time proxy generation যুক্ত হয়।</p>
+          </div>
+        </div>
+        <div class="callout warn">
+          <b>Spring AOP vs Full AspectJ:</b> Spring AOP সাধারণত runtime proxy-এর মাধ্যমে <b>method execution</b> intercept করে। Full AspectJ compile-time বা load-time weaving করে field access, constructor call-সহ আরও বিস্তৃত join point ধরতে পারে।
+        </div>
+      </section>
+
+      <!-- 03. Core Concepts -->
+      <section class="slide" id="s3">
+        <div class="slide-head">
+          <div class="num">03</div>
+          <div>
+            <h2>Core AOP Concepts</h2>
+            <p class="sub">Aspect, Join Point, Pointcut, Advice, Weaving এবং Target/Proxy-এর স্পষ্ট পরিচিতি।</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>1. Aspect</h3>
+            <p>Cross-cutting concern ধারণকারী মডুলার ক্লাস। Spring-এ <code>@Aspect</code> এবং <code>@Component</code> দিয়ে Aspect সংজ্ঞায়িত করা হয়।</p>
+          </div>
+          <div class="card">
+            <h3>2. Join Point</h3>
+            <p>প্রোগ্রাম চলাকালীন এমন একটি নির্দিষ্ট স্থান যেখানে Advice প্রয়োগ করা যায়। Spring AOP-তে Join Point সর্বদা একটি <b>Method Execution</b>।</p>
+          </div>
+          <div class="card">
+            <h3>3. Pointcut</h3>
+            <p>একটি predicate বা expression যা নির্ধারণ করে ঠিক কোন Join Point-গুলোতে Advice কার্যকর হবে।</p>
+          </div>
+          <div class="card">
+            <h3>4. Advice</h3>
+            <p>নির্বাচিত Join Point-এ গৃহীত প্রকৃত অ্যাকশন বা কোড — মেথডের আগে, পরে বা চারপাশে কী কাজ হবে।</p>
+          </div>
+          <div class="card">
+            <h3>5. Weaving</h3>
+            <p>Target অবজেক্টের সাথে Aspect যুক্ত করে proxied/woven behavior তৈরির প্রক্রিয়া। Spring AOP runtime-এ proxy দিয়ে weaving করে।</p>
+          </div>
+          <div class="card">
+            <h3>Target & Proxied Object</h3>
+            <p><b>Target Object</b> হলো আসল business logic bean, আর <b>Proxied Object</b> হলো wrapper object যার ভেতর দিয়ে caller কল করে।</p>
+          </div>
+        </div>
+        <div class="diagram">
+          <div class="node"><b>Caller / Client</b>Service Method কল করে</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>Proxied Object</b>Pointcut ম্যাচ করলে Advice চালায়</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>Target Object</b>মূল Business Logic Execute করে</div>
+        </div>
+      </section>
+
+      <!-- 04. Join Point & Pointcut -->
+      <section class="slide" id="s4">
+        <div class="slide-head">
+          <div class="num">04</div>
+          <div>
+            <h2>Join Point বনাম Pointcut</h2>
+            <p class="sub">সম্ভাব্য execution point এবং সেই point নির্বাচন করার নিয়মের পার্থক্য।</p>
+          </div>
+        </div>
+        <pre><code class="language-java">public class MathService {
+    public int sum(int a, int b) { return a + b; }
+    public int multiply(int a, int b) { return a * b; }
+}</code></pre>
+        <div class="grid">
+          <div class="card">
+            <h3>Join Point</h3>
+            <p><code>sum(10, 20)</code>-এর execution একটি join point এবং <code>multiply(2, 3)</code>-এর execution আরেকটি join point।</p>
+          </div>
+          <div class="card">
+            <h3>Pointcut</h3>
+            <pre><code class="language-java">@Pointcut("execution(* *.sum(..))")
+public void sumMethods() {}</code></pre>
+            <p>এই pointcut শুধু <code>sum</code> নামের মেথডগুলোর execution নির্বাচন করে।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. Advice Types -->
+      <section class="slide" id="s5">
+        <div class="slide-head">
+          <div class="num">05</div>
+          <div>
+            <h2>Advice Types — অ্যাডভাইসের ৫টি ধরন</h2>
+            <p class="sub">কোন Advice কখন চলে এবং কোন কাজে সবচেয়ে উপযোগী।</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Advice</th>
+                <th>কখন কার্যকর হয়?</th>
+                <th>প্রধান ব্যবহার</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>@Before</code></td><td>Target method শুরু হওয়ার <b>ঠিক আগে</b></td><td>Audit log, permission/input pre-check</td></tr>
+              <tr><td><code>@AfterReturning</code></td><td>Method <b>সফলভাবে return</b> করার পর</td><td>Result auditing, response logging</td></tr>
+              <tr><td><code>@AfterThrowing</code></td><td>Method কোনো <b>Exception throw</b> করলে</td><td>Error alerting, failure audit</td></tr>
+              <tr><td><code>@After</code></td><td>Method শেষে — <b>সফল হোক বা ব্যর্থ হোক</b></td><td>Cleanup / completion trace</td></tr>
+              <tr><td><code>@Around</code></td><td>Method execution-কে <b>আগে ও পরে wrap</b> করে</td><td>Timing, retry, caching, `proceed()` control</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          একাধিক Aspect বা Advice-এর ক্রম নিশ্চিত করতে <code>@Order(...)</code> ব্যবহার করুন এবং প্রজেক্টে বাস্তব execution order যাচাই করুন। বিস্তারিত দেখুন <b>Chapter 17 — Advice Ordering</b>।
+        </div>
+      </section>
+
+      <!-- 06. Proxy Architecture -->
+      <section class="slide" id="s6">
+        <div class="slide-head">
+          <div class="num">06</div>
+          <div>
+            <h2>Spring AOP Proxy Architecture — ভিতরে কীভাবে কাজ করে?</h2>
+            <p class="sub">Runtime Proxy Flow — Spring AOP বোঝার সবচেয়ে গুরুত্বপূর্ণ mental model।</p>
+          </div>
+        </div>
+        <div class="diagram">
+          <div class="node"><b>1. IoC Container</b>Target Bean তৈরি করে</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>2. Proxy Creator</b>Matching Pointcut/Advisor খুঁজে</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>3. Proxy Bean</b>Container-এ Proxy expose করে</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>4. Interceptor Chain</b>Advice → Target → Advice</div>
+        </div>
+        <div class="callout">
+          <b>Self-Invocation সতর্কতা:</b> কোনো class-এর ভেতর থেকে সরাসরি <code>this.innerMethod()</code> কল করলে কলটি Proxy-র ভেতর দিয়ে যায় না, ফলে proxy-based advice কার্যকর হয় না। সমাধান দেখুন <b>Chapter 20</b>।
+        </div>
+      </section>
+
+      <!-- 07. JDK vs CGLIB -->
+      <section class="slide" id="s7">
+        <div class="slide-head">
+          <div class="num">07</div>
+          <div>
+            <h2>JDK Dynamic Proxy বনাম CGLIB Proxy</h2>
+            <p class="sub">Spring runtime-এ Proxy তৈরি করার দুটি প্রধান কৌশল।</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Interface-based</span>
+            <h3>JDK Dynamic Proxy</h3>
+            <ul>
+              <li>Target class-কে অন্তত একটি Java <code>interface</code> implement করতে হয়।</li>
+              <li><code>java.lang.reflect.Proxy</code> ও <code>InvocationHandler</code> ব্যবহার করে।</li>
+              <li>Proxy অবজেক্ট সরাসরি concrete target class-এর subtype হয় না।</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">Subclass / Bytecode-based</span>
+            <h3>CGLIB Proxy (Spring Boot Default)</h3>
+            <ul>
+              <li>Interface ছাড়াই target class-এর একটি <b>runtime subclass</b> তৈরি করে।</li>
+              <li>Spring Boot 2.x/3.x-এ সাধারণত CGLIB default হিসেবে ব্যবহৃত হয়।</li>
+              <li><code>final</code> class বা <code>final</code> method override করা যায় না।</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08. All 10 Numbered PCDs -->
+      <section class="slide" id="s8">
+        <div class="slide-head">
+          <div class="num">08</div>
+          <div>
+            <h2>10টি Pointcut Designators (PCDs) — নম্বরযুক্ত উদাহরণ ও টেবিল</h2>
+            <p class="sub"><code>01. execution</code> থেকে <code>10. @args</code> পর্যন্ত প্রতিটি PCD-এর বাংলা ব্যাখ্যা, Java উদাহরণ এবং তুলনামূলক সারসংক্ষেপ।</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">01. PCD</span>
+            <h3><code>execution</code></h3>
+            <p>মেথডের access modifier, return type, package, class, method name এবং parameter signature ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("execution(* com.bank.service.*.*(..))")
+public void pcd01Execution() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">02. PCD</span>
+            <h3><code>within</code></h3>
+            <p>নির্দিষ্ট কোনো class বা package (ও sub-package)-এর ভেতরের সব join point ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("within(com.bank.service..*)")
+public void pcd02Within() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">03. PCD</span>
+            <h3><code>this</code></h3>
+            <p>Spring সৃষ্ট <b>Proxy object-এর</b> reference type যদি নির্দিষ্ট type-এর সাথে মিলে যায় তবে ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("this(com.bank.service.BankService)")
+public void pcd03This() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">04. PCD</span>
+            <h3><code>target</code></h3>
+            <p>Proxy-র ভেতরে থাকা মূল <b>Target object-এর</b> class type যদি নির্দিষ্ট type-এর সাথে মিলে যায় তবে ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("target(com.bank.service.BankServiceImpl)")
+public void pcd04Target() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">05. PCD</span>
+            <h3><code>bean</code></h3>
+            <p>Spring IoC container-এ থাকা <b>Bean-এর নাম/ID</b> (বা wildcard pattern) দিয়ে ম্যাচ করে। এটি Spring-specific PCD।</p>
+            <pre><code class="language-java">@Pointcut("bean(bankServiceImpl)")
+public void pcd05Bean() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">06. PCD</span>
+            <h3><code>args</code></h3>
+            <p>মেথডে পাস করা runtime argument-গুলোর ডেটা টাইপ ম্যাচ করে এবং চাইলে মান bind করা যায়।</p>
+            <pre><code class="language-java">@Pointcut("args(com.bank.service.BankService.TransferRequest)")
+public void pcd06Args() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">07. PCD</span>
+            <h3><code>@within</code></h3>
+            <p>যে type/class-এ method declare করা হয়েছে, সেই <b>class-এর ওপরে</b> নির্দিষ্ট annotation থাকলে ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("@within(com.bank.annotation.AuditableService)")
+public void pcd07AtWithin() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">08. PCD</span>
+            <h3><code>@target</code></h3>
+            <p>Runtime-এ মূল <b>Target object-এর class-এ</b> নির্দিষ্ট annotation থাকলে ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("@target(com.bank.annotation.AuditableService)")
+public void pcd08AtTarget() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">09. PCD</span>
+            <h3><code>@annotation</code></h3>
+            <p>সরাসরি <b>method-এর ওপরে</b> কাস্টম বা বিল্ট-ইন annotation থাকলে সেই method execution ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("@annotation(com.bank.annotation.LogExecutionTime)")
+public void pcd09AtAnnotation() {}</code></pre>
+          </div>
+
+          <div class="card">
+            <span class="tag">10. PCD</span>
+            <h3><code>@args</code></h3>
+            <p>Method argument হিসেবে পাস হওয়া অবজেক্টটির <b>class-এর ওপরে</b> নির্দিষ্ট annotation থাকলে ম্যাচ করে।</p>
+            <pre><code class="language-java">@Pointcut("@args(com.bank.annotation.ValidatedPayload)")
+public void pcd10AtArgs() {}</code></pre>
+          </div>
+        </div>
+
+        <!-- 10 PCD Summary Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>নম্বর</th>
+                <th>PCD</th>
+                <th>কী ম্যাচ করে?</th>
+                <th>উদাহরণ Expression</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>01</b></td><td><code>execution</code></td><td>Method signature, return type ও parameters</td><td><code>execution(* com.bank.service.*.*(..))</code></td></tr>
+              <tr><td><b>02</b></td><td><code>within</code></td><td>নির্দিষ্ট class বা package-এর ভেতরের join point</td><td><code>within(com.bank.service..*)</code></td></tr>
+              <tr><td><b>03</b></td><td><code>this</code></td><td>Spring Proxy object-এর type</td><td><code>this(com.bank.service.BankService)</code></td></tr>
+              <tr><td><b>04</b></td><td><code>target</code></td><td>মূল Target object-এর type</td><td><code>target(com.bank.service.BankServiceImpl)</code></td></tr>
+              <tr><td><b>05</b></td><td><code>bean</code></td><td>Spring Bean-এর নাম / pattern</td><td><code>bean(*ServiceImpl)</code></td></tr>
+              <tr><td><b>06</b></td><td><code>args</code></td><td>Runtime method arguments-এর type</td><td><code>args(String, double)</code></td></tr>
+              <tr><td><b>07</b></td><td><code>@within</code></td><td>Declaring type/class-এর annotation</td><td><code>@within(com.bank.AuditableService)</code></td></tr>
+              <tr><td><b>08</b></td><td><code>@target</code></td><td>Runtime target object-এর class-এর annotation</td><td><code>@target(com.bank.AuditableService)</code></td></tr>
+              <tr><td><b>09</b></td><td><code>@annotation</code></td><td>Target method-এর ওপর থাকা annotation</td><td><code>@annotation(com.bank.LogExecutionTime)</code></td></tr>
+              <tr><td><b>10</b></td><td><code>@args</code></td><td>Argument object-এর runtime class-এর annotation</td><td><code>@args(com.bank.ValidatedPayload)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 09. JoinPoint API -->
+      <section class="slide" id="s9">
+        <div class="slide-head">
+          <div class="num">09</div>
+          <div>
+            <h2>JoinPoint API — Method Invocation Inspect করা</h2>
+            <p class="sub"><code>getThis()</code>, <code>getTarget()</code>, <code>getArgs()</code> এবং <code>getSignature()</code> কী ফেরত দেয়।</p>
+          </div>
+        </div>
+        <pre><code class="language-java">@Before(
+    value = "execution(* com.bank.service.BankService.*(..)) && this(proxy) && target(targetObj)",
+    argNames = "jp,proxy,targetObj"
+)
+public void inspectJoinPoint(JoinPoint jp, Object proxy, Object targetObj) {
+    log.info("Signature: {}", jp.getSignature());
+    log.info("Kind: {}", jp.getKind());
+    log.info("Args: {}", Arrays.toString(jp.getArgs()));
+    log.info("Proxy class: {}", proxy.getClass().getName());
+    log.info("Target class: {}", targetObj.getClass().getName());
+}</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>API Method</th><th>What it returns</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>jp.getThis()</code></td><td>বর্তমান Proxy object (Spring AOP)</td></tr>
+              <tr><td><code>jp.getTarget()</code></td><td>Underlying Target object</td></tr>
+              <tr><td><code>jp.getArgs()</code></td><td>Method-এ পাস করা argument array</td></tr>
+              <tr><td><code>jp.getSignature()</code></td><td>Method signature metadata (<code>MethodSignature</code>-এ cast করে <code>getMethod()</code>, <code>getReturnType()</code> পাওয়া যায়)</td></tr>
+              <tr><td><code>jp.getKind()</code></td><td>Join point kind (Spring AOP-তে <code>method-execution</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10. @Around & proceed() -->
+      <section class="slide" id="s10">
+        <div class="slide-head">
+          <div class="num">10</div>
+          <div>
+            <h2>@Around ও <code>proceed()</code> নিয়ন্ত্রণ</h2>
+            <p class="sub">সবচেয়ে নমনীয় Advice যা method execution-কে wrap করে এবং <code>proceed()</code>-এর মাধ্যমে চেইন এগিয়ে নেয়।</p>
+          </div>
+        </div>
+        <pre><code class="language-java">@Around("@annotation(com.bank.annotation.LogExecutionTime)")
+public Object measureAround(ProceedingJoinPoint pjp) throws Throwable {
+    long start = System.nanoTime();
+    try {
+        return pjp.proceed(); // Continue interceptor chain / target method
+    } finally {
+        long durationMs = (System.nanoTime() - start) / 1_000_000;
+        log.info("{} executed in {} ms", pjp.getSignature().toShortString(), durationMs);
+    }
+}</code></pre>
+        <div class="callout warn">
+          <code>@Around</code>-এ Exception ধরলে তা গিলে না ফেলে (swallow না করে) যথাযথভাবে rethrow করুন, নাহলে caller ভুলবশত <code>null</code> বা অপ্রত্যাশিত ফল পেতে পারে।
+        </div>
+      </section>
+
+      <!-- 11. @Retry Example -->
+      <section class="slide" id="s11">
+        <div class="slide-head">
+          <div class="num">11</div>
+          <div>
+            <h2>Practical Example 1 — Annotation-driven <code>@Retry</code></h2>
+            <p class="sub">Transient failure-এর জন্য নিরাপদ ও configurable retry aspect।</p>
+          </div>
+        </div>
+        <pre><code class="language-java">@Around("@annotation(retry)")
+public Object handleRetry(ProceedingJoinPoint pjp, Retry retry) throws Throwable {
+    int maxAttempts = Math.max(1, retry.retryTimes());
+    Throwable lastError = null;
+
+    for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            return pjp.proceed();
+        } catch (Throwable ex) {
+            lastError = ex;
+            boolean eligible = Arrays.stream(retry.exceptions())
+                    .anyMatch(type -> type.isInstance(ex));
+
+            if (!eligible || attempt == maxAttempts || Thread.currentThread().isInterrupted()) {
+                throw ex;
+            }
+            try {
+                Thread.sleep(retry.intervalTimes());
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                ex.addSuppressed(ie);
+                throw ex;
+            }
+        }
+    }
+    throw lastError;
+}</code></pre>
+      </section>
+
+      <!-- 12. @MethodLog Example -->
+      <section class="slide" id="s12">
+        <div class="slide-head">
+          <div class="num">12</div>
+          <div>
+            <h2>Practical Example 2 — <code>@MethodLog</code> দিয়ে Timing মাপা</h2>
+            <p class="sub"><code>System.nanoTime()</code> ও <code>finally</code> ব্যবহার করে নিখুঁত duration measurement।</p>
+          </div>
+        </div>
+        <pre><code class="language-java">@Around("@annotation(methodLog)")
+public Object logExecution(ProceedingJoinPoint pjp, MethodLog methodLog) throws Throwable {
+    long startNanos = System.nanoTime();
+    String className = methodLog.clazzName().isBlank()
+            ? pjp.getTarget().getClass().getSimpleName()
+            : methodLog.clazzName();
+    try {
+        return pjp.proceed();
+    } finally {
+        double elapsedMs = (System.nanoTime() - startNanos) / 1_000_000.0;
+        log.info("class={}, method={}, durationMs={}", className, pjp.getSignature().getName(), elapsedMs);
+    }
+}</code></pre>
+      </section>
+
+      <!-- 13. Code Review Improvements -->
+      <section class="slide" id="s13">
+        <div class="slide-head">
+          <div class="num">13</div>
+          <div>
+            <h2>Code Review — Aspect উন্নয়নের মূল বিষয়সমূহ</h2>
+            <p class="sub">শেখার ডেমো কোডকে পরিচ্ছন্ন ও নির্ভরযোগ্য production engineering কোডে রূপান্তরের চেকলিস্ট।</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>বিষয় / ঝুঁকি</th><th>উন্নত সমাধান (Best Practice)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ex.getClass() == exception</code></td><td>Subclass ধরতে <code>exceptionType.isInstance(ex)</code> ব্যবহার করুন।</td></tr>
+              <tr><td><code>Thread.sleep</code> interruption হারানো</td><td><code>InterruptedException</code> ধরলে <code>Thread.currentThread().interrupt()</code> দিয়ে interrupt flag restore করুন।</td></tr>
+              <tr><td><code>null</code> return-কে failure ধরা</td><td>বৈধ <code>null</code> return ও প্রকৃত <code>Throwable</code> আলাদাভাবে পরিচালনা করুন; ব্যর্থ হলে আসল exception throw করুন।</td></tr>
+              <tr><td><code>currentTimeMillis()</code> দিয়ে সময় মাপা</td><td>Duration মাপতে monotonic clock হিসেবে <code>System.nanoTime()</code> ব্যবহার করুন।</td></tr>
+              <tr><td>অতিরিক্ত বিস্তৃত pointcut</td><td>Named pointcut ব্যবহার করে নির্দিষ্ট package/annotation/bean-এ scope সীমাবদ্ধ রাখুন।</td></tr>
+              <tr><td>Non-idempotent method-এ retry</td><td>শুধু idempotent অপারেশনে retry দিন (যেমন idempotency key সহ transfer), নাহলে duplicate debit হতে পারে।</td></tr>
+              <tr><td>Sensitive data লগ করা</td><td><code>jp.getArgs()</code> সরাসরি লগ না করে account number / PII mask করুন।</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 14. Limitations -->
+      <section class="slide" id="s14">
+        <div class="slide-head">
+          <div class="num">14</div>
+          <div>
+            <h2>Spring AOP-এর Limitations</h2>
+            <p class="sub">Proxy-based AOP-এর boundary জানলে অপ্রত্যাশিত bug এড়ানো যায়।</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>1. Self-Invocation</h3>
+            <p>একই class-এর ভেতরে <code>this.helperMethod()</code> কল করলে proxy bypass হয় এবং advice চলে না।</p>
+          </div>
+          <div class="card">
+            <h3>2. <code>new</code> দিয়ে তৈরি Object</h3>
+            <p>Spring container-এর বাইরে <code>new MyService()</code> দিয়ে বানানো অবজেক্টে Spring AOP কাজ করে না।</p>
+          </div>
+          <div class="card">
+            <h3>3. <code>final</code> Class / Method</h3>
+            <p>CGLIB subclass proxy <code>final</code> class বা <code>final</code> method override করতে পারে না।</p>
+          </div>
+          <div class="card">
+            <h3>4. Non-Method Join Points</h3>
+            <p>Field read/write বা constructor execution intercept করতে হলে AspectJ compile/load-time weaving প্রয়োজন।</p>
+          </div>
+          <div class="card">
+            <h3>5. <code>private</code> Method</h3>
+            <p>Private method proxy-তে override করা যায় না, তাই কখনো intercept হয় না। JDK proxy শুধু interface method intercept করে।</p>
+          </div>
+          <div class="card">
+            <h3>6. Static Method</h3>
+            <p>Static method instance proxy-র মাধ্যমে dispatch হয় না, তাই Spring AOP static method-এ কাজ করে না।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15. Production Patterns -->
+      <section class="slide" id="s15">
+        <div class="slide-head">
+          <div class="num">15</div>
+          <div>
+            <h2>Production Patterns — দায়িত্বশীলভাবে AOP ব্যবহার</h2>
+            <p class="sub">কোথায় AOP ব্যবহার করবেন আর কোথায় স্পষ্ট business code রাখবেন।</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>AOP-এর জন্য উপযুক্ত</h3>
+            <ul>
+              <li>Observability, metrics & timing logs</li>
+              <li>Declarative transactions (<code>@Transactional</code>)</li>
+              <li>Security / authorization guards</li>
+              <li>Idempotent / transient retry policies</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Business Layer-এ রাখুন</h3>
+            <ul>
+              <li>Core domain business rules & workflows</li>
+              <li>Complex state transitions</li>
+              <li>Explicit validation that callers must see</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <b>মনে রাখুন:</b> <code>@Transactional</code>, <code>@Async</code>, <code>@Cacheable</code>, <code>@PreAuthorize</code>, <code>@Retryable</code> — এগুলো সবই একই proxy mechanism ব্যবহার করে। তাই Spring AOP-এর প্রতিটি limitation এদের ক্ষেত্রেও প্রযোজ্য।
+        </div>
+      </section>
+
+      <!-- ============ ADVANCED CHAPTERS ============ -->
+
+      <!-- 16. Pointcut Syntax & Playground -->
+      <section class="slide advanced" id="s16">
+        <div class="slide-head">
+          <div class="num">16</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Pointcut Expression Syntax — Wildcard, Composition ও Live Playground</h2>
+            <p class="sub"><code>execution</code> expression-এর প্রতিটি অংশ, wildcard-এর অর্থ এবং reusable pointcut library তৈরির কৌশল।</p>
+          </div>
+        </div>
+
+        <pre><code class="language-java">execution( modifiers?  ret-type   declaring-type?.name-pattern(param-pattern)  throws? )
+           public      *          com.bank.service..*.transfer*(..)
+//         ↑ ঐচ্ছিক     ↑ বাধ্যতামূলক  ↑ ঐচ্ছিক            ↑ বাধ্যতামূলক  ↑ বাধ্যতামূলক   ↑ ঐচ্ছিক</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Wildcard</th><th>অর্থ</th><th>উদাহরণ</th></tr></thead>
+            <tbody>
+              <tr><td><code>*</code></td><td>যেকোনো একটি type / নাম / package segment</td><td><code>com.bank.*.BankService</code>, <code>get*</code></td></tr>
+              <tr><td><code>..</code> (package-এ)</td><td>বর্তমান package ও সব sub-package</td><td><code>com.bank..*</code></td></tr>
+              <tr><td><code>..</code> (parameter-এ)</td><td>০ বা তার বেশি যেকোনো argument</td><td><code>transfer(..)</code></td></tr>
+              <tr><td><code>(*)</code></td><td>ঠিক একটি যেকোনো argument</td><td><code>findById(*)</code></td></tr>
+              <tr><td><code>(*, String)</code></td><td>দুটি argument, দ্বিতীয়টি String</td><td><code>send(*, String)</code></td></tr>
+              <tr><td><code>()</code></td><td>কোনো argument নেই</td><td><code>health()</code></td></tr>
+              <tr><td><code>+</code></td><td>Type ও তার সব subtype</td><td><code>within(com.bank.service.BankService+)</code></td></tr>
+              <tr><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td><td>Pointcut combine/negate করা</td><td><code>serviceLayer() &amp;&amp; !healthCheck()</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title">Reusable Pointcut Library (Shared Named Pointcuts)</h3>
+        <pre><code class="language-java">package com.bank.aop;
+
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+
+@Aspect
+public final class CommonPointcuts {
+
+    @Pointcut("within(com.bank.service..*)")
+    public void serviceLayer() {}
+
+    @Pointcut("within(com.bank.web..*)")
+    public void webLayer() {}
+
+    @Pointcut("execution(* com.bank..*.health*(..))")
+    public void healthCheck() {}
+
+    @Pointcut("serviceLayer() && @annotation(com.bank.annotation.MethodLog)")
+    public void loggedServiceMethod() {}
+}
+
+// অন্য Aspect থেকে Fully-Qualified নাম দিয়ে reuse
+@Before("com.bank.aop.CommonPointcuts.serviceLayer() && !com.bank.aop.CommonPointcuts.healthCheck()")
+public void audit(JoinPoint jp) { ... }</code></pre>
+
+        <div class="callout warn">
+          <b>Best Practice:</b> প্রতিটি expression-এ একটি <b>scoping PCD</b> (<code>within</code> / <code>bean</code> / <code>execution</code>-এর package) রাখুন। শুধু <code>args(..)</code>, <code>this(..)</code> বা <code>@target(..)</code> একা থাকলে Spring container-এর <i>প্রতিটি bean</i> proxy candidate হিসেবে যাচাই হয় — startup ধীর হয় এবং final class-এ proxy error পর্যন্ত হতে পারে।
+        </div>
+
+        <!-- Live Pointcut Playground -->
+        <div class="sim-box">
+          <span class="tag"><i class="fa-solid fa-flask"></i> Interactive Pointcut Playground</span>
+          <h3 style="margin:2px 0 10px;font-size:20px;">নিজের Expression লিখুন — কোন Method ম্যাচ করে দেখুন</h3>
+          <input id="pcInput" class="pc-input" spellcheck="false" value="execution(* com.bank.service..*.*(..)) && !execution(* get*(..))" />
+          <div class="preset-row" id="presetRow"></div>
+          <div class="pc-status" id="pcStatus"></div>
+          <div class="match-list" id="matchList"></div>
+          <p style="color:var(--muted);font-size:12.5px;margin:12px 0 0;">
+            Supported: <code>execution</code>, <code>within</code>, <code>this</code>, <code>target</code>, <code>bean</code>, <code>args</code>, <code>@within</code>, <code>@target</code>, <code>@annotation</code>, <code>@args</code> এবং <code>&amp;&amp;</code> / <code>||</code> / <code>!</code> / বন্ধনী। এটি শেখার জন্য সরলীকৃত matcher — বাস্তব AspectJ parser আরও কড়া।
+          </p>
+        </div>
+      </section>
+
+      <!-- 17. Advice Ordering -->
+      <section class="slide advanced" id="s17">
+        <div class="slide-head">
+          <div class="num">17</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Advice Ordering — Onion Model, <code>@Order</code> ও <code>@Transactional</code></h2>
+            <p class="sub">একাধিক Aspect একই method-এ প্রয়োগ হলে কে আগে চলে, কে পরে — এবং কেন এটা production bug-এর বড় উৎস।</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Rule 1 · ভিন্ন Aspect</span>
+            <h3><code>@Order</code> মান যত ছোট, precedence তত বেশি</h3>
+            <ul>
+              <li>ঢোকার পথে (<b>on the way in</b>) ছোট order আগে চলে।</li>
+              <li>বের হওয়ার পথে (<b>on the way out</b>) ছোট order সবার শেষে চলে।</li>
+              <li><code>@Order</code> না দিলে default <code>Ordered.LOWEST_PRECEDENCE</code> → দুটি aspect-এর ক্রম <b>undefined</b>।</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">Rule 2 · একই Aspect (Spring 5.2.7+)</span>
+            <h3>Advice-type precedence (উচ্চ → নিম্ন)</h3>
+            <p><code>@Around</code> → <code>@Before</code> → <code>@After</code> → <code>@AfterReturning</code> → <code>@AfterThrowing</code></p>
+            <p>একই aspect-এ একই ধরনের দুটি advice-এর ক্রম নির্ধারিত নয় — সেগুলো এক advice-এ merge করুন বা আলাদা aspect-এ <code>@Order</code> দিয়ে রাখুন।</p>
+          </div>
+        </div>
+
+        <pre><code class="language-java">@Aspect @Component
+@Order(1)                       // সবার বাইরে — প্রতিটি retry নতুন transaction পাবে
+public class RetryAspect { ... }
+
+@Configuration
+@EnableTransactionManagement(order = 10)   // Transaction interceptor-এর অবস্থান
+public class TxConfig { }
+
+@Aspect @Component
+@Order(20)                      // transaction-এর ভেতরে — DB কাজের সময় মাপবে
+public class MethodLogAspect { ... }</code></pre>
+
+        <div class="callout danger">
+          <b>Classic Bug:</b> <code>RetryAspect</code> যদি transaction-এর <b>ভেতরে</b> থাকে, তবে প্রথম ব্যর্থতায় transaction <i>rollback-only</i> হয়ে যায় এবং পরের retry-গুলো একই নষ্ট transaction-এ চলে → শেষে <code>UnexpectedRollbackException</code>। Retry সর্বদা transaction-এর <b>বাইরে</b> রাখুন।
+        </div>
+
+        <!-- Order Visualizer -->
+        <div class="sim-box">
+          <span class="tag"><i class="fa-solid fa-layer-group"></i> Interactive Advice Order Visualizer</span>
+          <h3 style="margin:2px 0 12px;font-size:20px;">@Order মান বদলান — Interceptor chain কীভাবে সাজে দেখুন</h3>
+          <div class="order-controls">
+            <label>SecurityAspect<input type="number" id="ordSecurity" value="0" /></label>
+            <label>RetryAspect<input type="number" id="ordRetry" value="1" /></label>
+            <label>@Transactional<input type="number" id="ordTx" value="10" /></label>
+            <label>MethodLogAspect<input type="number" id="ordLog" value="20" /></label>
+          </div>
+          <div class="flow-steps" id="flowSteps"></div>
+          <div id="onionView"></div>
+          <div id="orderVerdict"></div>
+        </div>
+      </section>
+
+      <!-- 18. Parameter Binding -->
+      <section class="slide advanced" id="s18">
+        <div class="slide-head">
+          <div class="num">18</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Parameter Binding — Argument, Annotation, Return ও Exception সরাসরি Advice-এ</h2>
+            <p class="sub"><code>jp.getArgs()[0]</code>-এর মতো type-unsafe cast বাদ দিয়ে strongly-typed binding।</p>
+          </div>
+        </div>
+        <pre><code class="language-java">@Aspect @Component
+public class TransferGuardAspect {
+
+    // 1) args() দিয়ে typed argument bind — শুধু TransferRequest প্রথম arg হলেই ম্যাচ
+    @Before("execution(* com.bank.service.*.transfer*(..)) && args(request,..)")
+    public void validate(TransferRequest request) {
+        if (request.amount() > 1_000_000) throw new LimitExceededException(request.amount());
+    }
+
+    // 2) @annotation() দিয়ে annotation instance bind — attribute পড়া যায়
+    @Around("@annotation(retry) && within(com.bank.service..*)")
+    public Object retry(ProceedingJoinPoint pjp, Retry retry) throws Throwable { ... }
+
+    // 3) returning — declared type অনুযায়ী ফিল্টার হয় (শুধু Receipt বা subtype return করলে)
+    @AfterReturning(pointcut = "within(com.bank.service..*)", returning = "receipt")
+    public void onReceipt(Receipt receipt) { auditLog.record(receipt); }
+
+    // 4) throwing — শুধু InsufficientFundsException (বা subtype) হলে চলে
+    @AfterThrowing(pointcut = "within(com.bank.service..*)", throwing = "ex")
+    public void onFunds(InsufficientFundsException ex) { alerts.notify(ex); }
+
+    // 5) proceed(Object[]) — argument পরিবর্তন করে target-এ পাঠানো
+    @Around("@annotation(com.bank.annotation.Normalize) && args(request,..)")
+    public Object normalize(ProceedingJoinPoint pjp, TransferRequest request) throws Throwable {
+        Object[] args = pjp.getArgs();
+        args[0] = new TransferRequest(request.fromAccount().trim(),
+                                      request.toAccount().trim().toUpperCase(),
+                                      request.amount());
+        return pjp.proceed(args);
+    }
+}</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Binding form</th><th>কী bind করে</th><th>Side effect</th></tr></thead>
+            <tbody>
+              <tr><td><code>args(name,..)</code></td><td>Runtime argument value</td><td>Runtime type check (dynamic pointcut)</td></tr>
+              <tr><td><code>@annotation(name)</code></td><td>Method-এর annotation instance</td><td>Annotation attribute পড়া যায়</td></tr>
+              <tr><td><code>@within(name)</code> / <code>@target(name)</code></td><td>Class-level annotation instance</td><td>Class metadata ব্যবহার</td></tr>
+              <tr><td><code>this(name)</code> / <code>target(name)</code></td><td>Proxy / target object</td><td>Type অনুযায়ী ফিল্টার</td></tr>
+              <tr><td><code>returning = "x"</code></td><td>Return value</td><td>Parameter type দিয়ে ফিল্টার</td></tr>
+              <tr><td><code>throwing = "ex"</code></td><td>Thrown exception</td><td>Exception type দিয়ে ফিল্টার</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Spring 6.1+ সতর্কতা:</b> Parameter name resolve করতে class-গুলো <code>-parameters</code> flag দিয়ে compile হতে হবে (Spring Boot parent POM এটি default চালু রাখে)। অন্যথায় <code>argNames = "pjp,request"</code> স্পষ্টভাবে দিন, নাহলে startup-এ <code>IllegalArgumentException: error at ::0 formal unbound in pointcut</code> হতে পারে।
+        </div>
+      </section>
+
+      <!-- 19. Proxy Internals -->
+      <section class="slide advanced" id="s19">
+        <div class="slide-head">
+          <div class="num">19</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Proxy Internals — BeanPostProcessor থেকে MethodInterceptor Chain</h2>
+            <p class="sub">Spring-এর source code স্তরে AOP কীভাবে কাজ করে।</p>
+          </div>
+        </div>
+
+        <div class="diagram">
+          <div class="node"><b>@EnableAspectJAutoProxy</b>(Boot auto-config)</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>AnnotationAware­AspectJAutoProxyCreator</b>একটি BeanPostProcessor</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>postProcessAfter­Initialization()</b>wrapIfNecessary(bean)</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>ProxyFactory</b>JdkDynamicAopProxy / CglibAopProxy</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Building blocks</span>
+            <h3>Aspect ভেঙে Advisor তৈরি হয়</h3>
+            <ul>
+              <li><b>Advisor</b> = <b>Pointcut</b> + <b>Advice</b> (প্রতিটি advice method একটি Advisor)।</li>
+              <li><code>@Before</code> → <code>MethodBeforeAdviceInterceptor</code>, <code>@AfterReturning</code> → <code>AfterReturningAdviceInterceptor</code>; সবই শেষ পর্যন্ত <code>MethodInterceptor</code>।</li>
+              <li>প্রতিটি method-এর interceptor chain প্রথম কলে তৈরি হয়ে <b>cache</b> হয়।</li>
+              <li>Circular dependency-তে proxy আগেভাগে তৈরি হয় <code>getEarlyBeanReference()</code>-এর মাধ্যমে।</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">Chain of Responsibility</span>
+            <h3><code>ReflectiveMethodInvocation.proceed()</code> (সরলীকৃত)</h3>
+            <pre><code class="language-java">public Object proceed() throws Throwable {
+    if (currentIndex == interceptors.size() - 1) {
+        return invokeJoinpoint();   // target method কল
+    }
+    MethodInterceptor next =
+        interceptors.get(++currentIndex);
+    return next.invoke(this);       // advice আবার proceed() ডাকে
+}</code></pre>
+          </div>
+        </div>
+
+        <h3 class="section-title">Programmatic Proxy — Container ছাড়াই AOP</h3>
+        <pre><code class="language-java">ProxyFactory pf = new ProxyFactory(new BankServiceImpl());
+pf.setProxyTargetClass(true);                      // CGLIB; false + interface হলে JDK proxy
+pf.addAdvice((MethodInterceptor) invocation -> {
+    long t = System.nanoTime();
+    try {
+        return invocation.proceed();
+    } finally {
+        System.out.printf("%s took %d µs%n",
+            invocation.getMethod().getName(), (System.nanoTime() - t) / 1_000);
+    }
+});
+BankService proxy = (BankService) pf.getProxy();
+proxy.transferMoney(new TransferRequest("ACC-1", "ACC-2", 100));
+
+System.out.println(AopUtils.isCglibProxy(proxy));   // true
+System.out.println(proxy.getClass().getName());     // ...BankServiceImpl$$SpringCGLIB$$0</code></pre>
+
+        <div class="callout">
+          <b>Objenesis:</b> Spring 4+ থেকে CGLIB proxy তৈরিতে Objenesis ব্যবহার হয়, তাই proxy subclass-এর constructor দুবার চলে না। তবে proxy instance-এর field গুলো খালি থাকে — proxy-র ভেতরে কখনো field সরাসরি পড়বেন না, সব কাজ target-এ delegate হয়।
+        </div>
+      </section>
+
+      <!-- 20. Self-Invocation Fixes -->
+      <section class="slide advanced" id="s20">
+        <div class="slide-head">
+          <div class="num">20</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Self-Invocation সমস্যার ৪টি সমাধান</h2>
+            <p class="sub"><code>@Transactional</code>, <code>@Async</code>, <code>@Cacheable</code> বা custom aspect — সবার ক্ষেত্রে একই সমস্যা, একই সমাধান।</p>
+          </div>
+        </div>
+
+        <pre><code class="language-java">@Service
+public class StatementService {
+    public void generateAll(List&lt;Long&gt; ids) {
+        ids.forEach(id -> this.generate(id));   // ❌ proxy bypass — @Transactional/@Retry চলবে না
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Retry(retryTimes = 3)
+    public void generate(Long id) { ... }
+}</code></pre>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag best">✔ সর্বোত্তম</span>
+            <h3>1. আলাদা Bean-এ সরানো</h3>
+            <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class StatementBatch {
+    private final StatementService service;
+    public void generateAll(List&lt;Long&gt; ids) {
+        ids.forEach(service::generate); // proxy দিয়ে যায়
+    }
+}</code></pre>
+            <p>Design পরিষ্কার হয়, test সহজ হয়, কোনো framework hack নেই।</p>
+          </div>
+          <div class="card">
+            <span class="tag ok">◐ গ্রহণযোগ্য</span>
+            <h3>2. Self-Injection (<code>@Lazy</code>)</h3>
+            <pre><code class="language-java">@Service
+public class StatementService {
+    @Autowired @Lazy
+    private StatementService self;
+
+    public void generateAll(List&lt;Long&gt; ids) {
+        ids.forEach(self::generate);
+    }
+}</code></pre>
+            <p><code>@Lazy</code> circular reference এড়ায়; তবে কোড পড়তে কিছুটা অস্বাভাবিক।</p>
+          </div>
+          <div class="card">
+            <span class="tag ok">◐ গ্রহণযোগ্য</span>
+            <h3>3. <code>AopContext.currentProxy()</code></h3>
+            <pre><code class="language-java">@EnableAspectJAutoProxy(exposeProxy = true)
+// ...
+((StatementService) AopContext.currentProxy())
+        .generate(id);</code></pre>
+            <p>কোড Spring API-এর সাথে tightly coupled হয়; <code>exposeProxy</code> চালু না থাকলে <code>IllegalStateException</code>।</p>
+          </div>
+          <div class="card">
+            <span class="tag">⚙ শক্তিশালী</span>
+            <h3>4. AspectJ Weaving (CTW/LTW)</h3>
+            <p>Bytecode-এ সরাসরি advice বসে যায়, তাই <code>this.generate()</code>, private method — সবই intercept হয়। <code>@EnableTransactionManagement(mode = AdviceMode.ASPECTJ)</code> দিয়েও চালু করা যায়। বিস্তারিত Chapter 21।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 21. AspectJ Weaving -->
+      <section class="slide advanced" id="s21">
+        <div class="slide-head">
+          <div class="num">21</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Full AspectJ — Compile-Time ও Load-Time Weaving</h2>
+            <p class="sub">কখন Spring AOP যথেষ্ট নয় এবং bytecode weaving লাগে।</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>বৈশিষ্ট্য</th><th>Spring AOP (Proxy)</th><th>AspectJ CTW</th><th>AspectJ LTW</th></tr></thead>
+            <tbody>
+              <tr><td>Weaving সময়</td><td>Runtime (bean তৈরির সময়)</td><td>Build/compile সময়</td><td>Class load সময় (java agent)</td></tr>
+              <tr><td>Join points</td><td>শুধু method execution</td><td>Method, constructor, field get/set, static init…</td><td>CTW-এর মতোই</td></tr>
+              <tr><td>Self-invocation</td><td class="no">✗ কাজ করে না</td><td class="yes">✓ কাজ করে</td><td class="yes">✓ কাজ করে</td></tr>
+              <tr><td>private / final / static</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><td><code>new</code> দিয়ে বানানো object</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓ (<code>@Configurable</code>-সহ)</td></tr>
+              <tr><td>Runtime overhead</td><td>Proxy + reflection chain</td><td>সবচেয়ে কম</td><td>কম (startup ধীর)</td></tr>
+              <tr><td>Setup জটিলতা</td><td>শুধু starter</td><td><code>aspectj-maven-plugin</code></td><td><code>-javaagent</code> + <code>aop.xml</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Load-Time Weaving</span>
+            <h3><code>META-INF/aop.xml</code></h3>
+            <pre><code class="language-markup">&lt;aspectj&gt;
+  &lt;weaver options="-verbose -showWeaveInfo"&gt;
+    &lt;include within="com.bank..*"/&gt;
+  &lt;/weaver&gt;
+  &lt;aspects&gt;
+    &lt;aspect name="com.bank.aspect.BankingAspect"/&gt;
+  &lt;/aspects&gt;
+&lt;/aspectj&gt;</code></pre>
+            <pre><code class="language-java">@Configuration
+@EnableLoadTimeWeaving
+public class LtwConfig { }
+
+// JVM launch
+// java -javaagent:aspectjweaver.jar -jar bank.jar</code></pre>
+          </div>
+          <div class="card">
+            <span class="tag">Field-level Join Point (শুধু AspectJ)</span>
+            <h3>Balance field পরিবর্তন audit</h3>
+            <pre><code class="language-java">@Aspect
+public class BalanceFieldAudit {
+
+    // Spring AOP-এ অসম্ভব — শুধু AspectJ weaving-এ কাজ করে
+    @Before("set(* com.bank.domain.Account.balance) && args(newValue)")
+    public void onBalanceWrite(JoinPoint jp, Object newValue) {
+        log.warn("Account.balance changed to {} at {}",
+                 newValue, jp.getSourceLocation());
+    }
+
+    @After("initialization(com.bank.domain.Account.new(..))")
+    public void onCreate(JoinPoint jp) { ... }
+}</code></pre>
+          </div>
+        </div>
+        <div class="callout">
+          <b>সিদ্ধান্তের নিয়ম:</b> ৯৫% ক্ষেত্রে Spring AOP যথেষ্ট। Domain object (<code>new</code> দিয়ে তৈরি) বা field/constructor intercept, কিংবা hot-path-এ proxy overhead শূন্য করা দরকার হলে তবেই AspectJ weaving বিবেচনা করুন।
+        </div>
+      </section>
+
+      <!-- 22. Introductions & Annotation design -->
+      <section class="slide advanced" id="s22">
+        <div class="slide-head">
+          <div class="num">22</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Introductions (<code>@DeclareParents</code>) ও Annotation Design Pitfalls</h2>
+            <p class="sub">Existing bean-এ নতুন interface যোগ করা এবং custom annotation-এর লুকানো ফাঁদ।</p>
+          </div>
+        </div>
+
+        <h3 class="section-title">Introduction / Mixin — কোড না বদলে নতুন Interface যোগ</h3>
+        <pre><code class="language-java">public interface UsageTracked { long callCount(); }
+
+public class DefaultUsageTracked implements UsageTracked {
+    private final AtomicLong count = new AtomicLong();
+    public long callCount() { return count.get(); }
+    void increment() { count.incrementAndGet(); }
+}
+
+@Aspect @Component
+public class UsageTrackingAspect {
+
+    // com.bank.service-এর প্রতিটি BankService implementation এখন UsageTracked-ও
+    @DeclareParents(value = "com.bank.service.BankService+",
+                    defaultImpl = DefaultUsageTracked.class)
+    public static UsageTracked mixin;
+
+    @Before("execution(* com.bank.service.BankService+.*(..)) && this(tracked)")
+    public void count(UsageTracked tracked) {
+        ((DefaultUsageTracked) tracked).increment();
+    }
+}
+
+// ব্যবহার
+UsageTracked stats = (UsageTracked) context.getBean("bankServiceImpl");
+log.info("calls = {}", stats.callCount());</code></pre>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag" style="color:var(--red)">Pitfall 1</span>
+            <h3>Meta-annotation ম্যাচ হয় না</h3>
+            <pre><code class="language-java">@MethodLog @Retry
+@Retention(RUNTIME) @Target(METHOD)
+public @interface AuditedTransfer { }
+
+@AuditedTransfer
+public String transfer(...) { ... }</code></pre>
+            <p><code>@annotation(MethodLog)</code> এখানে <b>ম্যাচ করবে না</b> — AspectJ শুধু সরাসরি থাকা annotation দেখে। Composite annotation-এর নিজের জন্য pointcut লিখুন, অথবা advice-এ <code>AnnotatedElementUtils.findMergedAnnotation()</code> দিয়ে attribute পড়ুন।</p>
+          </div>
+          <div class="card">
+            <span class="tag" style="color:var(--red)">Pitfall 2</span>
+            <h3>Interface method-এর annotation inherit হয় না</h3>
+            <pre><code class="language-java">public interface BankService {
+    @MethodLog                     // ❌ impl-এ দেখা যায় না
+    String transferMoney(TransferRequest r);
+}</code></pre>
+            <p>Java-তে method annotation interface থেকে implementation-এ inherit হয় না, তাই <code>@annotation(MethodLog)</code> impl method-এর execution-এ ম্যাচ করে না। Annotation <b>implementation class-এর method-এ</b> রাখুন।</p>
+          </div>
+          <div class="card">
+            <span class="tag" style="color:var(--red)">Pitfall 3</span>
+            <h3><code>@Retention(RUNTIME)</code> ভুলে যাওয়া</h3>
+            <p>Default retention <code>CLASS</code> — runtime-এ reflection দিয়ে দেখা যায় না, ফলে pointcut কখনো ম্যাচ করে না এবং কোনো error-ও দেয় না।</p>
+          </div>
+          <div class="card">
+            <span class="tag" style="color:var(--red)">Pitfall 4</span>
+            <h3>Aspect নিজেই component-scan-এ নেই</h3>
+            <p><code>@Aspect</code> একা bean বানায় না। <code>@Component</code> যোগ করুন বা <code>@Bean</code> হিসেবে register করুন; Aspect class অন্য aspect দ্বারা advised হয় না।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 23. Testing, Performance & Observability -->
+      <section class="slide advanced" id="s23">
+        <div class="slide-head">
+          <div class="num">23</div>
+          <div>
+            <span class="adv-label">Advanced</span>
+            <h2>Testing, Performance ও Observability</h2>
+            <p class="sub">Aspect-কে unit test করা, proxy wiring যাচাই করা, performance বোঝা এবং Micrometer-এর built-in aspect ব্যবহার।</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Unit Test — Container ছাড়া</span>
+            <h3><code>AspectJProxyFactory</code></h3>
+            <pre><code class="language-java">@Test
+void retriesUntilSuccess() {
+    FlakyGateway target = new FlakyGateway(2); // ২ বার fail, তারপর OK
+    AspectJProxyFactory f = new AspectJProxyFactory(target);
+    f.setProxyTargetClass(true);
+    f.addAspect(new RetryAspect());
+    FlakyGateway proxy = f.getProxy();
+
+    assertEquals("OK", proxy.call());
+    assertEquals(3, target.attempts());
+}</code></pre>
+          </div>
+          <div class="card">
+            <span class="tag">Integration Test — Wiring যাচাই</span>
+            <h3><code>AopUtils</code> / <code>AopTestUtils</code></h3>
+            <pre><code class="language-java">@SpringBootTest
+class ProxyWiringTest {
+    @Autowired BankService bankService;
+
+    @Test
+    void serviceIsProxied() {
+        assertTrue(AopUtils.isAopProxy(bankService));
+        assertTrue(AopUtils.isCglibProxy(bankService));
+        BankServiceImpl raw =
+            AopTestUtils.getUltimateTargetObject(bankService);
+        assertNotNull(raw);
+    }
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Performance বিষয়</th><th>ব্যাখ্যা</th><th>পরামর্শ</th></tr></thead>
+            <tbody>
+              <tr><td>Static matching</td><td><code>execution</code>, <code>within</code>, <code>bean</code>, <code>@annotation</code>, <code>@within</code> startup-এ একবার যাচাই হয়ে cache হয়।</td><td>এগুলো দিয়ে scope করুন।</td></tr>
+              <tr><td>Dynamic matching</td><td><code>args</code>, <code>@args</code>, <code>this</code>/<code>target</code> binding প্রতিটি invocation-এ runtime check লাগতে পারে।</td><td>Static PCD-এর সাথে <code>&amp;&amp;</code> দিয়ে সংকীর্ণ করুন।</td></tr>
+              <tr><td>Chain overhead</td><td>প্রতি advisor একটি extra method call + reflection; সাধারণ service-এ নগণ্য (microseconds)।</td><td>Tight loop / hot path-এ aspect এড়িয়ে চলুন।</td></tr>
+              <tr><td>Startup cost</td><td>প্রতিটি bean-এর প্রতিটি method প্রতিটি advisor-এর সাথে মেলানো হয়।</td><td>বিস্তৃত <code>execution(* *(..))</code> এড়িয়ে চলুন।</td></tr>
+              <tr><td>Native Image (GraalVM)</td><td>Spring AOT build সময় CGLIB proxy class তৈরি করে রাখে।</td><td>Runtime-এ proxy শর্ত পরিবর্তন (conditional bean) সীমিত রাখুন।</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title">Observability — নিজে না লিখে Micrometer Aspect</h3>
+        <pre><code class="language-java">@Configuration
+public class ObservabilityConfig {
+    @Bean ObservedAspect observedAspect(ObservationRegistry registry) { return new ObservedAspect(registry); }
+    @Bean TimedAspect timedAspect(MeterRegistry registry) { return new TimedAspect(registry); }
+}
+
+@Service
+public class BankServiceImpl implements BankService {
+
+    @Observed(name = "bank.transfer", contextualName = "transfer-money")  // metrics + trace span
+    @Timed(value = "bank.transfer.latency", percentiles = {0.5, 0.95, 0.99})
+    public String transferMoney(TransferRequest req) { ... }
+}</code></pre>
+
+        <h3 class="section-title">Correlation-ID / MDC Aspect (Banking audit trail)</h3>
+        <pre><code class="language-java">@Aspect @Component @Order(Ordered.HIGHEST_PRECEDENCE)
+public class CorrelationAspect {
+    @Around("within(com.bank.web..*) && @within(org.springframework.web.bind.annotation.RestController)")
+    public Object withCorrelation(ProceedingJoinPoint pjp) throws Throwable {
+        String id = Optional.ofNullable(MDC.get("txnId")).orElse(UUID.randomUUID().toString());
+        try (MDC.MDCCloseable ignored = MDC.putCloseable("txnId", id)) {
+            return pjp.proceed();   // সব log line-এ txnId থাকবে
+        }
+    }
+}</code></pre>
+        <div class="callout warn">
+          <b>@Async সতর্কতা:</b> MDC ThreadLocal-ভিত্তিক — <code>@Async</code> বা virtual thread-এ গেলে context হারায়। <code>TaskDecorator</code> অথবা Micrometer context-propagation ব্যবহার করে propagate করুন।
+        </div>
+      </section>
+
+      <!-- ============ EXPERT CHAPTERS ============ -->
+
+      <!-- 24. Low-level API & Instantiation Models -->
+      <section class="slide advanced" id="s24">
+        <div class="slide-head">
+          <div class="num">24</div>
+          <div>
+            <span class="adv-label">Expert</span>
+            <h2>Low-level Spring AOP API — Advisor Bean, Composable Pointcut ও Aspect Instantiation Model</h2>
+            <p class="sub"><code>@Aspect</code> ছাড়াই, সরাসরি Spring-এর <code>Advisor</code> / <code>Pointcut</code> / <code>MethodInterceptor</code> API দিয়ে AOP — framework ও library লেখার কৌশল।</p>
+          </div>
+        </div>
+
+        <pre><code class="language-java">@Configuration
+public class LowLevelAopConfig {
+
+    // 1) AnnotationMatchingPointcut — checkInherited=true হলে interface method-এর annotation-ও দেখে
+    @Bean
+    public Advisor auditAdvisor(AuditInterceptor interceptor) {      // AuditInterceptor implements MethodInterceptor
+        AnnotationMatchingPointcut pc = new AnnotationMatchingPointcut(null, MethodLog.class, true);
+        DefaultPointcutAdvisor advisor = new DefaultPointcutAdvisor(pc, interceptor);
+        advisor.setOrder(50);
+        return advisor;                                              // Auto-proxy creator স্বয়ংক্রিয়ভাবে প্রয়োগ করে
+    }
+
+    // 2) ComposablePointcut — class filter + method name + annotation-এর union
+    @Bean
+    public Advisor sensitiveOpsAdvisor(SecurityInterceptor interceptor) {
+        NameMatchMethodPointcut names = new NameMatchMethodPointcut();
+        names.setMappedNames("transfer*", "close*");
+        ComposablePointcut pc = new ComposablePointcut(new RootClassFilter(BankService.class), names)
+                .union(new AnnotationMatchingPointcut(null, Sensitive.class, true));
+        return new DefaultPointcutAdvisor(pc, interceptor);
+    }
+
+    // 3) Runtime-configurable expression — application.yml থেকে pointcut বদলানো যায়
+    @Bean
+    public Advisor traceAdvisor(@Value("${bank.aop.trace-expression}") String expr, TraceInterceptor ti) {
+        AspectJExpressionPointcut pc = new AspectJExpressionPointcut();
+        pc.setExpression(expr);                                      // e.g. "within(com.bank.service..*)"
+        return new DefaultPointcutAdvisor(pc, ti);
+    }
+}</code></pre>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">ControlFlowPointcut</span>
+            <h3>শুধু নির্দিষ্ট call-stack-এর ভেতরে advice</h3>
+            <pre><code class="language-java">// Repository call শুধু StatementBatch.generateAll()
+// থেকে এলে slow-query interceptor চালাও
+new DefaultPointcutAdvisor(
+    new ControlFlowPointcut(StatementBatch.class, "generateAll"),
+    slowQueryInterceptor);</code></pre>
+            <p><b>সতর্কতা:</b> এটি প্রতিটি invocation-এ stack inspect করে — dynamic ও তুলনামূলক ধীর; শুধু diagnostic কাজে ব্যবহার করুন।</p>
+          </div>
+          <div class="card">
+            <span class="tag">Why low-level API?</span>
+            <h3>কখন <code>@Aspect</code>-এর বদলে Advisor</h3>
+            <ul>
+              <li>Library/starter লিখছেন — AspectJ annotation dependency চান না।</li>
+              <li>Pointcut runtime config বা feature flag থেকে তৈরি হবে।</li>
+              <li>Interface-এ রাখা annotation inherit করে ধরতে চান (<code>checkInherited</code>)।</li>
+              <li>Spring নিজেও <code>@Transactional</code>, <code>@Cacheable</code> এভাবেই implement করে।</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="section-title">Aspect Instantiation Models — Singleton ছাড়াও</h3>
+        <pre><code class="language-java">// প্রতিটি advised proxy object-এর জন্য আলাদা aspect instance (stateful aspect)
+@Aspect("perthis(execution(* com.bank.service.BankService+.*(..)))")
+@Component
+@Scope("prototype")                     // perthis/pertarget-এ বাধ্যতামূলক
+public class PerServiceStatsAspect {
+    private final AtomicLong calls = new AtomicLong();   // প্রতিটি bean-এর নিজস্ব counter
+
+    @Before("execution(* com.bank.service.BankService+.*(..))")
+    public void count() { calls.incrementAndGet(); }
+}</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Model</th><th>অর্থ</th><th>Spring AOP</th></tr></thead>
+            <tbody>
+              <tr><td><code>singleton</code> (default)</td><td>পুরো container-এ একটি aspect instance</td><td class="yes">✓</td></tr>
+              <tr><td><code>perthis(..)</code></td><td>প্রতিটি proxy (<code>this</code>) object-এর জন্য একটি</td><td class="yes">✓</td></tr>
+              <tr><td><code>pertarget(..)</code></td><td>প্রতিটি target object-এর জন্য একটি</td><td class="yes">✓</td></tr>
+              <tr><td><code>pertypewithin</code>, <code>percflow</code>, <code>percflowbelow</code></td><td>Type / control-flow ভিত্তিক</td><td class="no">✗ (শুধু AspectJ)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <b>Singleton aspect = shared state:</b> Default aspect একটি singleton এবং সব thread একসাথে ব্যবহার করে। Aspect-এ mutable field রাখলে thread-safe type (<code>AtomicLong</code>, <code>ConcurrentHashMap</code>) ব্যবহার করুন, নাহলে race condition হবে।
+        </div>
+      </section>
+
+      <!-- 25. Spring Built-in Aspects -->
+      <section class="slide advanced" id="s25">
+        <div class="slide-head">
+          <div class="num">25</div>
+          <div>
+            <span class="adv-label">Expert</span>
+            <h2>Spring-এর Built-in Aspects ম্যাপ — কোন Annotation-এর পেছনে কোন Interceptor</h2>
+            <p class="sub">প্রতিদিন যে annotation ব্যবহার করেন, সেগুলো আসলে কোন advisor এবং কোন order-এ চলে।</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Annotation</th><th>Enable করে</th><th>Infrastructure</th><th>Order / বিশেষ নোট</th></tr></thead>
+            <tbody>
+              <tr><td><code>@Transactional</code></td><td><code>@EnableTransactionManagement</code></td><td><code>BeanFactoryTransactionAttributeSourceAdvisor</code> → <code>TransactionInterceptor</code></td><td>Default <code>LOWEST_PRECEDENCE</code>; <code>order</code> attribute দিয়ে বদলানো যায়</td></tr>
+              <tr><td><code>@Cacheable</code> / <code>@CacheEvict</code></td><td><code>@EnableCaching</code></td><td><code>BeanFactoryCacheOperationSourceAdvisor</code> → <code>CacheInterceptor</code></td><td>Default <code>LOWEST_PRECEDENCE</code>; cache hit হলে target চলে না</td></tr>
+              <tr><td><code>@Async</code></td><td><code>@EnableAsync</code></td><td><code>AsyncAnnotationBeanPostProcessor</code> → <code>AnnotationAsyncExecutionInterceptor</code></td><td>নিজস্ব BeanPostProcessor; existing proxy-তে <b>সবার আগে</b> যোগ হয় — বাকি advice executor thread-এ চলে</td></tr>
+              <tr><td><code>@PreAuthorize</code> / <code>@PostAuthorize</code></td><td><code>@EnableMethodSecurity</code></td><td><code>AuthorizationManagerBeforeMethodInterceptor</code> / <code>...AfterMethodInterceptor</code></td><td><code>AuthorizationInterceptorsOrder</code> দিয়ে নির্দিষ্ট order</td></tr>
+              <tr><td><code>@Validated</code> + <code>@Valid</code>/<code>@NotNull</code> param</td><td><code>MethodValidationPostProcessor</code> (Boot auto)</td><td><code>MethodValidationInterceptor</code></td><td>Invalid হলে <code>ConstraintViolationException</code></td></tr>
+              <tr><td><code>@Repository</code></td><td><code>PersistenceExceptionTranslationPostProcessor</code></td><td><code>PersistenceExceptionTranslationInterceptor</code></td><td>Vendor exception → <code>DataAccessException</code></td></tr>
+              <tr><td><code>@Retryable</code> (spring-retry)</td><td><code>@EnableRetry</code></td><td><code>AnnotationAwareRetryOperationsInterceptor</code></td><td>Default order <code>LOWEST_PRECEDENCE - 1</code> → সাধারণত transaction-এর বাইরে</td></tr>
+              <tr><td><code>@Retryable</code> / <code>@ConcurrencyLimit</code> (Spring Framework 7 core)</td><td><code>@EnableResilientMethods</code></td><td>Framework-এর নিজস্ব resilience interceptor</td><td>External spring-retry dependency ছাড়াই retry</td></tr>
+              <tr><td><code>@Timed</code> / <code>@Observed</code></td><td><code>TimedAspect</code> / <code>ObservedAspect</code> bean</td><td>সাধারণ <code>@Aspect</code></td><td>Metrics ও tracing span</td></tr>
+              <tr><td><code>@RequestScope</code> / <code>@Scope(proxyMode=…)</code></td><td>—</td><td>Scoped proxy (<code>ScopedProxyFactoryBean</code>)</td><td>প্রতিটি কলে বর্তমান request/session-এর bean খুঁজে delegate করে</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">One proxy, many advisors</span>
+            <h3>একটি bean = একটি proxy</h3>
+            <p>একই bean-এ <code>@Transactional</code>, <code>@Cacheable</code> ও আপনার custom aspect থাকলে Spring তিনটি proxy বানায় না — <b>একটি proxy</b>-তে সব advisor order অনুযায়ী সাজিয়ে রাখে। Runtime-এ দেখতে:</p>
+            <pre><code class="language-java">if (bean instanceof Advised advised) {
+    for (Advisor a : advised.getAdvisors()) {
+        log.info("advisor: {}", a);
+    }
+}</code></pre>
+          </div>
+          <div class="card">
+            <span class="tag">Scoped Proxy</span>
+            <h3>Singleton-এ request-scoped bean inject</h3>
+            <pre><code class="language-java">@Component
+@RequestScope          // proxyMode = TARGET_CLASS (default)
+public class TellerContext {
+    private String branchCode;
+    // getters/setters
+}
+
+@Service
+@RequiredArgsConstructor
+public class BankServiceImpl {
+    private final TellerContext teller; // আসলে CGLIB proxy
+    // প্রতিটি কলে বর্তমান HTTP request-এর instance
+}</code></pre>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Cache + Transaction ordering:</b> দুটোরই default order <code>LOWEST_PRECEDENCE</code> — তাই ক্রম নির্ধারিত নয়। Cache hit-এ অপ্রয়োজনীয় transaction খোলা এড়াতে <code>@EnableCaching(order = 5)</code> এবং <code>@EnableTransactionManagement(order = 10)</code> স্পষ্টভাবে দিন।
+        </div>
+      </section>
+
+      <!-- 26. SpEL-driven Lock & Idempotency -->
+      <section class="slide advanced" id="s26">
+        <div class="slide-head">
+          <div class="num">26</div>
+          <div>
+            <span class="adv-label">Expert</span>
+            <h2>SpEL-driven Aspects — Distributed Lock ও Idempotency (Banking-grade)</h2>
+            <!-- <p class="sub">Annotation attribute-এ SpEL expression দিয়ে method argument থেকে dynamic key তৈরি — <code>@Cacheable(key = "#id")</code>-এর মতো নিজের annotation বানানো।</p> -->
+            <p class="sub">
+                Annotation attribute-এ Spring Expression Language(SpEL) expression ব্যবহার করে method arguments থেকে dynamic key তৈরি, custom AOP annotation implement এবং runtime expression evaluation। পাশাপাশি ConcurrentMapCache, Caffeine ও Redis ব্যবহার করে distributed locking, idempotency, duplicate transaction prevention এবং banking-grade transaction safety implement করা।
+            </p>
+          </div>
+        </div>
+
+        <pre><code class="language-java">@Target(ElementType.METHOD) @Retention(RetentionPolicy.RUNTIME)
+public @interface DistributedLock {
+    String key();                    // SpEL: "'acct:' + #request.fromAccount"
+    long waitMillis() default 2_000;
+}
+
+@Target(ElementType.METHOD) @Retention(RetentionPolicy.RUNTIME)
+public @interface Idempotent {
+    String key();                    // SpEL: "#request.idempotencyKey"
+    long ttlSeconds() default 86_400;
+}
+
+@Service
+public class TransferService {
+
+    @DistributedLock(key = "'acct:' + #request.fromAccount")   // @Order(5)  — সবার বাইরে
+    @Idempotent(key = "#request.idempotencyKey")                // @Order(6)
+    @Transactional                                              // order = 10 — সবার ভেতরে
+    public Receipt transfer(TransferRequest request) { ... }
+}</code></pre>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Reusable SpEL resolver</span>
+            <h3><code>MethodBasedEvaluationContext</code></h3>
+            <pre><code class="language-java">@Component
+public class SpelKeyResolver {
+    private final ExpressionParser parser = new SpelExpressionParser();
+    private final ParameterNameDiscoverer names = new DefaultParameterNameDiscoverer();
+    private final Map&lt;String, Expression&gt; cache = new ConcurrentHashMap&lt;&gt;();
+
+    public String resolve(String spel, ProceedingJoinPoint pjp) {
+        Method method = ((MethodSignature) pjp.getSignature()).getMethod();
+        EvaluationContext ctx = new MethodBasedEvaluationContext(
+                pjp.getTarget(), method, pjp.getArgs(), names);  // #request, #p0, #a0
+        Expression exp = cache.computeIfAbsent(spel, parser::parseExpression);
+        return String.valueOf(exp.getValue(ctx));
+    }
+}</code></pre>
+          </div>
+          <div class="card">
+            <span class="tag">Distributed Lock Aspect</span>
+            <h3>Spring Integration <code>LockRegistry</code> (Redis/JDBC)</h3>
+            <pre><code class="language-java">@Aspect @Component @Order(5)
+@RequiredArgsConstructor
+public class DistributedLockAspect {
+    private final LockRegistry lockRegistry;
+    private final SpelKeyResolver keys;
+
+    @Around("@annotation(lock)")
+    public Object around(ProceedingJoinPoint pjp, DistributedLock lock) throws Throwable {
+        String key = keys.resolve(lock.key(), pjp);
+        Lock l = lockRegistry.obtain(key);
+        if (!l.tryLock(lock.waitMillis(), TimeUnit.MILLISECONDS)) {
+            throw new ConcurrentTransferException(key);
+        }
+        try {
+            return pjp.proceed();
+        } finally {
+            l.unlock();
+        }
+    }
+}</code></pre>
+          </div>
+        </div>
+
+        <pre><code class="language-java">@Aspect @Component @Order(6)
+@RequiredArgsConstructor
+public class IdempotencyAspect {
+    private final IdempotencyStore store;     // Redis বা DB table (unique key constraint)
+    private final SpelKeyResolver keys;
+
+    @Around("@annotation(idem)")
+    public Object around(ProceedingJoinPoint pjp, Idempotent idem) throws Throwable {
+        String key = keys.resolve(idem.key(), pjp);
+        Optional&lt;Object&gt; previous = store.find(key);
+        if (previous.isPresent()) {
+            return previous.get();            // Duplicate request → আগের Receipt ফেরত, দ্বিতীয়বার debit নয়
+        }
+        Object result = pjp.proceed();        // ভেতরের transaction commit হওয়ার পরেই এখানে ফেরে
+        store.save(key, result, Duration.ofSeconds(idem.ttlSeconds()));
+        return result;
+    }
+}</code></pre>
+
+        <div class="diagram">
+          <div class="node"><b>@Order(5) Lock</b>একই account-এ concurrent call আটকায়</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>@Order(6) Idempotency</b>Duplicate request শনাক্ত</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>order=10 Transaction</b>DB কাজ atomic</div>
+          <span class="arrow">→</span>
+          <div class="node"><b>Target</b>transfer()</div>
+        </div>
+        <div class="callout good">
+          <b>কেন এই ক্রম?</b> Lock বাইরে থাকায় একই idempotency key-সহ দুটি concurrent request একসাথে "নতুন" হিসেবে পাস হতে পারে না। Transaction ভেতরে থাকায় idempotency record সংরক্ষিত হয় শুধু সফল commit-এর পরে।
+        </div>
+        <div class="callout danger">
+          <b>Security:</b> SpEL শুধু developer-লিখিত annotation constant থেকে evaluate করুন — কখনো user input থেকে আসা string evaluate করবেন না (Remote Code Execution ঝুঁকি)।
+        </div>
+      </section>
+
+      <!-- 27. Async, Reactive & Virtual Threads -->
+      <section class="slide advanced" id="s27">
+        <div class="slide-head">
+          <div class="num">27</div>
+          <div>
+            <span class="adv-label">Expert</span>
+            <h2>Async, Reactive (WebFlux) ও Virtual Threads-এ AOP</h2>
+            <p class="sub"><code>proceed()</code> যখন সাথে সাথে <code>Mono</code> / <code>CompletableFuture</code> ফেরত দেয়, তখন classic <code>try/finally</code> aspect ভুল ফল দেয়।</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag" style="color:var(--red)">❌ Naive</span>
+            <h3>Assembly time মাপে, execution নয়</h3>
+            <pre><code class="language-java">@Around("@annotation(MethodLog)")
+public Object time(ProceedingJoinPoint pjp) throws Throwable {
+    long t = System.nanoTime();
+    try {
+        return pjp.proceed();   // Mono ফেরত — কাজ শুরুই হয়নি
+    } finally {
+        log.info("{} ms", ms(t)); // ≈ 0 ms
+    }
+}
+// catch (Exception) কখনো async error ধরবে না,
+// তাই loop-ভিত্তিক retry-ও reactive-এ কাজ করে না।</code></pre>
+          </div>
+          <div class="card">
+            <span class="tag best">✔ Reactive-aware</span>
+            <h3>Subscription lifecycle-এ hook করা</h3>
+            <pre><code class="language-java">@Around("@annotation(com.bank.annotation.MethodLog)")
+public Object time(ProceedingJoinPoint pjp) throws Throwable {
+    String name = pjp.getSignature().toShortString();
+    long t0 = System.nanoTime();
+    Object result = pjp.proceed();
+
+    if (result instanceof Mono&lt;?&gt; mono) {
+        return Mono.defer(() -> {
+            long t = System.nanoTime();
+            return mono.doFinally(sig -> log.info("{} {} {} ms", name, sig, ms(t)));
+        });
+    }
+    if (result instanceof Flux&lt;?&gt; flux) {
+        return Flux.defer(() -> {
+            long t = System.nanoTime();
+            return flux.doFinally(sig -> log.info("{} {} {} ms", name, sig, ms(t)));
+        });
+    }
+    if (result instanceof CompletableFuture&lt;?&gt; cf) {
+        return cf.whenComplete((r, ex) -> log.info("{} async {} ms", name, ms(t0)));
+    }
+    log.info("{} sync {} ms", name, ms(t0));
+    return result;
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- Reactive timing demo -->
+        <div class="sim-box">
+          <span class="tag"><i class="fa-solid fa-bolt"></i> Interactive Reactive Timing Demo</span>
+          <h3 style="margin:2px 0 12px;font-size:20px;"><code>Mono&lt;Receipt&gt; transfer()</code> — যা আসলে ~180 ms নেয়</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn" style="border-color:var(--red);color:var(--red);" onclick="runReactiveDemo(false)"><i class="fa-solid fa-xmark"></i> Naive try/finally Aspect</button>
+            <button class="btn btn-primary" onclick="runReactiveDemo(true)"><i class="fa-solid fa-check"></i> Reactive-aware Aspect</button>
+          </div>
+          <div class="console-window">
+            <div class="console-bar"><span><i class="fa-solid fa-wave-square" style="color:var(--violet);"></i> Reactor Timeline</span><span id="rxClock">t = 0 ms</span></div>
+            <div class="console-body" id="rxConsole"><div style="color:#64748b;">// একটি বাটনে ক্লিক করুন...</div></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>বিষয়</th><th>সমস্যা</th><th>সমাধান</th></tr></thead>
+            <tbody>
+              <tr><td>Reactive retry</td><td><code>proceed()</code>-এর চারপাশে loop async error দেখে না</td><td><code>mono.retryWhen(Retry.backoff(3, Duration.ofMillis(200)))</code></td></tr>
+              <tr><td>MDC / correlation-id</td><td>Reactor thread বদলায়, ThreadLocal হারায়</td><td>Reactor <code>contextWrite(...)</code> + <code>Hooks.enableAutomaticContextPropagation()</code> (Micrometer context-propagation)</td></tr>
+              <tr><td>Reactive transaction</td><td>Blocking <code>PlatformTransactionManager</code> কাজ করে না</td><td><code>ReactiveTransactionManager</code> (R2DBC) — <code>@Transactional</code> Mono/Flux-এ subscription-ভিত্তিক</td></tr>
+              <tr><td><code>@Async</code> + custom aspect</td><td>Async interceptor আগে চলে, আপনার aspect executor thread-এ</td><td><code>TaskDecorator</code> দিয়ে MDC/SecurityContext কপি</td></tr>
+              <tr><td>Virtual threads (Java 21–23)</td><td>Aspect-এ <code>synchronized</code> block carrier thread pin করে</td><td><code>ReentrantLock</code> ব্যবহার; JDK 24+ (JEP 491) এ pinning সমস্যা দূর হয়েছে</td></tr>
+              <tr><td>Virtual threads + ThreadLocal</td><td>লক্ষ লক্ষ thread-এ ThreadLocal memory বাড়ায়</td><td>JDK 25-এ final হওয়া <code>ScopedValue</code> বিবেচনা করুন</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 28. Debugging & Troubleshooter -->
+      <section class="slide advanced" id="s28">
+        <div class="slide-head">
+          <div class="num">28</div>
+          <div>
+            <span class="adv-label">Expert</span>
+            <h2>Debugging & Troubleshooting — "আমার Advice কেন চলছে না?"</h2>
+            <p class="sub">Production-এ সবচেয়ে বেশি দেখা AOP error message, তাদের মূল কারণ ও সমাধান — সাথে interactive diagnostic tool।</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Error / Symptom</th><th>মূল কারণ</th><th>সমাধান</th></tr></thead>
+            <tbody>
+              <tr><td><code>BeanNotOfRequiredTypeException: ... but was actually of type 'jdk.proxy2.$Proxy87'</code></td><td>JDK proxy তৈরি হয়েছে, কিন্তু concrete class inject করা হচ্ছে</td><td>Interface দিয়ে inject করুন অথবা <code>proxyTargetClass = true</code></td></tr>
+              <tr><td><code>Could not generate CGLIB subclass of class ...: Cannot subclass final class</code></td><td>Final class (বা Kotlin-এর default final class) proxy করতে হচ্ছে</td><td><code>final</code> সরান / Kotlin <code>kotlin-spring</code> (all-open) plugin / pointcut সংকীর্ণ করুন</td></tr>
+              <tr><td><code>error at ::0 formal unbound in pointcut</code></td><td>Advice parameter ও pointcut binding-এর নাম মেলেনি</td><td>নাম মেলান, <code>-parameters</code> চালু রাখুন বা <code>argNames</code> দিন</td></tr>
+              <tr><td><code>Bean 'x' ... is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)</code></td><td>কোনো BeanPostProcessor/BeanFactoryPostProcessor ঐ bean-এর ওপর নির্ভর করায় সেটি খুব আগেভাগে তৈরি হয়েছে</td><td>BPP-এর <code>@Bean</code> method <code>static</code> করুন, <code>ObjectProvider</code>/<code>@Lazy</code> দিয়ে dependency পিছিয়ে দিন</td></tr>
+              <tr><td><code>UnexpectedRollbackException: Transaction silently rolled back</code></td><td>Inner advice/method exception ধরে ফেলেছে কিন্তু transaction rollback-only হয়ে গেছে; বা retry transaction-এর ভেতরে</td><td>Retry transaction-এর বাইরে রাখুন; inner কাজের জন্য <code>REQUIRES_NEW</code></td></tr>
+              <tr><td>CGLIB proxy-তে <code>NullPointerException</code> (field null)</td><td><code>final</code> method intercept হয় না, তাই সেটি target-এর বদলে <b>proxy instance</b>-এ চলে, যার field খালি</td><td>Proxied bean-এ public <code>final</code> method এড়িয়ে চলুন</td></tr>
+              <tr><td>Advice দুবার চলে</td><td>Aspect দুবার register (<code>@Component</code> + <code>@Bean</code>) বা দুটি overlapping advice</td><td>একবার register করুন; pointcut মিলিয়ে দেখুন</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Debug toolkit</span>
+            <h3>Logging ও runtime inspection</h3>
+            <pre><code class="language-java"># application.yml
+logging.level.org.springframework.aop: DEBUG
+logging.level.org.springframework.transaction.interceptor: TRACE
+
+// Runtime-এ proxy যাচাই
+log.info("proxy? {} cglib? {} class={}",
+    AopUtils.isAopProxy(bean), AopUtils.isCglibProxy(bean),
+    bean.getClass().getName());
+
+// Target class (proxy-র পেছনে)
+Class&lt;?&gt; targetClass = AopUtils.getTargetClass(bean);</code></pre>
+          </div>
+          <div class="card">
+            <span class="tag">Actuator & JVM</span>
+            <h3>আরও গভীরে দেখা</h3>
+            <ul>
+              <li><code>/actuator/beans</code> — প্রতিটি bean-এর আসল type (<code>$$SpringCGLIB$$</code> থাকলে proxied)।</li>
+              <li><code>-Dcglib.debugLocation=/tmp/cglib</code> — generated proxy class disk-এ dump করে decompile করে দেখা যায়।</li>
+              <li>AspectJ LTW-এ <code>-showWeaveInfo -verbose</code> — কোন join point-এ কোন advice বসেছে।</li>
+              <li>IntelliJ IDEA-র gutter icon — কোন method কোন advice দ্বারা advised।</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Troubleshooter -->
+        <div class="sim-box">
+          <span class="tag"><i class="fa-solid fa-stethoscope"></i> Interactive AOP Troubleshooter</span>
+          <h3 style="margin:2px 0 6px;font-size:20px;">আপনার পরিস্থিতির সাথে যেগুলো মেলে টিক দিন</h3>
+          <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;">Diagnosis সাথে সাথে নিচে দেখাবে।</p>
+          <div class="diag-grid" id="diagChecks"></div>
+          <div id="diagResult" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- 29. Complete Spring Boot Banking Project & Live 10 PCD Simulator -->
+      <section class="slide" id="s29">
+        <div class="slide-head">
+          <div class="num">29</div>
+          <div>
+            <h2>Banking Project & Live 10 PCDs Simulator</h2>
+            <p class="sub">সম্পূর্ণ Spring Boot প্রজেক্ট ফাইলগুলো কপি করুন এবং নিচে 01 থেকে 10 পর্যন্ত প্রতিটি PCD লাইভ টেস্ট করুন।</p>
+          </div>
+        </div>
+
+        <!-- Live Interactive 10 PCD & Banking Simulator -->
+        <div class="sim-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <span class="tag"><i class="fa-solid fa-play-circle"></i> Interactive Live Simulator</span>
+              <h3 style="margin:2px 0 0;font-size:20px;">10টি PCDs & Banking Transaction Runners</h3>
+            </div>
+            <div style="background:var(--panel2);border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-family:'JetBrains Mono',monospace;font-size:13px;">
+              Account Balance: <b id="bankBalance" style="color:var(--green);">৳ 50,000</b>
+            </div>
+          </div>
+
+          <!-- 10 Numbered PCD Buttons -->
+          <div class="pcd-grid">
+            <button class="pcd-btn" onclick="testPcd('01')"><span class="pcd-num">01. PCD</span><span class="pcd-name">execution</span></button>
+            <button class="pcd-btn" onclick="testPcd('02')"><span class="pcd-num">02. PCD</span><span class="pcd-name">within</span></button>
+            <button class="pcd-btn" onclick="testPcd('03')"><span class="pcd-num">03. PCD</span><span class="pcd-name">this</span></button>
+            <button class="pcd-btn" onclick="testPcd('04')"><span class="pcd-num">04. PCD</span><span class="pcd-name">target</span></button>
+            <button class="pcd-btn" onclick="testPcd('05')"><span class="pcd-num">05. PCD</span><span class="pcd-name">bean</span></button>
+            <button class="pcd-btn" onclick="testPcd('06')"><span class="pcd-num">06. PCD</span><span class="pcd-name">args</span></button>
+            <button class="pcd-btn" onclick="testPcd('07')"><span class="pcd-num">07. PCD</span><span class="pcd-name">@within</span></button>
+            <button class="pcd-btn" onclick="testPcd('08')"><span class="pcd-num">08. PCD</span><span class="pcd-name">@target</span></button>
+            <button class="pcd-btn" onclick="testPcd('09')"><span class="pcd-num">09. PCD</span><span class="pcd-name">@annotation</span></button>
+            <button class="pcd-btn" onclick="testPcd('10')"><span class="pcd-num">10. PCD</span><span class="pcd-name">@args</span></button>
+          </div>
+
+          <!-- Banking Operation Buttons -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <button class="btn btn-primary" onclick="runBankingTx(5000, false)">
+              <i class="fa-solid fa-money-bill-transfer"></i> Transfer ৳5,000 (Success)
+            </button>
+            <button class="btn" style="border-color:var(--red);color:var(--red);" onclick="runBankingTx(95000, true)">
+              <i class="fa-solid fa-triangle-exclamation"></i> Transfer ৳95,000 (Insufficient Balance / @AfterThrowing)
+            </button>
+            <button class="btn" onclick="runSelfInvocation()">
+              <i class="fa-solid fa-rotate"></i> Self-Invocation Demo
+            </button>
+            <button class="btn" onclick="resetBalance()">
+              <i class="fa-solid fa-rotate-left"></i> Reset Balance (৳50,000)
+            </button>
+          </div>
+
+          <!-- Console Output -->
+          <div class="console-window">
+            <div class="console-bar">
+              <span><i class="fa-solid fa-terminal" style="color:var(--green);"></i> Spring AOP Proxy & PCD Console</span>
+              <button class="btn" style="padding:4px 9px;font-size:11px;" onclick="clearConsole()">Clear</button>
+            </div>
+            <div class="console-body" id="consoleOutput">
+              <div style="color:#64748b;">// 01 থেকে 10 পর্যন্ত যেকোনো PCD বাটনে অথবা Transfer বাটনে ক্লিক করুন...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Copyable Spring Boot Project Files -->
+        <div style="margin-top:24px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:19px;">সম্পূর্ণ Spring Boot প্রজেক্ট ফাইলসমূহ</h3>
+            <button class="btn btn-primary" onclick="copyCurrentProjectFile()">
+              <i class="fa-regular fa-copy"></i> <span id="copyBtnText">Copy File</span>
+            </button>
+          </div>
+
+          <div class="file-tabs">
+            <button class="file-tab active" data-file="pom" onclick="selectProjectFile('pom')">pom.xml</button>
+            <button class="file-tab" data-file="annotations" onclick="selectProjectFile('annotations')">CustomAnnotations.java</button>
+            <button class="file-tab" data-file="service" onclick="selectProjectFile('service')">BankService.java</button>
+            <button class="file-tab" data-file="impl" onclick="selectProjectFile('impl')">BankServiceImpl.java</button>
+            <button class="file-tab" data-file="aspect" onclick="selectProjectFile('aspect')">BankingAspect.java</button>
+            <button class="file-tab" data-file="retryAspect" onclick="selectProjectFile('retryAspect')">RetryAspect.java</button>
+            <button class="file-tab" data-file="idempotency" onclick="selectProjectFile('idempotency')">IdempotencyAspect.java</button>
+            <button class="file-tab" data-file="test" onclick="selectProjectFile('test')">BankingAspectTest.java</button>
+            <button class="file-tab" data-file="app" onclick="selectProjectFile('app')">DemoApplication.java</button>
+          </div>
+
+          <pre><code id="projectCodeBlock" class="language-markup"></code></pre>
+        </div>
+      </section>
+
+      <!-- 30. Summary & Interactive Quiz -->
+      <section class="slide" id="s30">
+        <div class="slide-head">
+          <div class="num">30</div>
+          <div>
+            <h2>Final Summary & Knowledge Check — Quiz</h2>
+            <p class="sub">নিচের প্রশ্নগুলোর উত্তর দিয়ে নিজের ধারণা যাচাই করুন। <span id="quizScore" style="color:var(--cyan);font-weight:700;"></span></p>
+          </div>
+        </div>
+
+        <div class="quiz">
+          <b>Q1. কোন Pointcut Designator (PCD) সরাসরি method-এর ওপরে থাকা annotation ম্যাচ করে?</b>
+          <button onclick="answer(this, false)">A. @within</button>
+          <button onclick="answer(this, true)">B. @annotation</button>
+          <button onclick="answer(this, false)">C. @args</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q2. `this` বনাম `target`-এর সঠিক পার্থক্য কী?</b>
+          <button onclick="answer(this, true)">A. `this` Spring Proxy অবজেক্টের type ম্যাচ করে, আর `target` মূল Target অবজেক্টের type ম্যাচ করে</button>
+          <button onclick="answer(this, false)">B. `this` শুধু static method ম্যাচ করে, আর `target` শুধু constructor ম্যাচ করে</button>
+          <button onclick="answer(this, false)">C. দুটোই সম্পূর্ণ একই জিনিস</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q3. `pjp.proceed()` না ডাকলে `@Around` advice-এ কী ঘটবে?</b>
+          <button onclick="answer(this, false)">A. Java স্বয়ংক্রিয়ভাবে মূল method চালিয়ে দেবে</button>
+          <button onclick="answer(this, true)">B. পরবর্তী interceptor বা মূল target method execute নাও হতে পারে</button>
+          <button onclick="answer(this, false)">C. Compile error হবে</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q4. Argument হিসেবে পাস হওয়া অবজেক্টের class-এ annotation থাকলে কোন PCD ম্যাচ করে?</b>
+          <button onclick="answer(this, false)">A. bean</button>
+          <button onclick="answer(this, false)">B. within</button>
+          <button onclick="answer(this, true)">C. @args</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q5. (Advanced) <code>RetryAspect</code> ও <code>@Transactional</code> একসাথে থাকলে প্রতিটি retry-তে নতুন transaction পেতে কী করতে হবে?</b>
+          <button onclick="answer(this, false)">A. RetryAspect-কে transaction-এর চেয়ে বড় <code>@Order</code> মান দিতে হবে</button>
+          <button onclick="answer(this, true)">B. RetryAspect-কে transaction-এর চেয়ে ছোট <code>@Order</code> মান দিতে হবে (বাইরের স্তর)</button>
+          <button onclick="answer(this, false)">C. Order-এর কোনো প্রভাব নেই</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q6. (Advanced) একই Aspect-এ একই method-এ <code>@Around</code> ও <code>@Before</code> দুটোই থাকলে কোনটি আগে শুরু হয়?</b>
+          <button onclick="answer(this, true)">A. @Around (সর্বোচ্চ precedence)</button>
+          <button onclick="answer(this, false)">B. @Before</button>
+          <button onclick="answer(this, false)">C. ক্রম সম্পূর্ণ random</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q7. (Advanced) <code>@AuditedTransfer</code> নামের composite annotation-এ <code>@MethodLog</code> meta-annotation আছে। <code>@annotation(MethodLog)</code> কি <code>@AuditedTransfer</code> দেওয়া method ম্যাচ করবে?</b>
+          <button onclick="answer(this, false)">A. হ্যাঁ, Spring meta-annotation স্বয়ংক্রিয়ভাবে বোঝে</button>
+          <button onclick="answer(this, true)">B. না, AspectJ শুধু সরাসরি থাকা annotation ম্যাচ করে</button>
+          <button onclick="answer(this, false)">C. শুধু JDK proxy হলে ম্যাচ করবে</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q8. (Advanced) Self-invocation সমস্যার সবচেয়ে পরিচ্ছন্ন সমাধান কোনটি?</b>
+          <button onclick="answer(this, false)">A. Method-টিকে <code>private</code> করা</button>
+          <button onclick="answer(this, false)">B. Method-টিকে <code>final</code> করা</button>
+          <button onclick="answer(this, true)">C. Advised method-টিকে আলাদা Spring bean-এ সরানো</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q9. (Advanced) কোন pointcut শুধু AspectJ weaving-এ কাজ করে, Spring AOP proxy-তে নয়?</b>
+          <button onclick="answer(this, false)">A. <code>execution(* com.bank..*(..))</code></button>
+          <button onclick="answer(this, true)">B. <code>set(* com.bank.domain.Account.balance)</code></button>
+          <button onclick="answer(this, false)">C. <code>bean(*ServiceImpl)</code></button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q10. (Expert) <code>Mono&lt;Receipt&gt;</code> ফেরত দেওয়া method-এ সাধারণ <code>try { return pjp.proceed(); } finally { log time }</code> aspect কত সময় দেখাবে?</b>
+          <button onclick="answer(this, false)">A. সঠিক execution time</button>
+          <button onclick="answer(this, true)">B. প্রায় 0 ms — কারণ কাজ শুরু হয় subscription-এর সময়, proceed()-এর সময় নয়</button>
+          <button onclick="answer(this, false)">C. Compile error হবে</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q11. (Expert) কোন aspect instantiation model Spring AOP সমর্থন করে না?</b>
+          <button onclick="answer(this, false)">A. perthis</button>
+          <button onclick="answer(this, false)">B. pertarget</button>
+          <button onclick="answer(this, true)">C. percflow</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q12. (Expert) Runtime-এ একটি proxied bean-এ কোন কোন advisor লাগানো আছে কীভাবে দেখবেন?</b>
+          <button onclick="answer(this, true)">A. Bean-কে <code>Advised</code>-এ cast করে <code>getAdvisors()</code></button>
+          <button onclick="answer(this, false)">B. <code>bean.getClass().getAnnotations()</code></button>
+          <button onclick="answer(this, false)">C. <code>JoinPoint.getKind()</code></button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q13. (Expert) Distributed Lock ও Idempotency aspect একসাথে থাকলে কোনটি বাইরে (ছোট @Order) থাকা উচিত?</b>
+          <button onclick="answer(this, true)">A. Lock — যাতে একই key-এর দুটি concurrent request একসাথে idempotency check পাস না করে</button>
+          <button onclick="answer(this, false)">B. Idempotency — lock-এর কোনো প্রয়োজন নেই</button>
+          <button onclick="answer(this, false)">C. ক্রমে কিছু যায় আসে না</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz">
+          <b>Q14. (Expert) CGLIB-proxied bean-এর একটি public <code>final</code> method field পড়তে গিয়ে NullPointerException দিচ্ছে। কারণ?</b>
+          <button onclick="answer(this, false)">A. Spring field inject করতে ভুলে গেছে</button>
+          <button onclick="answer(this, true)">B. Final method override হয় না, তাই সেটি খালি field-সহ proxy instance-এ চলে</button>
+          <button onclick="answer(this, false)">C. JDK proxy ব্যবহার হচ্ছে</button>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="callout good">
+          <b>শেষ কথা:</b> AOP কোনো জাদু নয় — এটি cross-cutting concerns আলাদা করার একটি পরিচ্ছন্ন প্রকৌশল পদ্ধতি। Proxy boundary, ১০টি PCD, Advice lifecycle, <code>@Order</code>-এর onion model এবং interceptor chain পরিষ্কার থাকলে Spring AOP ব্যবহার অনেক সহজ ও নিরাপদ হয়।
+        </div>
+      </section>
+
+      <div class="footer">
+        <strong>Md. Al Amin</strong> | Software Engineer
+        <br>
+        Spring AOP Deep Dive — Technical Knowledge Sharing
+        <br>
+        Interactive Slides • Live Pointcut Playground • Advice Order Visualizer • Reactive Timing Demo • AOP Troubleshooter • Live Banking Audit Simulator
+        • 10 Pointcut Designator (PCD) Demonstrations
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+  // Project files map
+  const projectFiles = {
+    pom: {
+      lang: "language-markup",
+      code: `<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+    </parent>
+
+    <groupId>com.bank</groupId>
+    <artifactId>spring-aop-banking-pcd</artifactId>
+    <version>1.0.0</version>
+
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+        <!-- Spring AOP + AspectJ Weaver -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+        <!-- Tests: AspectJProxyFactory, AopUtils, AopTestUtils -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>`
+    },
+    annotations: {
+      lang: "language-java",
+      code: `package com.bank.annotation;
+
+import java.lang.annotation.*;
+
+// 07. @within & 08. @target -> Class-level annotation
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface AuditableService {}
+
+// 09. @annotation -> Method-level timing annotation
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface MethodLog {
+    String clazzName() default "";
+}
+
+// 10. @args -> Argument type's class-level annotation
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface ValidatedPayload {}
+
+// Custom @Retry annotation
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Retry {
+    int retryTimes() default 3;
+    long intervalTimes() default 200;
+    Class<? extends Throwable>[] exceptions() default { RuntimeException.class };
+}`
+    },
+    service: {
+      lang: "language-java",
+      code: `package com.bank.service;
+
+import com.bank.annotation.ValidatedPayload;
+
+public interface BankService {
+    String transferMoney(TransferRequest request);
+
+    // 10. @args matches when an argument's class has @ValidatedPayload
+    @ValidatedPayload
+    record TransferRequest(String fromAccount, String toAccount, double amount) {}
+}`
+    },
+    impl: {
+      lang: "language-java",
+      code: `package com.bank.service;
+
+import com.bank.annotation.AuditableService;
+import com.bank.annotation.MethodLog;
+import com.bank.annotation.Retry;
+import org.springframework.stereotype.Service;
+
+import java.util.concurrent.atomic.AtomicReference;
+
+// 04. target(BankServiceImpl), 05. bean(bankServiceImpl), 07/08. @within/@target(@AuditableService)
+@Service("bankServiceImpl")
+@AuditableService
+public class BankServiceImpl implements BankService {
+
+    private final AtomicReference<Double> balance = new AtomicReference<>(50_000.0);
+
+    @Override
+    @MethodLog(clazzName = "BankServiceImpl") // 09. @annotation (impl method-এ রাখা জরুরি)
+    @Retry(retryTimes = 2, intervalTimes = 150)
+    public String transferMoney(TransferRequest request) {
+        double current = balance.get();
+        if (request.amount() <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (request.amount() > current) {
+            throw new IllegalStateException("Insufficient balance: available=" + current);
+        }
+        double updated = current - request.amount();
+        balance.set(updated);
+        return "Transferred BDT " + request.amount() + " to " + request.toAccount() + " | Balance: " + updated;
+    }
+}`
+    },
+    aspect: {
+      lang: "language-java",
+      code: `package com.bank.aspect;
+
+import com.bank.annotation.MethodLog;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+
+@Aspect
+@Component
+@Order(10) // RetryAspect(@Order(1))-এর ভেতরের স্তর
+public class BankingAspect {
+
+    private static final Logger log = LoggerFactory.getLogger(BankingAspect.class);
+
+    // 01. execution
+    @Pointcut("execution(* com.bank.service.BankService.*(..))")
+    public void pcd01Execution() {}
+
+    // 02. within
+    @Pointcut("within(com.bank.service..*)")
+    public void pcd02Within() {}
+
+    // 03. this (Proxy type)
+    @Pointcut("this(com.bank.service.BankService)")
+    public void pcd03This() {}
+
+    // 04. target (Target object type — requires CGLIB when matching concrete impl)
+    @Pointcut("target(com.bank.service.BankServiceImpl)")
+    public void pcd04Target() {}
+
+    // 05. bean (Spring Bean name)
+    @Pointcut("bean(bankServiceImpl)")
+    public void pcd05Bean() {}
+
+    // 06. args (Method argument type)
+    @Pointcut("args(com.bank.service.BankService.TransferRequest)")
+    public void pcd06Args() {}
+
+    // 07. @within (Class-level annotation)
+    @Pointcut("@within(com.bank.annotation.AuditableService)")
+    public void pcd07AtWithin() {}
+
+    // 08. @target (Runtime target class annotation) — within() দিয়ে scope করা
+    @Pointcut("pcd02Within() && @target(com.bank.annotation.AuditableService)")
+    public void pcd08AtTarget() {}
+
+    // 09. @annotation (Method-level annotation)
+    @Pointcut("@annotation(com.bank.annotation.MethodLog)")
+    public void pcd09AtAnnotation() {}
+
+    // 10. @args (Argument class annotation) — within() দিয়ে scope করা
+    @Pointcut("pcd02Within() && @args(com.bank.annotation.ValidatedPayload)")
+    public void pcd10AtArgs() {}
+
+    @Before("pcd01Execution() && pcd05Bean() && pcd06Args()")
+    public void beforeTransfer(JoinPoint jp) {
+        log.info("[01.execution & 05.bean & 06.args] Calling {}", jp.getSignature().toShortString());
+    }
+
+    @Around("pcd09AtAnnotation() && pcd10AtArgs() && @annotation(methodLog)")
+    public Object aroundLoggedTransfer(ProceedingJoinPoint pjp, MethodLog methodLog) throws Throwable {
+        long start = System.nanoTime();
+        try {
+            return pjp.proceed();
+        } finally {
+            double elapsedMs = (System.nanoTime() - start) / 1_000_000.0;
+            log.info("[09.@annotation & 10.@args] {}.{} finished in {} ms",
+                    methodLog.clazzName(), pjp.getSignature().getName(), elapsedMs);
+        }
+    }
+
+    @AfterReturning(pointcut = "pcd03This() && pcd04Target()", returning = "result")
+    public void onSuccess(Object result) {
+        log.info("[03.this & 04.target] Success -> {}", result);
+    }
+
+    @AfterThrowing(pointcut = "pcd02Within()", throwing = "ex")
+    public void onFailure(Throwable ex) {
+        log.error("[02.within] Exception caught -> {}", ex.getMessage());
+    }
+
+    @After("pcd07AtWithin() && pcd08AtTarget()")
+    public void afterAudit(JoinPoint jp) {
+        log.info("[07.@within & 08.@target] Audit complete for {}", jp.getSignature().getName());
+    }
+}`
+    },
+    retryAspect: {
+      lang: "language-java",
+      code: `package com.bank.aspect;
+
+import com.bank.annotation.Retry;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
+
+@Aspect
+@Component
+@Order(1) // সবচেয়ে বাইরের স্তর: প্রতিটি retry পুরো inner chain (transaction, logging) নতুন করে চালায়
+public class RetryAspect {
+
+    private static final Logger log = LoggerFactory.getLogger(RetryAspect.class);
+
+    @Around("within(com.bank.service..*) && @annotation(retry)")
+    public Object handleRetry(ProceedingJoinPoint pjp, Retry retry) throws Throwable {
+        int maxAttempts = Math.max(1, retry.retryTimes());
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return pjp.proceed();
+            } catch (Throwable ex) {
+                boolean eligible = Arrays.stream(retry.exceptions()).anyMatch(t -> t.isInstance(ex));
+                if (!eligible || attempt >= maxAttempts) {
+                    throw ex;
+                }
+                log.warn("[Retry] attempt {}/{} failed for {}: {}",
+                        attempt, maxAttempts, pjp.getSignature().toShortString(), ex.getMessage());
+                try {
+                    Thread.sleep(retry.intervalTimes());
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    ex.addSuppressed(ie);
+                    throw ex;
+                }
+            }
+        }
+    }
+}`
+    },
+    idempotency: {
+      lang: "language-java",
+      code: `package com.bank.aspect;
+
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.context.expression.MethodBasedEvaluationContext;
+import org.springframework.core.DefaultParameterNameDiscoverer;
+import org.springframework.core.ParameterNameDiscoverer;
+import org.springframework.core.annotation.Order;
+import org.springframework.expression.Expression;
+import org.springframework.expression.ExpressionParser;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
+import org.springframework.stereotype.Component;
+
+import java.lang.annotation.*;
+import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@interface Idempotent {
+    String key(); // SpEL, e.g. "#request.fromAccount + ':' + #request.amount"
+}
+
+/** Demo-only in-memory store. Production: Redis / DB table with unique key + TTL. */
+@Component
+class IdempotencyStore {
+    private static final Object NULL_SENTINEL = new Object();
+    private final Map<String, Object> results = new ConcurrentHashMap<>();
+
+    boolean contains(String key) {
+        return results.containsKey(key);
+    }
+
+    Object get(String key) {
+        Object val = results.get(key);
+        return val == NULL_SENTINEL ? null : val;
+    }
+
+    void save(String key, Object value) {
+        results.putIfAbsent(key, value == null ? NULL_SENTINEL : value);
+    }
+}
+
+@Aspect
+@Component
+@Order(6) // RetryAspect(1) -> Idempotency(6) -> BankingAspect(10) -> target
+public class IdempotencyAspect {
+
+    private final ExpressionParser parser = new SpelExpressionParser();
+    private final ParameterNameDiscoverer names = new DefaultParameterNameDiscoverer();
+    private final Map<String, Expression> cache = new ConcurrentHashMap<>();
+    private final IdempotencyStore store;
+
+    public IdempotencyAspect(IdempotencyStore store) {
+        this.store = store;
+    }
+
+    @Around("within(com.bank.service..*) && @annotation(idem)")
+    public Object around(ProceedingJoinPoint pjp, Idempotent idem) throws Throwable {
+        Method method = ((MethodSignature) pjp.getSignature()).getMethod();
+        var ctx = new MethodBasedEvaluationContext(pjp.getTarget(), method, pjp.getArgs(), names);
+        String key = String.valueOf(cache.computeIfAbsent(idem.key(), parser::parseExpression).getValue(ctx));
+
+        if (store.contains(key)) {
+            return store.get(key); // duplicate request -> no second debit (even if result was null)
+        }
+        Object result = pjp.proceed();
+        store.save(key, result);
+        return result;
+    }
+}`
+    },
+    test: {
+      lang: "language-java",
+      code: `package com.bank;
+
+import com.bank.service.BankService;
+import com.bank.service.BankService.TransferRequest;
+import com.bank.service.BankServiceImpl;
+import org.junit.jupiter.api.Test;
+import org.springframework.aop.support.AopUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.util.AopTestUtils;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+class BankingAspectTest {
+
+    @Autowired
+    BankService bankService;
+
+    @Test
+    void beanIsCglibProxy() {
+        assertTrue(AopUtils.isAopProxy(bankService));
+        assertTrue(AopUtils.isCglibProxy(bankService));
+        BankServiceImpl target = AopTestUtils.getUltimateTargetObject(bankService);
+        assertNotNull(target);
+    }
+
+    @Test
+    void successfulTransferPassesThroughAdvice() {
+        String result = bankService.transferMoney(new TransferRequest("ACC-101", "ACC-202", 1000));
+        assertTrue(result.contains("Transferred"));
+    }
+
+    @Test
+    void insufficientBalanceIsRethrownNotSwallowed() {
+        assertThrows(IllegalStateException.class,
+                () -> bankService.transferMoney(new TransferRequest("ACC-101", "ACC-202", 9_999_999)));
+    }
+}`
+    },
+    app: {
+      lang: "language-java",
+      code: `package com.bank;
+
+import com.bank.service.BankService;
+import com.bank.service.BankService.TransferRequest;
+import org.springframework.aop.support.AopUtils;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+@SpringBootApplication
+public class DemoApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+    }
+
+    @Bean
+    CommandLineRunner runner(BankService bankService) {
+        return args -> {
+            System.out.println("Proxy Class: " + bankService.getClass().getName());
+            System.out.println("Is CGLIB proxy: " + AopUtils.isCglibProxy(bankService));
+            System.out.println(bankService.transferMoney(new TransferRequest("ACC-101", "ACC-202", 5000)));
+        };
+    }
+}`
+    }
+  };
+
+  const pcdInfo = {
+    "01": { name: "01. execution", expr: 'execution(* com.bank.service.BankService.*(..))', bn: "BankService-এর transferMoney(TransferRequest) মেথড সিগনেচার ম্যাচ করেছে।" },
+    "02": { name: "02. within", expr: 'within(com.bank.service..*)', bn: "BankServiceImpl ক্লাসটি com.bank.service প্যাকেজের ভেতরে থাকায় ম্যাচ করেছে।" },
+    "03": { name: "03. this", expr: 'this(com.bank.service.BankService)', bn: "Spring সৃষ্ট Proxy অবজেক্টটি BankService টাইপের হওয়ায় ম্যাচ করেছে।" },
+    "04": { name: "04. target", expr: 'target(com.bank.service.BankServiceImpl)', bn: "প্রক্সির ভেতরের মূল Target অবজেক্টটি BankServiceImpl হওয়ায় ম্যাচ করেছে।" },
+    "05": { name: "05. bean", expr: 'bean(bankServiceImpl)', bn: "Spring IoC কন্টেইনারে বিনের নাম 'bankServiceImpl' হওয়ায় ম্যাচ করেছে।" },
+    "06": { name: "06. args", expr: 'args(com.bank.service.BankService.TransferRequest)', bn: "মেথডে পাস হওয়া argument-এর টাইপ TransferRequest হওয়ায় ম্যাচ করেছে।" },
+    "07": { name: "07. @within", expr: '@within(com.bank.annotation.AuditableService)', bn: "BankServiceImpl ক্লাসের ওপরে @AuditableService অ্যানোটেশন থাকায় ম্যাচ করেছে।" },
+    "08": { name: "08. @target", expr: '@target(com.bank.annotation.AuditableService)', bn: "রানটাইমে Target অবজেক্টের ক্লাসে @AuditableService অ্যানোটেশন থাকায় ম্যাচ করেছে।" },
+    "09": { name: "09. @annotation", expr: '@annotation(com.bank.annotation.MethodLog)', bn: "সরাসরি transferMoney() মেথডের ওপরে @MethodLog অ্যানোটেশন থাকায় ম্যাচ করেছে।" },
+    "10": { name: "10. @args", expr: '@args(com.bank.annotation.ValidatedPayload)', bn: "পাস হওয়া TransferRequest record/class-এর ওপরে @ValidatedPayload থাকায় ম্যাচ করেছে।" }
+  };
+
+  let currentFileKey = "pom";
+  let deckMode = false;
+  let deckIndex = 0;
+  let balance = 50000;
+
+  const sections = [...document.querySelectorAll(".slide")];
+  const links = [...document.querySelectorAll(".nav a")];
+
+  function currentSectionIndex() {
+    if (deckMode) return deckIndex;
+    let idx = 0;
+    sections.forEach((s, i) => {
+      if (s.getBoundingClientRect().top < 190) idx = i;
+    });
+    return idx;
+  }
+
+  function updateProgress() {
+    const idx = currentSectionIndex();
+    const pct = ((idx + 1) / sections.length) * 100;
+    document.getElementById("progressBar").style.width = pct + "%";
+    links.forEach((a, j) => a.classList.toggle("active", j === idx));
+
+    const counter = document.getElementById("deckCounter");
+    if (deckMode) {
+      counter.style.display = "inline";
+      counter.textContent = `Slide ${idx + 1} / ${sections.length}`;
+    } else {
+      counter.style.display = "none";
+    }
+  }
+
+  function goToChapter(index) {
+    index = Math.max(0, Math.min(sections.length - 1, index));
+    if (deckMode) {
+      deckIndex = index;
+      sections.forEach((s, i) => s.classList.toggle("deck-active", i === deckIndex));
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      sections[index].scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  function toggleViewMode() {
+    deckMode = !deckMode;
+    document.body.classList.toggle("deck-mode", deckMode);
+    const label = document.getElementById("viewModeLabel");
+    if (deckMode) {
+      deckIndex = currentSectionIndex();
+      sections.forEach((s, i) => s.classList.toggle("deck-active", i === deckIndex));
+      label.textContent = "Full Scroll Mode";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      sections.forEach(s => s.classList.remove("deck-active"));
+      label.textContent = "Slide Deck Mode";
+      sections[deckIndex].scrollIntoView();
+    }
+    updateProgress();
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isLight = html.classList.toggle("light");
+    html.classList.toggle("dark", !isLight);
+    const icon = document.querySelector("#themeBtn i");
+    icon.className = isLight ? "fa-solid fa-moon" : "fa-solid fa-sun";
+  }
+
+  links.forEach((a, idx) => {
+    a.addEventListener("click", (e) => {
+      if (deckMode) {
+        e.preventDefault();
+        goToChapter(idx);
+      }
+    });
+  });
+
+  document.getElementById("prev").onclick = () => goToChapter(currentSectionIndex() - 1);
+  document.getElementById("next").onclick = () => goToChapter(currentSectionIndex() + 1);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.key === "ArrowRight") goToChapter(currentSectionIndex() + 1);
+    if (e.key === "ArrowLeft") goToChapter(currentSectionIndex() - 1);
+  });
+
+  window.addEventListener("scroll", () => {
+    if (!deckMode) updateProgress();
+  });
+
+  // Project File Viewer & Copy
+  function selectProjectFile(key) {
+    currentFileKey = key;
+    const file = projectFiles[key];
+    const block = document.getElementById("projectCodeBlock");
+    block.className = file.lang;
+    block.textContent = file.code;
+    if (window.Prism) Prism.highlightElement(block);
+
+    document.querySelectorAll(".file-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.file === key);
+    });
+  }
+
+  function copyCurrentProjectFile() {
+    const code = projectFiles[currentFileKey].code;
+    const done = () => {
+      const btnText = document.getElementById("copyBtnText");
+      btnText.textContent = "Copied!";
+      showToast(`${currentFileKey} code copied to clipboard!`);
+      setTimeout(() => { btnText.textContent = "Copy File"; }, 1800);
+    };
+    const fallback = () => {
+      const helper = document.createElement("textarea");
+      helper.value = code;
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand("copy");
+      document.body.removeChild(helper);
+      done();
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(code).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  // Simulator Functions
+  function logLine(html) {
+    const out = document.getElementById("consoleOutput");
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function clearConsole() {
+    document.getElementById("consoleOutput").innerHTML = '<div style="color:#64748b;">// Console cleared.</div>';
+  }
+
+  function resetBalance() {
+    balance = 50000;
+    document.getElementById("bankBalance").textContent = "৳ 50,000";
+    logLine(`<span style="color:#6ee7b7;">[Reset]</span> Account balance restored to ৳ 50,000.`);
+  }
+
+  function testPcd(num) {
+    const item = pcdInfo[num];
+    logLine(`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;"><span style="color:#54d6e8;font-weight:700;">▶ Testing ${item.name}</span></div>`);
+    logLine(`<div><span style="color:#fbbf24;">Pointcut:</span> <code>${item.expr}</code></div>`);
+    logLine(`<div><span style="color:#a78bfa;">Explanation:</span> ${item.bn}</div>`);
+  }
+
+  function runBankingTx(amount, shouldFail) {
+    const elapsed = (0.8 + Math.random() * 1.4).toFixed(2);
+    logLine(`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;"><span style="color:#54d6e8;font-weight:700;">▶ Client → Proxy (BankServiceImpl$$SpringCGLIB$$0): transferMoney("ACC-101", "ACC-202", ৳${amount.toLocaleString()})</span></div>`);
+    logLine(`<div><span style="color:#94a3b8;">[RetryAspect @Order(1) | @Around]</span> attempt 1/2 → proceed()</div>`);
+    logLine(`<div><span style="color:#fbbf24;">[@Before | 01.execution & 05.bean & 06.args]</span> Pre-check & audit started.</div>`);
+    logLine(`<div><span style="color:#a78bfa;">[@Around | 09.@annotation & 10.@args]</span> @MethodLog & @ValidatedPayload active; calling proceed()...</div>`);
+
+    setTimeout(() => {
+      const fails = shouldFail || amount > balance;
+      if (fails) {
+        logLine(`<div><span style="color:#fb7185;font-weight:700;">[@AfterThrowing | 02.within]</span> IllegalStateException: Insufficient balance (available: ৳${balance.toLocaleString()}, requested: ৳${amount.toLocaleString()})</div>`);
+      } else {
+        balance -= amount;
+        document.getElementById("bankBalance").textContent = `৳ ${balance.toLocaleString()}`;
+        logLine(`<div><span style="color:#6ee7b7;">[@AfterReturning | 03.this & 04.target]</span> Transferred ৳${amount.toLocaleString()} | Remaining Balance: ৳${balance.toLocaleString()}</div>`);
+      }
+      logLine(`<div><span style="color:#c084fc;">[@After | 07.@within & 08.@target]</span> @AuditableService post-execution audit recorded.</div>`);
+      logLine(`<div><span style="color:#38bdf8;">[@Around finally]</span> Method completed in ${elapsed} ms.</div>`);
+      if (fails) {
+        logLine(`<div><span style="color:#94a3b8;">[RetryAspect]</span> IllegalStateException is business error → not retried, rethrown to caller.</div>`);
+      }
+    }, 260);
+  }
+
+  function runSelfInvocation() {
+    logLine(`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;"><span style="color:#54d6e8;font-weight:700;">▶ Self-Invocation Demo: StatementService.generateAll([1,2])</span></div>`);
+    logLine(`<div><span style="color:#fbbf24;">[Proxy]</span> generateAll() — no matching advisor, delegating to target.</div>`);
+    logLine(`<div><span style="color:#fb7185;">[Target]</span> this.generate(1) → direct call, <b>proxy bypassed</b> → @Transactional / @Retry NOT applied ❌</div>`);
+    logLine(`<div><span style="color:#fb7185;">[Target]</span> this.generate(2) → direct call, <b>proxy bypassed</b> ❌</div>`);
+    logLine(`<div><span style="color:#6ee7b7;">[Fix]</span> StatementBatch → statementService.generate(1) via proxy → [Retry] → [TX begin REQUIRES_NEW] → target → [TX commit] ✔</div>`);
+  }
+
+  // ================= Pointcut Playground =================
+  const sampleMethods = [
+    { mod: "public", ret: "java.lang.String", cls: "com.bank.service.BankServiceImpl", ifaces: ["com.bank.service.BankService"], decl: ["com.bank.service.BankServiceImpl", "com.bank.service.BankService"], name: "transferMoney", params: ["com.bank.service.BankService.TransferRequest"], paramAnns: [["com.bank.annotation.ValidatedPayload"]], anns: ["com.bank.annotation.MethodLog", "com.bank.annotation.Retry"], clsAnns: ["com.bank.annotation.AuditableService", "org.springframework.stereotype.Service"], bean: "bankServiceImpl" },
+    { mod: "public", ret: "double", cls: "com.bank.service.BankServiceImpl", ifaces: ["com.bank.service.BankService"], decl: ["com.bank.service.BankServiceImpl", "com.bank.service.BankService"], name: "getBalance", params: ["java.lang.String"], paramAnns: [[]], anns: [], clsAnns: ["com.bank.annotation.AuditableService", "org.springframework.stereotype.Service"], bean: "bankServiceImpl" },
+    { mod: "protected", ret: "void", cls: "com.bank.service.BankServiceImpl", ifaces: ["com.bank.service.BankService"], decl: ["com.bank.service.BankServiceImpl"], name: "validate", params: ["com.bank.service.BankService.TransferRequest"], paramAnns: [["com.bank.annotation.ValidatedPayload"]], anns: [], clsAnns: ["com.bank.annotation.AuditableService", "org.springframework.stereotype.Service"], bean: "bankServiceImpl" },
+    { mod: "private", ret: "void", cls: "com.bank.service.BankServiceImpl", ifaces: ["com.bank.service.BankService"], decl: ["com.bank.service.BankServiceImpl"], name: "writeLedger", params: ["java.lang.String", "double"], paramAnns: [[], []], anns: ["com.bank.annotation.MethodLog"], clsAnns: ["com.bank.annotation.AuditableService", "org.springframework.stereotype.Service"], bean: "bankServiceImpl", blocked: "private — proxy কখনো intercept করে না" },
+    { mod: "public", ret: "java.lang.String", cls: "com.bank.service.report.ReportServiceImpl", ifaces: ["com.bank.service.report.ReportService"], decl: ["com.bank.service.report.ReportServiceImpl", "com.bank.service.report.ReportService"], name: "generateReport", params: ["java.time.LocalDate", "java.time.LocalDate"], paramAnns: [[], []], anns: ["com.bank.annotation.MethodLog"], clsAnns: ["org.springframework.stereotype.Service"], bean: "reportServiceImpl" },
+    { mod: "public", ret: "com.bank.domain.Account", cls: "com.bank.repository.AccountRepositoryImpl", ifaces: ["com.bank.repository.AccountRepository"], decl: ["com.bank.repository.AccountRepositoryImpl", "com.bank.repository.AccountRepository"], name: "findById", params: ["java.lang.Long"], paramAnns: [[]], anns: [], clsAnns: ["org.springframework.stereotype.Repository"], bean: "accountRepository" },
+    { mod: "public", ret: "void", cls: "com.bank.notification.SmsNotifier", ifaces: [], decl: ["com.bank.notification.SmsNotifier"], name: "sendSms", params: ["java.lang.String", "java.lang.String"], paramAnns: [[], []], anns: ["org.springframework.scheduling.annotation.Async"], clsAnns: ["org.springframework.stereotype.Component"], bean: "smsNotifier" },
+    { mod: "public", ret: "org.springframework.http.ResponseEntity", cls: "com.bank.web.TransferController", ifaces: [], decl: ["com.bank.web.TransferController"], name: "transfer", params: ["com.bank.service.BankService.TransferRequest"], paramAnns: [["com.bank.annotation.ValidatedPayload"]], anns: ["org.springframework.web.bind.annotation.PostMapping"], clsAnns: ["org.springframework.web.bind.annotation.RestController"], bean: "transferController" },
+    { mod: "public", ret: "java.lang.String", cls: "com.bank.web.HealthController", ifaces: [], decl: ["com.bank.web.HealthController"], name: "healthCheck", params: [], paramAnns: [], anns: ["org.springframework.web.bind.annotation.GetMapping"], clsAnns: ["org.springframework.web.bind.annotation.RestController"], bean: "healthController" }
+  ];
+
+  const pcPresets = [
+    "execution(* com.bank.service.*.*(..))",
+    "execution(* com.bank.service..*.*(..))",
+    "execution(public * com.bank.service.BankService+.*(..))",
+    "within(com.bank.web..*) && !execution(* health*(..))",
+    "execution(* *(.., double))",
+    "@annotation(com.bank.annotation.MethodLog)",
+    "@args(com.bank.annotation.ValidatedPayload)",
+    "bean(*Impl) || bean(*Repository)",
+    "args(String, ..) && within(com.bank..*)",
+    "@within(org.springframework.web.bind.annotation.RestController)",
+    "target(com.bank.repository.AccountRepository)",
+    "execution(void com.bank..*.*(..))"
+  ];
+
+  const simpleName = (n) => n.split(".").pop();
+  const escapeHtml = (s) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function safeWildcardRegex(pattern) {
+    try {
+      return new RegExp("^" + pattern.replace(/[.$^{}()|?\\\[\]+]/g, "\\$&").replace(/\*/g, ".*") + "$");
+    } catch (_) {
+      throw new Error("অবৈধ wildcard pattern: " + pattern);
+    }
+  }
+
+  function typeRegex(p) {
+    try {
+      let s = p.replace(/\.\./g, "\u0001");
+      s = s.replace(/[.$^{}()|?\\\[\]]/g, "\\$&");
+      s = s.replace(/\*/g, "[^.]*");
+      s = s.replace(/\u0001/g, "\\.(?:.*\\.)?");
+      return new RegExp("^" + s + "$");
+    } catch (_) {
+      throw new Error("অবৈধ type pattern: " + p);
+    }
+  }
+
+  function matchType(pattern, fullName, extraTypes) {
+    pattern = pattern.trim();
+    if (pattern === "*") return true;
+    let candidates = [fullName];
+    if (pattern.endsWith("+")) {
+      pattern = pattern.slice(0, -1);
+      candidates = candidates.concat(extraTypes || []);
+    }
+    const re = typeRegex(pattern);
+    return candidates.some(c => re.test(c) || re.test(simpleName(c)));
+  }
+
+  function listMatch(patternStr, items, pred) {
+    const s = patternStr.trim();
+    const ps = s === "" ? [] : s.split(",").map(x => x.trim());
+    function rec(i, j) {
+      if (i === ps.length) return j === items.length;
+      if (ps[i] === "..") {
+        for (let k = j; k <= items.length; k++) if (rec(i + 1, k)) return true;
+        return false;
+      }
+      if (j >= items.length) return false;
+      return (ps[i] === "*" || pred(ps[i], items[j], j)) && rec(i + 1, j + 1);
+    }
+    return rec(0, 0);
+  }
+
+  const primitives = ["int", "long", "double", "float", "boolean", "byte", "short", "char", "void"];
+  const isBindingVar = (p) => /^[a-z][A-Za-z0-9_]*$/.test(p) && !primitives.includes(p);
+
+  function evalExecution(body, m) {
+    const mm = body.trim().match(/^(?:(public|protected|private)\s+)?(\S+)\s+([^\s(]+)\((.*)\)(?:\s+throws\s+.*)?$/);
+    if (!mm) throw new Error("execution() pattern বুঝতে পারিনি: " + body);
+    const [, mod, ret, dn, params] = mm;
+    if (mod && mod !== m.mod) return false;
+    if (!matchType(ret, m.ret)) return false;
+    let typePat = null, namePat = dn;
+    const dot = dn.lastIndexOf(".");
+    if (dot >= 0) {
+      typePat = dn.slice(0, dot);
+      namePat = dn.slice(dot + 1);
+      if (typePat.endsWith(".")) typePat += ".*";
+    }
+    const nameRe = safeWildcardRegex(namePat);
+    if (!nameRe.test(m.name)) return false;
+    if (typePat) {
+      const plus = typePat.endsWith("+");
+      const ok = m.decl.some(d => matchType(typePat, d, plus ? [m.cls, ...m.ifaces] : []));
+      if (!ok) return false;
+    }
+    return listMatch(params, m.params, (p, actual) => matchType(p, actual));
+  }
+
+  function evalPrimitive(pcd, body, m) {
+    const b = body.trim();
+    switch (pcd) {
+      case "execution": return evalExecution(b, m);
+      case "within": return matchType(b, m.cls, m.ifaces);
+      case "this":
+      case "target": return isBindingVar(b) ? true : [m.cls, ...m.ifaces].some(t => matchType(b, t));
+      case "bean": return safeWildcardRegex(b).test(m.bean);
+      case "args": return listMatch(b, m.params, (p, actual) => isBindingVar(p) || matchType(p, actual));
+      case "@within":
+      case "@target": return isBindingVar(b) ? m.clsAnns.length > 0 : m.clsAnns.some(a => matchType(b, a));
+      case "@annotation": return isBindingVar(b) ? m.anns.length > 0 : m.anns.some(a => matchType(b, a));
+      case "@args": return listMatch(b, m.params, (p, actual, idx) => {
+        const anns = m.paramAnns[idx] || [];
+        return isBindingVar(p) ? anns.length > 0 : anns.some(a => matchType(p, a));
+      });
+      default: throw new Error(`"${pcd}" Spring AOP-এ সমর্থিত নয় (শুধু AspectJ weaving-এ)`);
+    }
+  }
+
+  function tokenize(s) {
+    const t = [];
+    let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (s.startsWith("&&", i)) { t.push({ op: "&&" }); i += 2; continue; }
+      if (s.startsWith("||", i)) { t.push({ op: "||" }); i += 2; continue; }
+      if (c === "!" || c === "(" || c === ")") { t.push({ op: c }); i++; continue; }
+      const m = s.slice(i).match(/^(@?[A-Za-z]+)\s*\(/);
+      if (!m) throw new Error("অপ্রত্যাশিত token: \"" + s.slice(i, i + 12) + "\"");
+      let j = i + m[0].length, depth = 1;
+      while (j < s.length && depth > 0) {
+        if (s[j] === "(") depth++;
+        else if (s[j] === ")") depth--;
+        j++;
+      }
+      if (depth) throw new Error("বন্ধনী মেলেনি (unbalanced parentheses)");
+      t.push({ pcd: m[1], body: s.slice(i + m[0].length, j - 1) });
+      i = j;
+    }
+    return t;
+  }
+
+  function parsePointcut(src) {
+    const toks = tokenize(src);
+    let pos = 0;
+    const peek = () => toks[pos];
+    function parseOr() {
+      let left = parseAnd();
+      while (peek() && peek().op === "||") { pos++; const r = parseAnd(); const l = left; left = m => l(m) || r(m); }
+      return left;
+    }
+    function parseAnd() {
+      let left = parseUnary();
+      while (peek() && peek().op === "&&") { pos++; const r = parseUnary(); const l = left; left = m => l(m) && r(m); }
+      return left;
+    }
+    function parseUnary() {
+      const t = peek();
+      if (!t) throw new Error("Expression অসম্পূর্ণ");
+      if (t.op === "!") { pos++; const inner = parseUnary(); return m => !inner(m); }
+      if (t.op === "(") {
+        pos++;
+        const e = parseOr();
+        if (!peek() || peek().op !== ")") throw new Error("')' প্রত্যাশিত");
+        pos++;
+        return e;
+      }
+      if (t.pcd) {
+        pos++;
+        const known = ["execution", "within", "this", "target", "bean", "args", "@within", "@target", "@annotation", "@args"];
+        if (!known.includes(t.pcd)) throw new Error(`"${t.pcd}" Spring AOP-এ সমর্থিত নয় (শুধু AspectJ weaving-এ)`);
+        return m => evalPrimitive(t.pcd, t.body, m);
+      }
+      throw new Error("অপ্রত্যাশিত operator: " + t.op);
+    }
+    const fn = parseOr();
+    if (pos !== toks.length) throw new Error("Expression-এর শেষে অতিরিক্ত token আছে");
+    return fn;
+  }
+
+  function methodSig(m) {
+    const ps = m.params.map(simpleName).join(", ");
+    return `${m.mod} ${simpleName(m.ret)} ${m.cls}.${m.name}(${ps})`;
+  }
+
+  function runPlayground() {
+    const src = document.getElementById("pcInput").value;
+    const status = document.getElementById("pcStatus");
+    const list = document.getElementById("matchList");
+    let fn;
+    try {
+      if (!src.trim()) throw new Error("একটি pointcut expression লিখুন");
+      fn = parsePointcut(src);
+      sampleMethods.forEach(m => fn(m)); // validate
+    } catch (err) {
+      status.innerHTML = `<span style="color:var(--red)"><i class="fa-solid fa-circle-xmark"></i> ${escapeHtml(err.message)}</span>`;
+      list.innerHTML = sampleMethods.map(m => `<div class="match-row miss"><span class="mark">–</span><span class="sig">${escapeHtml(methodSig(m))}</span><span></span></div>`).join("");
+      return;
+    }
+    let hits = 0, advised = 0;
+    list.innerHTML = sampleMethods.map(m => {
+      const ok = fn(m);
+      if (ok) hits++;
+      if (ok && !m.blocked) advised++;
+      const cls = ok ? (m.blocked ? "blocked" : "hit") : "miss";
+      const mark = ok ? (m.blocked ? "⚠" : "✓") : "✗";
+      const note = ok ? (m.blocked ? `<span class="match-note" style="color:var(--amber)">${m.blocked}</span>` : `<span class="match-note" style="color:var(--green)">bean: ${m.bean}</span>`) : "<span></span>";
+      return `<div class="match-row ${cls}"><span class="mark">${mark}</span><span class="sig">${escapeHtml(methodSig(m))}</span>${note}</div>`;
+    }).join("");
+    status.innerHTML = `<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> ${hits}/${sampleMethods.length} method expression-এর সাথে ম্যাচ করেছে · বাস্তবে advised হবে: ${advised}</span>`;
+  }
+
+  function initPlayground() {
+    const row = document.getElementById("presetRow");
+    pcPresets.forEach(p => {
+      const b = document.createElement("button");
+      b.className = "preset";
+      b.textContent = p;
+      b.onclick = () => { document.getElementById("pcInput").value = p; runPlayground(); };
+      row.appendChild(b);
+    });
+    document.getElementById("pcInput").addEventListener("input", runPlayground);
+    runPlayground();
+  }
+
+  // ================= Advice Order Visualizer =================
+  const orderAspects = [
+    { id: "ordSecurity", name: "SecurityAspect", color: "#fb7185" },
+    { id: "ordRetry", name: "RetryAspect", color: "#fbbf24" },
+    { id: "ordTx", name: "TransactionInterceptor", color: "#54d6e8" },
+    { id: "ordLog", name: "MethodLogAspect", color: "#a78bfa" }
+  ];
+
+  function renderOrder() {
+    const items = orderAspects.map((a, i) => ({ ...a, order: parseInt(document.getElementById(a.id).value, 10), idx: i }))
+      .map(a => ({ ...a, order: isNaN(a.order) ? 2147483647 : a.order }))
+      .sort((x, y) => x.order - y.order || x.idx - y.idx);
+
+    const inSteps = items.map(a => `<span class="step" style="border-color:${a.color};color:${a.color}">${a.name} ▸</span>`).join("<span>→</span>");
+    const outSteps = [...items].reverse().map(a => `<span class="step" style="border-color:${a.color};color:${a.color}">◂ ${a.name}</span>`).join("<span>→</span>");
+    document.getElementById("flowSteps").innerHTML =
+      `<b style="color:var(--muted);font-family:Inter">IN:</b> ${inSteps} <span>→</span> <span class="step" style="color:var(--green);border-color:var(--green)">BankServiceImpl.transferMoney()</span>
+       <span style="flex-basis:100%;height:0"></span>
+       <b style="color:var(--muted);font-family:Inter">OUT:</b> ${outSteps}`;
+
+    let html = `<div class="onion-core">🎯 target: transferMoney()</div>`;
+    [...items].reverse().forEach(a => {
+      html = `<div class="onion" style="--c:${a.color}"><div class="onion-title">@Order(${a.order === 2147483647 ? "LOWEST" : a.order}) ${a.name}</div>${html}</div>`;
+    });
+    document.getElementById("onionView").innerHTML = html;
+
+    const pos = n => items.findIndex(a => a.name === n);
+    const retryOrder = items[pos("RetryAspect")].order;
+    const txOrder = items[pos("TransactionInterceptor")].order;
+    const msgs = [];
+    const counts = {};
+    items.forEach(a => counts[a.order] = (counts[a.order] || 0) + 1);
+    if (Object.values(counts).some(c => c > 1)) {
+      msgs.push(`<div class="callout warn"><b>Undefined order:</b> একাধিক aspect-এর <code>@Order</code> মান সমান — Spring এদের ক্রমের নিশ্চয়তা দেয় না। প্রতিটিকে আলাদা মান দিন।</div>`);
+    }
+    if (retryOrder > txOrder) {
+      msgs.push(`<div class="callout danger"><b>Bug!</b> RetryAspect transaction-এর <b>ভেতরে</b>। প্রথম ব্যর্থতায় transaction rollback-only হয়ে যাবে এবং retry সফল হলেও commit-এ <code>UnexpectedRollbackException</code> আসবে।</div>`);
+    } else if (retryOrder < txOrder) {
+      msgs.push(`<div class="callout good"><b>সঠিক:</b> RetryAspect transaction-এর বাইরে — প্রতিটি attempt নতুন transaction-এ চলবে।</div>`);
+    }
+    if (pos("SecurityAspect") !== 0) {
+      msgs.push(`<div class="callout warn"><b>পরামর্শ:</b> SecurityAspect সবার বাইরে রাখা ভালো — unauthorized call-এ retry বা transaction শুরু হওয়াই উচিত নয়।</div>`);
+    }
+    document.getElementById("orderVerdict").innerHTML = msgs.join("");
+  }
+
+  function initOrderVisualizer() {
+    orderAspects.forEach(a => document.getElementById(a.id).addEventListener("input", renderOrder));
+    renderOrder();
+  }
+
+  // ================= Reactive Timing Demo =================
+  let rxTimers = [];
+  function runReactiveDemo(aware) {
+    rxTimers.forEach(clearTimeout);
+    rxTimers = [];
+    const out = document.getElementById("rxConsole");
+    const clock = document.getElementById("rxClock");
+    out.innerHTML = "";
+    const line = (t, html) => rxTimers.push(setTimeout(() => {
+      const d = document.createElement("div");
+      d.innerHTML = `<span style="color:#64748b;">[t=${String(t).padStart(3, " ")}ms]</span> ${html}`;
+      out.appendChild(d);
+      out.scrollTop = out.scrollHeight;
+      clock.textContent = `t = ${t} ms`;
+    }, t * 6));
+    const label = aware ? '<span style="color:#6ee7b7;font-weight:700;">Reactive-aware aspect</span>' : '<span style="color:#fb7185;font-weight:700;">Naive aspect</span>';
+    line(0, `${label}: controller calls transfer() via proxy`);
+    line(1, `<span style="color:#a78bfa;">[@Around]</span> pjp.proceed() → returns <b>Mono&lt;Receipt&gt;</b> (assembly only, nothing executed)`);
+    if (!aware) {
+      line(2, `<span style="color:#fb7185;">[@Around finally]</span> transfer() took <b>0.04 ms</b>  ❌ wrong`);
+      line(5, `<span style="color:#fbbf24;">[WebFlux]</span> subscribe()`);
+      line(60, `<span style="color:#38bdf8;">[R2DBC]</span> SELECT balance ... (55 ms)`);
+      line(140, `<span style="color:#38bdf8;">[R2DBC]</span> UPDATE account ... (80 ms)`);
+      line(182, `<span style="color:#6ee7b7;">[onComplete]</span> Receipt emitted — but nobody measured it`);
+    } else {
+      line(2, `<span style="color:#a78bfa;">[@Around]</span> wraps with Mono.defer(...).doFinally(...) and returns`);
+      line(5, `<span style="color:#fbbf24;">[WebFlux]</span> subscribe() → <span style="color:#a78bfa;">defer</span> starts timer`);
+      line(60, `<span style="color:#38bdf8;">[R2DBC]</span> SELECT balance ... (55 ms)`);
+      line(140, `<span style="color:#38bdf8;">[R2DBC]</span> UPDATE account ... (80 ms)`);
+      line(182, `<span style="color:#6ee7b7;">[onComplete]</span> Receipt emitted`);
+      line(183, `<span style="color:#6ee7b7;">[doFinally]</span> transfer() ON_COMPLETE in <b>177.6 ms</b>  ✔ correct`);
+    }
+  }
+
+  // ================= AOP Troubleshooter =================
+  const diagnoses = [
+    { q: "Method-টি একই class-এর অন্য method থেকে <code>this.x()</code> দিয়ে কল হচ্ছে", cause: "Self-invocation — কল proxy-কে bypass করছে।", fix: "Method-টি আলাদা bean-এ সরান, অথবা @Lazy self-injection / AopContext.currentProxy() (Chapter 20)।", sev: "danger" },
+    { q: "Method-টি <code>private</code>, <code>static</code> বা <code>final</code>", cause: "Proxy এই method override/intercept করতে পারে না।", fix: "Method public non-final করুন, অথবা AspectJ weaving ব্যবহার করুন (Chapter 21)।", sev: "danger" },
+    { q: "Object-টি <code>new</code> দিয়ে তৈরি, Spring bean নয়", cause: "Container-এর বাইরের object-এ proxy নেই।", fix: "Bean হিসেবে inject করুন, অথবা @Configurable + AspectJ LTW।", sev: "danger" },
+    { q: "Annotation শুধু interface method-এ আছে, implementation-এ নেই", cause: "Java method annotation inherit করে না — @annotation() ম্যাচ করে না।", fix: "Annotation implementation method-এ রাখুন, অথবা AnnotationMatchingPointcut(…, true) (Chapter 24)।", sev: "warn" },
+    { q: "Custom annotation-এ <code>@Retention(RUNTIME)</code> নেই", cause: "Default CLASS retention runtime-এ দেখা যায় না।", fix: "@Retention(RetentionPolicy.RUNTIME) যোগ করুন।", sev: "warn" },
+    { q: "Aspect class-এ শুধু <code>@Aspect</code> আছে, <code>@Component</code> নেই", cause: "Aspect bean হিসেবে register হয়নি।", fix: "@Component যোগ করুন বা @Bean হিসেবে declare করুন; package component-scan-এর ভেতরে আছে কিনা দেখুন।", sev: "warn" },
+    { q: "Composite / meta-annotation ব্যবহার করছি", cause: "AspectJ @annotation() meta-annotation দেখে না।", fix: "Composite annotation-এর জন্যই pointcut লিখুন (Chapter 22)।", sev: "warn" },
+    { q: "Log-এ দেখি 'not eligible for auto-proxying'", cause: "Bean-টি BeanPostProcessor-এর dependency হিসেবে খুব আগে তৈরি হয়েছে।", fix: "BPP @Bean method static করুন, ObjectProvider/@Lazy ব্যবহার করুন।", sev: "danger" },
+    { q: "Method <code>Mono</code>/<code>Flux</code>/<code>CompletableFuture</code> ফেরত দেয় এবং timing/retry ভুল", cause: "Advice assembly-তে চলে, execution-এ নয়।", fix: "Reactive operator দিয়ে wrap করুন: defer + doFinally, retryWhen (Chapter 27)।", sev: "warn" },
+    { q: "দুটি aspect-এর ক্রম কখনো এক রকম, কখনো অন্য রকম", cause: "@Order নেই বা সমান — ক্রম undefined।", fix: "প্রতিটি aspect-এ আলাদা @Order দিন (Chapter 17)।", sev: "warn" },
+    { q: "Retry সফল হলেও <code>UnexpectedRollbackException</code>", cause: "Retry transaction-এর ভেতরে — প্রথম failure-এ transaction rollback-only।", fix: "Retry aspect-কে transaction-এর চেয়ে ছোট @Order দিন।", sev: "danger" },
+    { q: "Startup-এ 'Cannot subclass final class' error", cause: "Unscoped this()/target()/@target()/args() সব bean-কে candidate বানাচ্ছে, final class-ও।", fix: "within()/bean() দিয়ে pointcut scope করুন; Kotlin হলে all-open plugin।", sev: "danger" }
+  ];
+
+  function renderDiagnosis() {
+    const checked = [...document.querySelectorAll("#diagChecks input:checked")].map(i => +i.value);
+    const res = document.getElementById("diagResult");
+    if (!checked.length) {
+      res.innerHTML = `<div class="callout good"><b>কোনো লক্ষণ নির্বাচিত হয়নি।</b> তারপরও advice না চললে <code>logging.level.org.springframework.aop=DEBUG</code> চালু করে <code>AopUtils.isAopProxy(bean)</code> যাচাই করুন এবং Pointcut Playground (Chapter 16)-এ expression পরীক্ষা করুন।</div>`;
+      return;
+    }
+    res.innerHTML = checked.map(i => {
+      const d = diagnoses[i];
+      return `<div class="callout ${d.sev}"><b>কারণ:</b> ${d.cause}<br><b>সমাধান:</b> ${d.fix}</div>`;
+    }).join("");
+  }
+
+  function initTroubleshooter() {
+    const box = document.getElementById("diagChecks");
+    box.innerHTML = diagnoses.map((d, i) =>
+      `<label class="diag-item"><input type="checkbox" value="${i}" /> <span>${d.q}</span></label>`).join("");
+    box.addEventListener("change", renderDiagnosis);
+    renderDiagnosis();
+  }
+
+  // Quiz Handler
+  function answer(btn, correct) {
+    const box = btn.parentElement;
+    box.querySelectorAll("button").forEach(b => { b.style.borderColor = ""; });
+    btn.style.borderColor = correct ? "#6ee7b7" : "#fb7185";
+    const fb = box.querySelector(".feedback");
+    fb.textContent = correct
+      ? "সঠিক উত্তর! Correct! দারুণ বুঝতে পেরেছেন।"
+      : "এটি সঠিক নয় — সংশ্লিষ্ট অধ্যায়টি আবার দেখে চেষ্টা করুন।";
+    fb.style.color = correct ? "#6ee7b7" : "#fb7185";
+    box.dataset.result = correct ? "1" : "0";
+    const quizzes = [...document.querySelectorAll(".quiz")];
+    const answered = quizzes.filter(q => q.dataset.result !== undefined);
+    const score = answered.filter(q => q.dataset.result === "1").length;
+    document.getElementById("quizScore").textContent = `Score: ${score} / ${quizzes.length}`;
+  }
+
+  // Init
+  selectProjectFile("pom");
+  initPlayground();
+  initOrderVisualizer();
+  initTroubleshooter();
+  updateProgress();
+</script>
+</body>
+</html>
