@@ -1245,7 +1245,14 @@ public void sumMethods() {}</code></pre>
             <span class="tag">Interface-based</span>
             <h3>JDK Dynamic Proxy</h3>
             <ul>
-              <li>Target class-কে অন্তত একটি Java <code>interface</code> implement করতে হয়।</li>
+              <!-- <li>Target class-কে অন্তত একটি Java <code>interface</code> implement করতে হয়।</li> -->
+               <li>
+                  Target class-কে অন্তত একটি Java <b>interface</b> implement করতে হয়,
+                  যেমন <code>PaymentService implements Payment</code>।
+                  Spring সেই interface-এর contract ব্যবহার করে একটি
+                  <code>JDK Dynamic Proxy</code> তৈরি করে, যা method call intercept করে
+                  <code>InvocationHandler</code>-এর মাধ্যমে target object-এর method execute করে।
+              </li>
               <li><code>java.lang.reflect.Proxy</code> ও <code>InvocationHandler</code> ব্যবহার করে।</li>
               <li>Proxy অবজেক্ট সরাসরি concrete target class-এর subtype হয় না।</li>
             </ul>
@@ -1254,7 +1261,14 @@ public void sumMethods() {}</code></pre>
             <span class="tag">Subclass / Bytecode-based</span>
             <h3>CGLIB Proxy (Spring Boot Default)</h3>
             <ul>
-              <li>Interface ছাড়াই target class-এর একটি <b>runtime subclass</b> তৈরি করে।</li>
+              <!-- <li>Interface ছাড়াই target class-এর একটি <b>runtime subclass</b> তৈরি করে।</li> -->
+               <li>
+                  Interface ছাড়াই target class-এর একটি <b>runtime subclass</b> তৈরি করে,
+                  যেমন <code>PaymentService$$SpringCGLIB</code>, যা
+                  <code>PaymentService</code>-কে extend করে এবং
+                  <code>pay()</code> method override করে <code>MethodInterceptor</code>-এর মাধ্যমে
+                  method execution intercept করে।
+              </li>
               <li>Spring Boot 2.x/3.x-এ সাধারণত CGLIB default হিসেবে ব্যবহৃত হয়।</li>
               <li><code>final</code> class বা <code>final</code> method override করা যায় না।</li>
             </ul>
