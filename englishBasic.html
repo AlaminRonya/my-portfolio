@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic → Expert English Mastery & 50-Sentence Builder (EN + বাংলা)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Hind Siliguri / Noto Sans Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'sans-serif'],
+            bengali: ['Hind Siliguri', 'Noto Sans Bengali', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth CSS Grid Row Accordion Transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-chevron {
+      transition: transform 0.25s ease;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Active Speech Pulse Ring */
+    @keyframes speakPulse {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .speaking-active {
+      animation: speakPulse 1.2s infinite;
+      background-color: #ecfdf5 !important;
+      color: #047857 !important;
+      border-color: #10b981 !important;
+    }
+
+    /* Hide scrollbar for horizontal pills while keeping scroll functionality */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Top Gradient Accent Strip -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600"></div>
+
+  <!-- ====================================================================== -->
+  <!-- CLEAN, RESPONSIVE TOP NAVIGATION BAR                                   -->
+  <!-- ====================================================================== -->
+  <nav class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-2xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5">
+      <div class="flex items-center justify-between gap-3">
+
+        <!-- Brand Logo & Title -->
+        <a href="#top" id="brandHomeLink" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-base shadow-xs group-hover:scale-[1.03] transition">
+            EN
+          </div>
+          <div>
+            <span class="block text-sm sm:text-base font-extrabold text-slate-900 leading-tight">VerbMaster 50</span>
+            <span class="hidden sm:block text-[11px] font-bengali text-slate-500 leading-tight">Basic → Expert English &amp; বাংলা</span>
+          </div>
+        </a>
+
+        <!-- Desktop Level Navigation Links -->
+        <div class="hidden xl:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+          <button type="button" data-level-tab="basic" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+            1. Basic Verbs
+          </button>
+          <button type="button" data-level-tab="intermediate" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+            2. Patterns &amp; Forms
+          </button>
+          <button type="button" data-level-tab="advanced" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+            3. Office &amp; Meetings
+          </button>
+          <button type="button" data-level-tab="expert" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+            4. 50-Sentence Studio
+          </button>
+        </div>
+
+        <!-- Desktop Search Input + Audio Controls + Flashcards Button -->
+        <div class="hidden md:flex items-center gap-2 flex-1 max-w-xs lg:max-w-sm">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input
+              id="navSearchInput"
+              type="text"
+              placeholder="Search verbs or বাংলা..."
+              class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Right Action Cluster: Speed, Stop, Flashcards, Mobile Hamburger -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            id="desktopSpeedBtn"
+            type="button"
+            title="Toggle speech speed (1x / 0.7x)"
+            class="hidden sm:inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200 transition cursor-pointer"
+          >
+            1×
+          </button>
+          <button
+            id="stopAudioBtn"
+            type="button"
+            title="Stop speaking"
+            class="hidden sm:inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold border border-slate-200 transition cursor-pointer"
+          >
+            Stop
+          </button>
+          <button
+            id="openFlashcardsBtn"
+            type="button"
+            onclick="window.location.href='index.html'"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            <span class="hidden sm:inline">Website</span>
+            <span class="flashcard-count px-1.5 py-0.5 text-[11px] rounded-full bg-amber-500 text-white font-extrabold">0</span>
+          </button>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button
+            id="mobileMenuToggleBtn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+            aria-label="Toggle navigation menu"
+            class="xl:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+          >
+            <svg id="hamburgerIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="closeMenuIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Tablet/Laptop Level Pill Bar (visible below xl) -->
+      <div class="flex xl:hidden items-center gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100 overflow-x-auto no-scrollbar">
+        <button type="button" data-level-tab="basic" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+          1. Basic Verbs
+        </button>
+        <button type="button" data-level-tab="intermediate" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+          2. Patterns &amp; Forms
+        </button>
+        <button type="button" data-level-tab="advanced" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+          3. Office &amp; Meetings
+        </button>
+        <button type="button" data-level-tab="expert" class="level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">
+          4. 50-Sentence Studio
+        </button>
+      </div>
+
+      <!-- Collapsible Mobile Menu Drawer (Search + Audio Speed/Stop + Quick Links) -->
+      <div id="mobileNavDrawer" class="hidden xl:hidden mt-3 pt-3 border-t border-slate-200 space-y-3">
+        <div class="relative md:hidden">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            id="mobileSearchInput"
+            type="text"
+            placeholder="Search verbs or বাংলা..."
+            class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">Pronunciation Controls:</span>
+          <div class="flex items-center gap-2">
+            <button id="mobileSpeedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-extrabold border border-slate-200 cursor-pointer">
+              1× Speed
+            </button>
+            <button id="mobileStopAudioBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200 cursor-pointer">
+              Stop Audio
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" data-open-studio="wake-up" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 font-bold border border-emerald-200 cursor-pointer">
+            Wake Up (50)
+          </button>
+          <button type="button" data-open-studio="get-up" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-900 font-bold border border-amber-200 cursor-pointer">
+            Get Up (50)
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <div id="top" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Hero Banner & How to Practise Guide -->
+    <header class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-7 mb-6 relative overflow-hidden">
+      <div class="absolute -right-14 -top-14 w-52 h-52 bg-emerald-100/60 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-14 -bottom-14 w-48 h-48 bg-indigo-100/50 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3">
+            <span>🚀</span> Basic → Intermediate → Advanced → Expert 50-Sentence Track
+          </div>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Common English Verbs &amp; 50-Sentence Mastery Studio
+          </h1>
+          <p class="mt-2.5 font-bengali text-slate-600 text-sm sm:text-base leading-relaxed">
+            প্রতিদিনের জীবন, অফিস ও সফটওয়্যার ডেভেলপমেন্টের জন্য সহজ ৩–৫ শব্দের বাক্য, প্যারাগ্রাফ, মিটিং ফ্রেজ এবং <strong>প্রতিটি শব্দের ওপর ৫০টি করে sentence</strong> তৈরি ও অনুশীলনের পূর্ণাঙ্গ প্ল্যাটফর্ম।
+          </p>
+
+          <!-- Sentence Tip Pill -->
+          <div class="mt-4 p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80 flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold w-fit shrink-0">Sentence Tip</span>
+            <p class="text-xs sm:text-sm text-indigo-950 font-medium">
+              A simple sentence often follows <strong>Subject + Verb + Object</strong>. Example: <span class="underline decoration-indigo-400">I drink water.</span> (আমি পানি পান করি।)
+            </p>
+          </div>
+        </div>
+
+        <!-- How to Practise Card -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-emerald-400 flex items-center gap-2">
+              <span>📋</span> How to Practise
+            </h2>
+            <span class="text-[11px] font-bengali bg-white/10 text-amber-300 px-2.5 py-0.5 rounded-full">অনুশীলনের নিয়ম</span>
+          </div>
+          <ol class="space-y-2 text-xs sm:text-sm text-slate-200">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Read the verb and its Bangla meaning. <span class="block font-bengali text-[11px] text-slate-400">ভার্ব ও তার বাংলা অর্থ ভালোভাবে পড়ো।</span></span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Say the short example sentence aloud. <span class="block font-bengali text-[11px] text-slate-400">ছোট উদাহরণ বাক্যটি জোরে জোরে বলো।</span></span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Build 50 sentences per verb from Basic to Expert. <span class="block font-bengali text-[11px] text-slate-400">প্রতিটি ভার্ব দিয়ে Basic থেকে Expert পর্যন্ত ৫০টি বাক্য তৈরি করো।</span></span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <span>Read the paragraphs &amp; stand-ups in context. <span class="block font-bengali text-[11px] text-slate-400">বাস্তব প্রেক্ষাপটে প্যারাগ্রাফ ও মিটিং বাক্য অনুশীলন করো।</span></span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================== -->
+    <!-- LEVEL 1 VIEW: BASIC VERBS & 50-SENTENCE FEATURED DECKS (WAKE UP / GET UP) -->
+    <!-- ====================================================================== -->
+    <section id="view-basic" class="level-view space-y-6">
+
+      <!-- Featured Full 50-Sentence Decks (Wake Up & Get Up) -->
+      <div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-300 bg-white/10 px-3 py-0.5 rounded-full mb-2">
+              Complete 50-Sentence Sets Included
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Full 50-Sentence Packs: “Wake Up” &amp; “Get Up”</h2>
+            <p class="font-bengali text-sm text-slate-200 mt-1">
+              <strong>Wake up</strong> (ওয়েক আপ = ঘুম থেকে জেগে ওঠা) এবং <strong>Get up</strong> (গেট আপ = বিছানা ছেড়ে ওঠা)-এর পূর্ণাঙ্গ ৫০টি করে বাক্য, বাংলা অর্থ ও অডিওসহ সরাসরি 50-Sentence Studio-তে খোলো।
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" data-open-studio="wake-up" class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xs transition cursor-pointer">
+              Open “Wake Up” (50/50) →
+            </button>
+            <button type="button" data-open-studio="get-up" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xs transition cursor-pointer">
+              Open “Get Up” (50/50) →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Expand/Collapse Bar for Verbs -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input id="verbSearchInput" type="text" placeholder="Filter verbs in English or বাংলা (e.g., wake up, debug, eat, যাওয়া)..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="expandVerbGroupsBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Expand All Groups
+          </button>
+          <button id="collapseVerbGroupsBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Collapse All
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Verb Groups Container -->
+      <div id="verbGroupsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- LEVEL 2 VIEW: SENTENCE PATTERNS, EVERYDAY WORDS, V1/V2/V3 & PARAGRAPHS -->
+    <!-- ====================================================================== -->
+    <section id="view-intermediate" class="level-view hidden space-y-6">
+
+      <!-- 2. Useful Sentence Patterns -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">🧩</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">2. Useful Sentence Patterns</h2>
+            <p class="font-bengali text-xs sm:text-sm text-slate-500">সহজ কাঠামো দিয়ে নিজে নিজে বাক্য তৈরি করার ফর্মুলা</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">Pattern</th>
+                <th class="py-3 px-4 font-bold">Example (3–5 words)</th>
+                <th class="py-3 px-4 font-bold font-bengali">বাংলা অর্থ</th>
+                <th class="py-3 px-4 font-bold text-right">Audio</th>
+              </tr>
+            </thead>
+            <tbody id="patternsTableBody" class="divide-y divide-slate-200 text-sm sm:text-base"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 14. Useful Everyday Words -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold">⚡</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">14. Useful Everyday Words</h2>
+              <p class="font-bengali text-xs sm:text-sm text-slate-500">বাক্যকে আরও স্বাভাবিক ও স্পষ্ট করার প্রয়োজনীয় শব্দ</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 w-fit">20 Essential Words</span>
+        </div>
+
+        <div id="everydayWordsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 15. Verb Forms — Present, Past & Past Participle -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">📘</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">15. Verb Forms — Present, Past &amp; Past Participle</h2>
+              <p class="font-bengali text-xs sm:text-sm text-slate-500">আজকের কাজ, গতকালের ঘটনা এবং সম্পন্ন কাজের জন্য V1, V2, V3</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 w-fit">20 Key Verbs</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">Present (V1)</th>
+                <th class="py-3 px-4 font-bold">Past (V2)</th>
+                <th class="py-3 px-4 font-bold">Past Participle (V3)</th>
+                <th class="py-3 px-4 font-bold font-bengali">বাংলা অর্থ</th>
+                <th class="py-3 px-4 font-bold text-right">Listen</th>
+              </tr>
+            </thead>
+            <tbody id="verbFormsTableBody" class="divide-y divide-slate-200 text-sm sm:text-base"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. Short Paragraphs (Morning Routine, Office Day, Evening) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold">📖</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">3. Short Paragraphs (Daily Life)</h2>
+            <p class="font-bengali text-xs sm:text-sm text-slate-500">দৈনন্দিন রুটিনে ভার্ব কীভাবে ব্যবহৃত হয় তা দেখো</p>
+          </div>
+        </div>
+        <div id="dailyParagraphsContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- LEVEL 3 VIEW: OFFICE MEETINGS, STAND-UP ROLEPLAY & WORK PARAGRAPHS     -->
+    <!-- ====================================================================== -->
+    <section id="view-advanced" class="level-view hidden space-y-6">
+
+      <!-- 6. Office Meeting English -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">💼</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">6. Office Meeting English</h2>
+            <p class="font-bengali text-xs sm:text-sm text-slate-500">Daily stand-up, planning meeting, প্রশ্ন করা ও সাহায্য চাওয়ার বাক্য</p>
+          </div>
+        </div>
+        <div id="meetingSectionsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- 7. Sample Daily Stand-up Meeting (Interactive Roleplay) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold">🤝</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">7. Sample Daily Stand-up Meeting</h2>
+              <p class="font-bengali text-xs sm:text-sm text-slate-500">Practise this short conversation. Read both roles aloud.</p>
+            </div>
+          </div>
+          <button id="playStandupBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer w-fit">
+            <span>▶</span> Play Dialogue
+          </button>
+        </div>
+
+        <div id="standupDialogueList" class="space-y-3 mb-4"></div>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+          <p class="font-bengali text-sm sm:text-base text-amber-950 leading-relaxed">
+            <strong class="font-bold">বাংলা সারাংশ:</strong> Team Lead কাজের update জানতে চান। Developer গতকালের কাজ, আজকের পরিকল্পনা এবং একটি blocker সম্পর্কে জানান। Team Lead meeting-এর পরে বিষয়টি আলোচনা করতে সম্মত হন।
+          </p>
+        </div>
+      </div>
+
+      <!-- 8. Daily Work Paragraphs (Software Engineer Context) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center text-lg font-bold">💻</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">8. Daily Work Paragraphs (Software Development)</h2>
+            <p class="font-bengali text-xs sm:text-sm text-slate-500">Responsibilities, Team Collaboration ও Task Reporting প্যারাগ্রাফ</p>
+          </div>
+        </div>
+        <div id="workParagraphsContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- LEVEL 4 VIEW: EXPERT 50-SENTENCE STUDIO PER VERB + DAILY PRACTICE TASKS -->
+    <!-- ====================================================================== -->
+    <section id="view-expert" class="level-view hidden space-y-6">
+
+      <!-- Verb Selector & 50-Sentence Progress Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold mb-2">
+              <span>🏆</span> Expert Level • 50 Sentences Per Word
+            </span>
+            <h2 id="studioVerbTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Wake up — 50 Sentences</h2>
+            <p id="studioVerbMetaBn" class="font-bengali text-sm sm:text-base text-slate-600 mt-0.5">
+              অর্থ: ঘুম থেকে জেগে ওঠা / ঘুম থেকে ওঠা • উচ্চারণ: ওয়েক আপ
+            </p>
+          </div>
+
+          <!-- Verb Picker Dropdown + Audio -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="studioVerbSelect" class="sr-only">Choose Verb</label>
+            <select id="studioVerbSelect" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <!-- Populated dynamically with all verbs -->
+            </select>
+            <button id="studioSpeakVerbBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+              <span>🔊</span> Pronounce
+            </button>
+          </div>
+        </div>
+
+        <!-- 50-Sentence Progress Meter & Tier Filter Tabs -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-6">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-600">50-Sentence Mastery Progress</span>
+              <span id="studioProgressLabel" class="text-emerald-700">0 / 50 Completed (0%)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden border border-slate-200/70">
+              <div id="studioProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-wrap items-center lg:justify-end gap-1.5">
+            <button type="button" data-tier-filter="all" class="tier-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">All (1–50)</button>
+            <button type="button" data-tier-filter="basic" class="tier-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">Basic (1–15)</button>
+            <button type="button" data-tier-filter="intermediate" class="tier-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">Intermediate (16–35)</button>
+            <button type="button" data-tier-filter="advanced" class="tier-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">Expert/Office (36–50)</button>
+          </div>
+        </div>
+
+        <!-- Custom Sentence Builder Form (Persisted to localStorage) -->
+        <form id="customSentenceForm" class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <span>✍️</span> Add Your Own Custom Sentence for This Verb
+            </span>
+            <span class="text-[11px] font-bengali text-slate-500">Auto-saved in browser</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="customEnInput" type="text" required placeholder="Write English sentence (e.g., I practice every morning.)" class="sm:col-span-6 px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="customBnInput" type="text" placeholder="বাংলা অর্থ (ঐচ্ছিক)" class="sm:col-span-4 px-3.5 py-2 text-sm font-bengali bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="sm:col-span-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+              + Save
+            </button>
+          </div>
+        </form>
+
+        <!-- 50 Sentences List Container -->
+        <div id="studioSentencesList" class="mt-5 divide-y divide-slate-100 border border-slate-200/80 rounded-2xl bg-white px-4"></div>
+
+        <!-- JSON Export / Import / Reset Controls -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold transition cursor-pointer">
+              <span>⬇</span> Export JSON
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold transition cursor-pointer">
+              <span>⬆</span> Import JSON
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <button id="resetVerbProgressBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
+            Reset This Verb's Progress
+          </button>
+        </div>
+      </div>
+
+      <!-- Sections 9 & 10: Office English Practice & Daily Practice Task -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 9. Office English Practice -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">🏢</span>
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">9. Office English Practice</h2>
+              <p class="font-bengali text-xs text-slate-500">Complete these tasks every day</p>
+            </div>
+          </div>
+
+          <ul id="officeTasksList" class="space-y-2.5 text-sm text-slate-700"></ul>
+
+          <div class="mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 font-bengali text-xs sm:text-sm text-indigo-950 leading-relaxed">
+            <strong>Remember:</strong> In a stand-up meeting, keep your update clear: <strong>Yesterday</strong> (what you did), <strong>Today</strong> (what you will do), and <strong>Blockers</strong> (what is stopping you).
+          </div>
+        </div>
+
+        <!-- 10. Daily Practice Task + Challenge -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold">🎯</span>
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">10. Daily Practice Task</h2>
+              <p class="font-bengali text-xs text-slate-500">প্রতিদিনের অনুশীলন চেকলিস্ট ও চ্যালেঞ্জ</p>
+            </div>
+          </div>
+
+          <ul id="dailyTasksList" class="space-y-2.5 text-sm text-slate-700"></ul>
+
+          <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed">
+            <strong class="font-extrabold">Challenge:</strong> Write five sentences about yesterday. Use past forms such as <span class="font-semibold">woke up, went, ate, studied, and slept</span>.
+            <span class="block font-bengali text-amber-900 mt-1">চ্যালেঞ্জ: গতকালের ঘটনা নিয়ে ৫টি বাক্য লেখো এবং Past form ব্যবহার করো।</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Saved Flashcards Modal -->
+  <div id="flashcardsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/70">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🔖</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Saved Flashcards</h3>
+            <p class="text-xs text-slate-500">Your bookmarked verbs &amp; sentences across all levels.</p>
+          </div>
+        </div>
+        <button id="closeFlashcardsBtn" type="button" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="flashcardsModalBody" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+        <button id="clearFlashcardsBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
+          Clear All Saved
+        </button>
+        <button id="doneFlashcardsBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastEl" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-slate-700">
+    <span id="toastText">Saved</span>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. DATA REGISTRIES (VERBS, FULL 50-SENTENCE PACKS, PATTERNS, PARAGRAPHS)
+     * ============================================================================
+     */
+
+    // Full 50 Sentences for "Wake up"
+    const WAKE_UP_50_SENTENCES = [
+      // 1. Daily Morning Routine (1-10)
+      { num: 1, en: "I wake up early every morning.", bn: "আমি প্রতিদিন সকালে তাড়াতাড়ি ঘুম থেকে উঠি।" },
+      { num: 2, en: "I wake up at 6 AM.", bn: "আমি সকাল ৬টায় ঘুম থেকে উঠি।" },
+      { num: 3, en: "I wake up late on Fridays.", bn: "আমি শুক্রবারে দেরিতে ঘুম থেকে উঠি।" },
+      { num: 4, en: "I usually wake up before sunrise.", bn: "আমি সাধারণত সূর্য ওঠার আগে ঘুম থেকে উঠি।" },
+      { num: 5, en: "I wake up early for work.", bn: "আমি কাজের জন্য সকালে তাড়াতাড়ি উঠি।" },
+      { num: 6, en: "I wake up and turn off my alarm.", bn: "আমি ঘুম থেকে উঠে অ্যালার্ম বন্ধ করি।" },
+      { num: 7, en: "I wake up feeling fresh.", bn: "আমি সতেজ অনুভব করে ঘুম থেকে উঠি।" },
+      { num: 8, en: "I wake up feeling tired.", bn: "আমি ক্লান্ত অনুভব করে ঘুম থেকে উঠি।" },
+      { num: 9, en: "I wake up and check my phone.", bn: "আমি ঘুম থেকে উঠে ফোন চেক করি।" },
+      { num: 10, en: "I wake up and drink a glass of water.", bn: "আমি ঘুম থেকে উঠে এক গ্লাস পানি পান করি।" },
+      // 2. Questions & Answers (11-20)
+      { num: 11, en: "What time do you wake up?", bn: "তুমি কয়টায় ঘুম থেকে ওঠো?" },
+      { num: 12, en: "Do you wake up early?", bn: "তুমি কি সকালে তাড়াতাড়ি ওঠো?" },
+      { num: 13, en: "Did you wake up early today?", bn: "তুমি কি আজ সকালে তাড়াতাড়ি উঠেছিলে?" },
+      { num: 14, en: "Why do you wake up so early?", bn: "তুমি এত সকালে কেন ওঠো?" },
+      { num: 15, en: "When did you wake up?", bn: "তুমি কখন ঘুম থেকে উঠেছিলে?" },
+      { num: 16, en: "Did you wake up on time?", bn: "তুমি কি সময়মতো ঘুম থেকে উঠেছিলে?" },
+      { num: 17, en: "Can you wake up at 5 AM?", bn: "তুমি কি সকাল ৫টায় উঠতে পারবে?" },
+      { num: 18, en: "How do you wake up every morning?", bn: "তুমি প্রতিদিন সকালে কীভাবে ঘুম থেকে ওঠো?" },
+      { num: 19, en: "Are you awake now?", bn: "তুমি কি এখন জেগে আছো?" },
+      { num: 20, en: "Why didn't you wake up earlier?", bn: "তুমি আগে ঘুম থেকে ওঠোনি কেন?" },
+      // 3. Family & Friends Conversation (21-30)
+      { num: 21, en: "Please wake up. It's morning.", bn: "দয়া করে ওঠো। সকাল হয়ে গেছে।" },
+      { num: 22, en: "Wake up! It's time for breakfast.", bn: "ওঠো! নাস্তা করার সময় হয়েছে।" },
+      { num: 23, en: "I tried to wake up my brother.", bn: "আমি আমার ভাইকে ঘুম থেকে জাগানোর চেষ্টা করেছিলাম।" },
+      { num: 24, en: "My mother wakes me up every morning.", bn: "আমার মা আমাকে প্রতিদিন সকালে ঘুম থেকে জাগিয়ে দেন।" },
+      { num: 25, en: "Don't wake me up too early.", bn: "আমাকে খুব সকালে ঘুম থেকে জাগিও না।" },
+      { num: 26, en: "I will wake you up tomorrow.", bn: "আমি তোমাকে আগামীকাল ঘুম থেকে জাগিয়ে দেব।" },
+      { num: 27, en: "My alarm didn't wake me up.", bn: "আমার অ্যালার্ম আমাকে ঘুম থেকে জাগাতে পারেনি।" },
+      { num: 28, en: "My phone woke me up last night.", bn: "গত রাতে আমার ফোনের শব্দে আমার ঘুম ভেঙে গিয়েছিল।" },
+      { num: 29, en: "Please wake your sister up.", bn: "দয়া করে তোমার বোনকে ঘুম থেকে জাগাও।" },
+      { num: 30, en: "He wakes up before everyone else.", bn: "সে সবার আগে ঘুম থেকে ওঠে।" },
+      // 4. Negative & Advanced Sentences (31-40)
+      { num: 31, en: "I don't wake up late on weekdays.", bn: "আমি কর্মদিবসে দেরিতে ঘুম থেকে উঠি না।" },
+      { num: 32, en: "I couldn't wake up early yesterday.", bn: "আমি গতকাল সকালে তাড়াতাড়ি উঠতে পারিনি।" },
+      { num: 33, en: "I didn't wake up when the alarm rang.", bn: "অ্যালার্ম বাজার সময় আমার ঘুম ভাঙেনি।" },
+      { num: 34, en: "I have to wake up early tomorrow.", bn: "আমাকে আগামীকাল সকালে তাড়াতাড়ি উঠতে হবে।" },
+      { num: 35, en: "I want to wake up earlier every day.", bn: "আমি প্রতিদিন আরও আগে ঘুম থেকে উঠতে চাই।" },
+      { num: 36, en: "I am trying to wake up at 5 AM.", bn: "আমি সকাল ৫টায় ঘুম থেকে ওঠার চেষ্টা করছি।" },
+      { num: 37, en: "I forgot to set my alarm, so I woke up late.", bn: "আমি অ্যালার্ম সেট করতে ভুলে গিয়েছিলাম, তাই দেরিতে উঠেছি।" },
+      { num: 38, en: "I usually wake up without an alarm.", bn: "আমি সাধারণত অ্যালার্ম ছাড়াই ঘুম থেকে উঠি।" },
+      { num: 39, en: "I woke up suddenly in the middle of the night.", bn: "মাঝরাতে হঠাৎ আমার ঘুম ভেঙে গেল।" },
+      { num: 40, en: "I was so tired that I couldn't wake up early.", bn: "আমি এতটাই ক্লান্ত ছিলাম যে সকালে উঠতে পারিনি।" },
+      // 5. Office & Professional Life (41-50)
+      { num: 41, en: "I wake up early to prepare for the office.", bn: "আমি অফিসের প্রস্তুতি নেওয়ার জন্য সকালে তাড়াতাড়ি উঠি।" },
+      { num: 42, en: "I need to wake up early for my morning meeting.", bn: "সকালের মিটিংয়ের জন্য আমাকে তাড়াতাড়ি উঠতে হবে।" },
+      { num: 43, en: "I woke up late, so I missed my office bus.", bn: "আমি দেরিতে উঠেছিলাম, তাই অফিসের বাস মিস করেছি।" },
+      { num: 44, en: "I wake up early and check my work emails.", bn: "আমি সকালে উঠে আমার অফিসের ইমেইল চেক করি।" },
+      { num: 45, en: "I usually wake up at 7 AM and start my day.", bn: "আমি সাধারণত সকাল ৭টায় উঠে আমার দিন শুরু করি।" },
+      { num: 46, en: "I have to wake up early to finish my tasks.", bn: "আমার কাজগুলো শেষ করার জন্য আমাকে সকালে তাড়াতাড়ি উঠতে হবে।" },
+      { num: 47, en: "I woke up early because I had an important meeting.", bn: "আমার একটি গুরুত্বপূর্ণ মিটিং ছিল বলে সকালে তাড়াতাড়ি উঠেছিলাম।" },
+      { num: 48, en: "I want to develop a habit of waking up early.", bn: "আমি সকালে তাড়াতাড়ি ওঠার অভ্যাস গড়ে তুলতে চাই।" },
+      { num: 49, en: "If I wake up early, I can exercise before going to work.", bn: "আমি যদি সকালে তাড়াতাড়ি উঠি, তাহলে কাজে যাওয়ার আগে ব্যায়াম করতে পারব।" },
+      { num: 50, en: "I wake up early, get ready, have breakfast, and go to the office.", bn: "আমি সকালে তাড়াতাড়ি উঠি, প্রস্তুত হই, নাস্তা করি এবং অফিসে যাই।" }
+    ];
+
+    // Full 50 Sentences for "Get up"
+    const GET_UP_50_SENTENCES = [
+      // 1. Daily Morning Routine (1-10)
+      { num: 1, en: "I get up early every day.", bn: "আমি প্রতিদিন সকালে তাড়াতাড়ি উঠি।" },
+      { num: 2, en: "I get up at 6 AM.", bn: "আমি সকাল ৬টায় উঠি।" },
+      { num: 3, en: "I get up late on Fridays.", bn: "আমি শুক্রবারে দেরিতে উঠি।" },
+      { num: 4, en: "I get up before sunrise.", bn: "আমি সূর্য ওঠার আগে উঠি।" },
+      { num: 5, en: "I get up and brush my teeth.", bn: "আমি উঠে দাঁত ব্রাশ করি।" },
+      { num: 6, en: "I get up and take a shower.", bn: "আমি উঠে গোসল করি।" },
+      { num: 7, en: "I get up and make my bed.", bn: "আমি উঠে বিছানা গুছাই।" },
+      { num: 8, en: "I get up and drink water.", bn: "আমি উঠে পানি পান করি।" },
+      { num: 9, en: "I get up early for exercise.", bn: "আমি ব্যায়ামের জন্য সকালে উঠি।" },
+      { num: 10, en: "I get up before everyone else.", bn: "আমি সবার আগে উঠি।" },
+      // 2. Questions & Answers (11-20)
+      { num: 11, en: "What time do you get up?", bn: "তুমি কয়টায় ওঠো?" },
+      { num: 12, en: "Do you get up early?", bn: "তুমি কি সকালে তাড়াতাড়ি ওঠো?" },
+      { num: 13, en: "Why do you get up so early?", bn: "তুমি এত সকালে কেন ওঠো?" },
+      { num: 14, en: "Did you get up on time?", bn: "তুমি কি সময়মতো উঠেছিলে?" },
+      { num: 15, en: "When did you get up today?", bn: "তুমি আজ কখন উঠেছিলে?" },
+      { num: 16, en: "Can you get up at 5 AM?", bn: "তুমি কি সকাল ৫টায় উঠতে পারবে?" },
+      { num: 17, en: "Do you get up late on weekends?", bn: "তুমি কি ছুটির দিনে দেরিতে ওঠো?" },
+      { num: 18, en: "How do you get up so early?", bn: "তুমি কীভাবে এত সকালে ওঠো?" },
+      { num: 19, en: "Have you got up yet?", bn: "তুমি কি ইতিমধ্যে উঠেছ?" },
+      { num: 20, en: "Why didn't you get up earlier?", bn: "তুমি আরও আগে ওঠোনি কেন?" },
+      // 3. Family & Friends Conversation (21-30)
+      { num: 21, en: "Please get up.", bn: "দয়া করে ওঠো।" },
+      { num: 22, en: "Get up! It's already morning.", bn: "ওঠো! ইতিমধ্যে সকাল হয়ে গেছে।" },
+      { num: 23, en: "Get up and get ready.", bn: "ওঠো এবং প্রস্তুত হও।" },
+      { num: 24, en: "I told him to get up.", bn: "আমি তাকে উঠতে বলেছিলাম।" },
+      { num: 25, en: "My brother doesn't get up early.", bn: "আমার ভাই সকালে তাড়াতাড়ি ওঠে না।" },
+      { num: 26, en: "She gets up before her mother.", bn: "সে তার মায়ের আগে ওঠে।" },
+      { num: 27, en: "Don't get up so quickly.", bn: "এত তাড়াতাড়ি উঠে পড়ো না।" },
+      { num: 28, en: "I usually get up without an alarm.", bn: "আমি সাধারণত অ্যালার্ম ছাড়াই উঠি।" },
+      { num: 29, en: "He got up and opened the door.", bn: "সে উঠে দরজা খুলল।" },
+      { num: 30, en: "We get up early on weekdays.", bn: "আমরা কর্মদিবসে সকালে তাড়াতাড়ি উঠি।" },
+      // 4. Negative & Advanced Sentences (31-40)
+      { num: 31, en: "I couldn't get up early yesterday.", bn: "আমি গতকাল সকালে তাড়াতাড়ি উঠতে পারিনি।" },
+      { num: 32, en: "I don't want to get up now.", bn: "আমি এখন উঠতে চাই না।" },
+      { num: 33, en: "I have to get up early tomorrow.", bn: "আমাকে আগামীকাল সকালে তাড়াতাড়ি উঠতে হবে।" },
+      { num: 34, en: "I am trying to get up earlier.", bn: "আমি আরও আগে ওঠার চেষ্টা করছি।" },
+      { num: 35, en: "I got up late because I was tired.", bn: "ক্লান্ত ছিলাম বলে দেরিতে উঠেছি।" },
+      { num: 36, en: "I forgot to get up on time.", bn: "আমি সময়মতো উঠতে ভুলে গিয়েছিলাম।" },
+      { num: 37, en: "I need to get up right now.", bn: "আমাকে এখনই উঠতে হবে।" },
+      { num: 38, en: "I got up as soon as the alarm rang.", bn: "অ্যালার্ম বাজার সঙ্গে সঙ্গে আমি উঠে পড়লাম।" },
+      { num: 39, en: "It's difficult to get up early in winter.", bn: "শীতকালে সকালে তাড়াতাড়ি ওঠা কঠিন।" },
+      { num: 40, en: "I want to get up early every morning.", bn: "আমি প্রতিদিন সকালে তাড়াতাড়ি উঠতে চাই।" },
+      // 5. Office & Professional Life (41-50)
+      { num: 41, en: "I get up early to go to the office.", bn: "আমি অফিসে যাওয়ার জন্য সকালে তাড়াতাড়ি উঠি।" },
+      { num: 42, en: "I get up at 7 AM and prepare for work.", bn: "আমি সকাল ৭টায় উঠে কাজের প্রস্তুতি নিই।" },
+      { num: 43, en: "I got up late and missed my bus.", bn: "আমি দেরিতে উঠেছিলাম এবং বাস মিস করেছি।" },
+      { num: 44, en: "I have to get up early for my meeting.", bn: "আমার মিটিংয়ের জন্য সকালে তাড়াতাড়ি উঠতে হবে।" },
+      { num: 45, en: "I get up, take a shower, and have breakfast.", bn: "আমি উঠি, গোসল করি এবং নাস্তা করি।" },
+      { num: 46, en: "I usually get up before starting my daily routine.", bn: "আমি সাধারণত প্রতিদিনের কাজ শুরু করার আগে উঠি।" },
+      { num: 47, en: "I got up early to complete my tasks.", bn: "কাজগুলো শেষ করার জন্য আমি সকালে তাড়াতাড়ি উঠেছিলাম।" },
+      { num: 48, en: "If I get up early, I have more time to study.", bn: "আমি সকালে তাড়াতাড়ি উঠলে পড়াশোনার জন্য বেশি সময় পাই।" },
+      { num: 49, en: "I need to get up early for tomorrow's presentation.", bn: "আগামীকালের প্রেজেন্টেশনের জন্য আমাকে সকালে তাড়াতাড়ি উঠতে হবে।" },
+      { num: 50, en: "I get up early, get ready, and leave for the office.", bn: "আমি সকালে তাড়াতাড়ি উঠি, প্রস্তুত হই এবং অফিসের উদ্দেশ্যে বের হই।" }
+    ];
+
+    // All Verb Groups from User Curriculum
+    const VERB_GROUPS = [
+      {
+        id: "everyday-common",
+        icon: "🌅",
+        title: "1. Everyday Common Verbs",
+        subtitleBn: "প্রতিদিনের সাধারণ কাজ — প্রতিটি উদাহরণ ৩–৫ শব্দের",
+        verbs: [
+          { slug: "wake-up", word: "Wake up", pronBn: "ওয়েক আপ", meaningBn: "ঘুম থেকে ওঠা", sampleEn: "I wake up early.", sampleBn: "আমি সকালে তাড়াতাড়ি উঠি।", preset50: WAKE_UP_50_SENTENCES },
+          { slug: "get-up", word: "Get up", pronBn: "গেট আপ", meaningBn: "বিছানা থেকে ওঠা", sampleEn: "I get up now.", sampleBn: "আমি এখন বিছানা থেকে উঠি।", preset50: GET_UP_50_SENTENCES },
+          { slug: "make", word: "Make", pronBn: "মেক", meaningBn: "তৈরি করা", sampleEn: "I make my bed.", sampleBn: "আমি আমার বিছানা গুছাই।" },
+          { slug: "brush", word: "Brush", pronBn: "ব্রাশ", meaningBn: "ব্রাশ করা", sampleEn: "I brush my teeth.", sampleBn: "আমি দাঁত ব্রাশ করি।" },
+          { slug: "wash", word: "Wash", pronBn: "ওয়াশ", meaningBn: "ধোয়া", sampleEn: "I wash my face.", sampleBn: "আমি মুখ ধুই।" },
+          { slug: "take", word: "Take", pronBn: "টেক", meaningBn: "নেওয়া / করা", sampleEn: "I take a shower.", sampleBn: "আমি গোসল করি।" },
+          { slug: "wear", word: "Wear", pronBn: "ওয়্যার", meaningBn: "পরা", sampleEn: "I wear clean clothes.", sampleBn: "আমি পরিষ্কার কাপড় পরি।" },
+          { slug: "eat", word: "Eat", pronBn: "ইট", meaningBn: "খাওয়া", sampleEn: "I eat breakfast early.", sampleBn: "আমি সকালে নাস্তা খাই।" },
+          { slug: "drink", word: "Drink", pronBn: "ড্রিংক", meaningBn: "পান করা", sampleEn: "I drink enough water.", sampleBn: "আমি পর্যাপ্ত পানি পান করি।" },
+          { slug: "go", word: "Go", pronBn: "গো", meaningBn: "যাওয়া", sampleEn: "I go to work.", sampleBn: "আমি কাজে যাই।" },
+          { slug: "come", word: "Come", pronBn: "কাম", meaningBn: "আসা", sampleEn: "I come home late.", sampleBn: "আমি বাসায় দেরিতে আসি।" },
+          { slug: "walk", word: "Walk", pronBn: "ওয়াক", meaningBn: "হাঁটা", sampleEn: "I walk every morning.", sampleBn: "আমি প্রতিদিন সকালে হাঁটি।" },
+          { slug: "run", word: "Run", pronBn: "রান", meaningBn: "দৌড়ানো", sampleEn: "I run very fast.", sampleBn: "আমি খুব দ্রুত দৌড়াই।" },
+          { slug: "take-bus", word: "Take (transport)", pronBn: "টেক", meaningBn: "যানবাহনে ওঠা / নেওয়া", sampleEn: "I take the bus.", sampleBn: "আমি বাসে যাই।" },
+          { slug: "work", word: "Work", pronBn: "ওয়ার্ক", meaningBn: "কাজ করা", sampleEn: "I work with Java.", sampleBn: "আমি Java নিয়ে কাজ করি।" },
+          { slug: "study", word: "Study", pronBn: "স্টাডি", meaningBn: "পড়াশোনা করা", sampleEn: "I study English daily.", sampleBn: "আমি প্রতিদিন ইংরেজি পড়ি।" },
+          { slug: "read", word: "Read", pronBn: "রিড", meaningBn: "পড়া", sampleEn: "I read a book.", sampleBn: "আমি একটি বই পড়ি।" },
+          { slug: "write", word: "Write", pronBn: "রাইট", meaningBn: "লেখা", sampleEn: "I write new words.", sampleBn: "আমি নতুন শব্দ লিখি।" },
+          { slug: "learn", word: "Learn", pronBn: "লার্ণ", meaningBn: "শেখা", sampleEn: "I learn new things.", sampleBn: "আমি নতুন জিনিস শিখি।" },
+          { slug: "speak", word: "Speak", pronBn: "স্পিক", meaningBn: "কথা বলা", sampleEn: "I speak English slowly.", sampleBn: "আমি ধীরে ধীরে ইংরেজি বলি।" },
+          { slug: "listen", word: "Listen", pronBn: "লিসেন", meaningBn: "শোনা", sampleEn: "I listen very carefully.", sampleBn: "আমি খুব মনোযোগ দিয়ে শুনি।" },
+          { slug: "watch", word: "Watch", pronBn: "ওয়াচ", meaningBn: "দেখা", sampleEn: "I watch English videos.", sampleBn: "আমি ইংরেজি ভিডিও দেখি।" },
+          { slug: "cook", word: "Cook", pronBn: "কুক", meaningBn: "রান্না করা", sampleEn: "I cook dinner sometimes.", sampleBn: "আমি মাঝে মাঝে রাতের খাবার রান্না করি।" },
+          { slug: "buy", word: "Buy", pronBn: "বাই", meaningBn: "কেনা", sampleEn: "I buy fresh vegetables.", sampleBn: "আমি তাজা শাকসবজি কিনি।" },
+          { slug: "pay", word: "Pay", pronBn: "পে", meaningBn: "পরিশোধ করা", sampleEn: "I pay the bill.", sampleBn: "আমি বিল পরিশোধ করি।" },
+          { slug: "clean", word: "Clean", pronBn: "ক্লিন", meaningBn: "পরিষ্কার করা", sampleEn: "I clean my room.", sampleBn: "আমি আমার ঘর পরিষ্কার করি।" },
+          { slug: "help", word: "Help", pronBn: "হেল্প", meaningBn: "সাহায্য করা", sampleEn: "I help my family.", sampleBn: "আমি পরিবারকে সাহায্য করি।" },
+          { slug: "call", word: "Call", pronBn: "কল", meaningBn: "ফোন করা / ডাকা", sampleEn: "I call my friend.", sampleBn: "আমি বন্ধুকে ফোন করি।" },
+          { slug: "meet", word: "Meet", pronBn: "মিট", meaningBn: "দেখা করা", sampleEn: "I meet my colleagues.", sampleBn: "আমি সহকর্মীদের সাথে দেখা করি।" },
+          { slug: "sleep", word: "Sleep", pronBn: "স্লিপ", meaningBn: "ঘুমানো", sampleEn: "I sleep before midnight.", sampleBn: "আমি মধ্যরাতের আগে ঘুমাই।" }
+        ]
+      },
+      {
+        id: "home-travel",
+        icon: "🏠",
+        title: "11. More Common Verbs — Home, Travel & Everyday Life",
+        subtitleBn: "বাড়ি, যাতায়াত ও দৈনন্দিন জীবনের আরও দরকারি ভার্ব",
+        verbs: [
+          { slug: "open", word: "Open", pronBn: "ওপেন", meaningBn: "খোলা", sampleEn: "Please open the door.", sampleBn: "দয়া করে দরজা খোলো।" },
+          { slug: "close", word: "Close", pronBn: "ক্লোজ", meaningBn: "বন্ধ করা", sampleEn: "Please close the window.", sampleBn: "দয়া করে জানালা বন্ধ করো।" },
+          { slug: "bring", word: "Bring", pronBn: "ব্রিং", meaningBn: "নিয়ে আসা", sampleEn: "Please bring my bag.", sampleBn: "দয়া করে আমার ব্যাগ নিয়ে এসো।" },
+          { slug: "carry", word: "Carry", pronBn: "ক্যারি", meaningBn: "বহন করা", sampleEn: "I carry my laptop.", sampleBn: "আমি আমার ল্যাপটপ বহন করি।" },
+          { slug: "send", word: "Send", pronBn: "সেন্ড", meaningBn: "পাঠানো", sampleEn: "I send an email.", sampleBn: "আমি একটি ইমেইল পাঠাই।" },
+          { slug: "receive", word: "Receive", pronBn: "রিসিভ", meaningBn: "গ্রহণ করা / পাওয়া", sampleEn: "I received your message.", sampleBn: "আমি তোমার মেসেজ পেয়েছি।" },
+          { slug: "find", word: "Find", pronBn: "ফাইন্ড", meaningBn: "খুঁজে পাওয়া", sampleEn: "I found the file.", sampleBn: "আমি ফাইলটি খুঁজে পেয়েছি।" },
+          { slug: "search", word: "Search", pronBn: "সার্চ", meaningBn: "খোঁজা", sampleEn: "I search for information.", sampleBn: "আমি তথ্য খুঁজি।" },
+          { slug: "choose", word: "Choose", pronBn: "চুজ", meaningBn: "বেছে নেওয়া", sampleEn: "Please choose one option.", sampleBn: "দয়া করে একটি অপশন বেছে নাও।" },
+          { slug: "keep", word: "Keep", pronBn: "কিপ", meaningBn: "রাখা", sampleEn: "Keep your desk clean.", sampleBn: "তোমার ডেস্ক পরিষ্কার রাখো।" },
+          { slug: "put", word: "Put", pronBn: "পুট", meaningBn: "রাখা / স্থাপন করা", sampleEn: "Put it on the table.", sampleBn: "এটি টেবিলের ওপর রাখো।" },
+          { slug: "move", word: "Move", pronBn: "মুভ", meaningBn: "সরানো / নড়া", sampleEn: "Please move this chair.", sampleBn: "দয়া করে এই চেয়ারটি সরাও।" },
+          { slug: "wait", word: "Wait", pronBn: "ওয়েট", meaningBn: "অপেক্ষা করা", sampleEn: "Please wait a moment.", sampleBn: "দয়া করে একটু অপেক্ষা করো।" },
+          { slug: "leave", word: "Leave", pronBn: "লিভ", meaningBn: "ছেড়ে যাওয়া / বের হওয়া", sampleEn: "I leave home early.", sampleBn: "আমি সকালে তাড়াতাড়ি বাসা থেকে বের হই।" },
+          { slug: "reach", word: "Reach", pronBn: "রিচ", meaningBn: "পৌঁছানো", sampleEn: "I reach work early.", sampleBn: "আমি কাজে তাড়াতাড়ি পৌঁছাই।" },
+          { slug: "return", word: "Return", pronBn: "রিটার্ন", meaningBn: "ফিরে আসা", sampleEn: "I return home tonight.", sampleBn: "আমি আজ রাতে বাসায় ফিরব।" },
+          { slug: "drive", word: "Drive", pronBn: "ড্রাইভ", meaningBn: "গাড়ি চালানো", sampleEn: "I drive to work.", sampleBn: "আমি গাড়ি চালিয়ে কাজে যাই।" },
+          { slug: "ride", word: "Ride", pronBn: "রাইড", meaningBn: "চড়া", sampleEn: "I ride the bus.", sampleBn: "আমি বাসে চড়ি।" },
+          { slug: "cross", word: "Cross", pronBn: "ক্রস", meaningBn: "পার হওয়া", sampleEn: "I cross the road.", sampleBn: "আমি রাস্তা পার হই।" },
+          { slug: "visit", word: "Visit", pronBn: "ভিজিট", meaningBn: "দেখতে যাওয়া / পরিদর্শন করা", sampleEn: "I visit my friend.", sampleBn: "আমি আমার বন্ধুর সাথে দেখা করতে যাই।" },
+          { slug: "enjoy", word: "Enjoy", pronBn: "এনজয়", meaningBn: "উপভোগ করা", sampleEn: "I enjoy my weekend.", sampleBn: "আমি আমার ছুটির দিন উপভোগ করি।" },
+          { slug: "remember", word: "Remember", pronBn: "রিমেম্বার", meaningBn: "মনে রাখা", sampleEn: "I remember your advice.", sampleBn: "আমি তোমার পরামর্শ মনে রাখি।" },
+          { slug: "forget", word: "Forget", pronBn: "ফরগেট", meaningBn: "ভুলে যাওয়া", sampleEn: "Don't forget your keys.", sampleBn: "তোমার চাবি ভুলে যেয়ো না।" },
+          { slug: "borrow", word: "Borrow", pronBn: "বরো", meaningBn: "ধার নেওয়া", sampleEn: "Can I borrow this?", sampleBn: "আমি কি এটি ধার নিতে পারি?" },
+          { slug: "lend", word: "Lend", pronBn: "লেন্ড", meaningBn: "ধার দেওয়া", sampleEn: "Please lend me a pen.", sampleBn: "দয়া করে আমাকে একটি কলম ধার দাও।" },
+          { slug: "share", word: "Share", pronBn: "শেয়ার", meaningBn: "ভাগ করে নেওয়া", sampleEn: "I share my ideas.", sampleBn: "আমি আমার ধারণাগুলো ভাগ করি।" },
+          { slug: "save", word: "Save", pronBn: "সেভ", meaningBn: "সংরক্ষণ করা / সঞ্চয় করা", sampleEn: "Save the document now.", sampleBn: "ডকুমেন্টটি এখনই সংরক্ষণ করো।" },
+          { slug: "spend", word: "Spend", pronBn: "স্পেন্ড", meaningBn: "সময় / টাকা ব্যয় করা", sampleEn: "I spend time learning.", sampleBn: "আমি শেখার পেছনে সময় ব্যয় করি।" },
+          { slug: "plan", word: "Plan", pronBn: "প্ল্যান", meaningBn: "পরিকল্পনা করা", sampleEn: "I plan my day.", sampleBn: "আমি আমার দিনের পরিকল্পনা করি।" },
+          { slug: "decide", word: "Decide", pronBn: "ডিসাইড", meaningBn: "সিদ্ধান্ত নেওয়া", sampleEn: "We decide together.", sampleBn: "আমরা একসঙ্গে সিদ্ধান্ত নিই।" }
+        ]
+      },
+      {
+        id: "comm-thinking",
+        icon: "💬",
+        title: "12. More Verbs — Communication & Thinking",
+        subtitleBn: "কথোপকথন, মতামত ও চিন্তাভাবনার ভার্ব",
+        verbs: [
+          { slug: "ask", word: "Ask", pronBn: "আস্ক", meaningBn: "জিজ্ঞেস করা", sampleEn: "I ask a question.", sampleBn: "আমি একটি প্রশ্ন করি।" },
+          { slug: "answer", word: "Answer", pronBn: "অ্যানসার", meaningBn: "উত্তর দেওয়া", sampleEn: "Please answer my question.", sampleBn: "দয়া করে আমার প্রশ্নের উত্তর দাও।" },
+          { slug: "tell", word: "Tell", pronBn: "টেল", meaningBn: "বলা / জানানো", sampleEn: "Tell me the truth.", sampleBn: "আমাকে সত্যি বলো।" },
+          { slug: "say", word: "Say", pronBn: "সে", meaningBn: "বলা", sampleEn: "Please say it again.", sampleBn: "দয়া করে কথাটি আবার বলো।" },
+          { slug: "talk", word: "Talk", pronBn: "টক", meaningBn: "কথা বলা", sampleEn: "We talk every day.", sampleBn: "আমরা প্রতিদিন কথা বলি।" },
+          { slug: "explain", word: "Explain", pronBn: "এক্সপ্লেইন", meaningBn: "ব্যাখ্যা করা", sampleEn: "Please explain the process.", sampleBn: "দয়া করে প্রক্রিয়াটি ব্যাখ্যা করো।" },
+          { slug: "describe", word: "Describe", pronBn: "ডিসক্রাইব", meaningBn: "বর্ণনা করা", sampleEn: "Describe your daily routine.", sampleBn: "তোমার দৈনন্দিন রুটিন বর্ণনা করো।" },
+          { slug: "suggest", word: "Suggest", pronBn: "সাজেস্ট", meaningBn: "পরামর্শ দেওয়া", sampleEn: "I suggest another approach.", sampleBn: "আমি অন্য একটি উপায়ের পরামর্শ দিই।" },
+          { slug: "agree", word: "Agree", pronBn: "অ্যাগ্রি", meaningBn: "একমত হওয়া", sampleEn: "I agree with you.", sampleBn: "আমি তোমার সাথে একমত।" },
+          { slug: "disagree", word: "Disagree", pronBn: "ডিসঅ্যাগ্রি", meaningBn: "একমত না হওয়া", sampleEn: "I disagree with that.", sampleBn: "আমি ওই বিষয়ে একমত নই।" },
+          { slug: "understand", word: "Understand", pronBn: "আন্ডারস্ট্যান্ড", meaningBn: "বুঝতে পারা", sampleEn: "I understand your point.", sampleBn: "আমি তোমার বক্তব্য বুঝতে পারছি।" },
+          { slug: "think", word: "Think", pronBn: "থিংক", meaningBn: "চিন্তা করা", sampleEn: "I think about it.", sampleBn: "আমি এ বিষয়ে চিন্তা করি।" },
+          { slug: "know", word: "Know", pronBn: "নো", meaningBn: "জানা", sampleEn: "I know the answer.", sampleBn: "আমি উত্তরটি জানি।" },
+          { slug: "believe", word: "Believe", pronBn: "বিলিভ", meaningBn: "বিশ্বাস করা", sampleEn: "I believe in teamwork.", sampleBn: "আমি দলবদ্ধ কাজে বিশ্বাস করি।" },
+          { slug: "hope", word: "Hope", pronBn: "হোপ", meaningBn: "আশা করা", sampleEn: "I hope everything works.", sampleBn: "আমি আশা করি সব ঠিকঠাক কাজ করবে।" },
+          { slug: "expect", word: "Expect", pronBn: "এক্সপেক্ট", meaningBn: "আশা করা / প্রত্যাশা করা", sampleEn: "I expect good results.", sampleBn: "আমি ভালো ফলাফল প্রত্যাশা করি।" },
+          { slug: "promise", word: "Promise", pronBn: "প্রমিস", meaningBn: "প্রতিশ্রুতি দেওয়া", sampleEn: "I promise to help.", sampleBn: "আমি সাহায্যের প্রতিশ্রুতি দিচ্ছি।" },
+          { slug: "invite", word: "Invite", pronBn: "ইনভাইট", meaningBn: "আমন্ত্রণ জানানো", sampleEn: "I invite my colleagues.", sampleBn: "আমি আমার সহকর্মীদের আমন্ত্রণ জানাই।" },
+          { slug: "reply", word: "Reply", pronBn: "রিপ্লাই", meaningBn: "জবাব দেওয়া", sampleEn: "I reply to emails.", sampleBn: "আমি ইমেইলের জবাব দিই।" },
+          { slug: "mention", word: "Mention", pronBn: "মেনশন", meaningBn: "উল্লেখ করা", sampleEn: "Please mention the issue.", sampleBn: "দয়া করে সমস্যাটি উল্লেখ করো।" }
+        ]
+      },
+      {
+        id: "soft-office",
+        icon: "💻",
+        title: "5 & 13. Daily Work, Software Development & Office Verbs",
+        subtitleBn: "অফিস রুটিন ও সফটওয়্যার ইঞ্জিনিয়ারিংয়ের প্রয়োজনীয় ভার্ব",
+        verbs: [
+          { slug: "arrive", word: "Arrive", pronBn: "অ্যারাইভ", meaningBn: "পৌঁছানো", sampleEn: "I arrive at the office.", sampleBn: "আমি অফিসে পৌঁছাই।" },
+          { slug: "start", word: "Start", pronBn: "স্টার্ট", meaningBn: "শুরু করা", sampleEn: "I start my work.", sampleBn: "আমি আমার কাজ শুরু করি।" },
+          { slug: "check", word: "Check", pronBn: "চেক", meaningBn: "পরীক্ষা করা / দেখা", sampleEn: "I check my emails.", sampleBn: "আমি আমার ইমেইল চেক করি।" },
+          { slug: "review", word: "Review", pronBn: "রিভিউ", meaningBn: "পর্যালোচনা / Code review করা", sampleEn: "I review the code.", sampleBn: "আমি কোড পর্যালোচনা করি।" },
+          { slug: "attend", word: "Attend", pronBn: "অ্যাটেন্ড", meaningBn: "অংশগ্রহণ করা", sampleEn: "I attend daily meetings.", sampleBn: "আমি দৈনিক মিটিংয়ে অংশ নিই।" },
+          { slug: "discuss", word: "Discuss", pronBn: "ডিসকাস", meaningBn: "আলোচনা করা", sampleEn: "We discuss project tasks.", sampleBn: "আমরা প্রজেক্টের কাজ নিয়ে আলোচনা করি।" },
+          { slug: "assign", word: "Assign", pronBn: "অ্যাসাইন", meaningBn: "দায়িত্ব দেওয়া", sampleEn: "My lead assigns tasks.", sampleBn: "আমার লিড কাজ বরাদ্দ দেন।" },
+          { slug: "develop", word: "Develop", pronBn: "ডেভেলপ", meaningBn: "তৈরি / উন্নয়ন করা", sampleEn: "I develop backend features.", sampleBn: "আমি ব্যাকএন্ড ফিচার তৈরি করি।" },
+          { slug: "debug", word: "Debug", pronBn: "ডিবাগ", meaningBn: "সমস্যা খুঁজে ঠিক করা", sampleEn: "I debug the application.", sampleBn: "আমি অ্যাপ্লিকেশন ডিবাগ করি।" },
+          { slug: "test", word: "Test", pronBn: "টেস্ট", meaningBn: "পরীক্ষা করা", sampleEn: "I test my changes.", sampleBn: "আমি আমার পরিবর্তনগুলো পরীক্ষা করি।" },
+          { slug: "fix", word: "Fix", pronBn: "ফিক্স", meaningBn: "ঠিক করা", sampleEn: "I fix reported bugs.", sampleBn: "আমি রিপোর্ট হওয়া বাগ ঠিক করি।" },
+          { slug: "commit", word: "Commit", pronBn: "কমিট", meaningBn: "Git-এ পরিবর্তন সংরক্ষণ করা", sampleEn: "I commit my changes.", sampleBn: "আমি আমার পরিবর্তনগুলো commit করি।" },
+          { slug: "push", word: "Push", pronBn: "পুশ", meaningBn: "রিমোট repository-তে পাঠানো", sampleEn: "I push the branch.", sampleBn: "আমি ব্রাঞ্চ push করি।" },
+          { slug: "merge", word: "Merge", pronBn: "মার্জ", meaningBn: "একত্রিত করা", sampleEn: "We merge approved changes.", sampleBn: "আমরা অনুমোদিত পরিবর্তন merge করি।" },
+          { slug: "deploy", word: "Deploy", pronBn: "ডিপ্লয়", meaningBn: "সার্ভারে release করা", sampleEn: "We deploy the application.", sampleBn: "আমরা অ্যাপ্লিকেশন deploy করি।" },
+          { slug: "update", word: "Update", pronBn: "আপডেট", meaningBn: "আপডেট দেওয়া", sampleEn: "I update my team.", sampleBn: "আমি আমার টিমকে আপডেট দিই।" },
+          { slug: "complete", word: "Complete", pronBn: "কমপ্লিট", meaningBn: "সম্পন্ন করা", sampleEn: "I complete assigned tasks.", sampleBn: "আমি নির্ধারিত কাজ সম্পন্ন করি।" },
+          { slug: "analyze", word: "Analyze", pronBn: "অ্যানালাইজ", meaningBn: "বিশ্লেষণ করা", sampleEn: "I analyze the requirements.", sampleBn: "আমি রিকোয়ারমেন্ট বিশ্লেষণ করি।" },
+          { slug: "implement", word: "Implement", pronBn: "ইমপ্লিমেন্ট", meaningBn: "বাস্তবায়ন করা", sampleEn: "I implement the feature.", sampleBn: "আমি ফিচারটি বাস্তবায়ন করি।" },
+          { slug: "maintain", word: "Maintain", pronBn: "মেইনটেইন", meaningBn: "রক্ষণাবেক্ষণ করা", sampleEn: "I maintain legacy systems.", sampleBn: "আমি পুরোনো সিস্টেম রক্ষণাবেক্ষণ করি।" },
+          { slug: "refactor", word: "Refactor", pronBn: "রিফ্যাক্টর", meaningBn: "কোডের গঠন উন্নত করা", sampleEn: "I refactor existing code.", sampleBn: "আমি বিদ্যমান কোড refactor করি।" },
+          { slug: "optimize", word: "Optimize", pronBn: "অপ্টিমাইজ", meaningBn: "কার্যকারিতা উন্নত করা", sampleEn: "I optimize database queries.", sampleBn: "আমি ডেটাবেস কোয়েরি অপ্টিমাইজ করি।" },
+          { slug: "configure", word: "Configure", pronBn: "কনফিগার", meaningBn: "কনফিগার করা", sampleEn: "I configure the server.", sampleBn: "আমি সার্ভার কনফিগার করি।" },
+          { slug: "integrate", word: "Integrate", pronBn: "ইন্টিগ্রেট", meaningBn: "একীভূত করা", sampleEn: "I integrate external services.", sampleBn: "আমি বাহ্যিক সার্ভিস যুক্ত করি।" },
+          { slug: "connect", word: "Connect", pronBn: "কানেক্ট", meaningBn: "সংযুক্ত করা", sampleEn: "I connect the database.", sampleBn: "আমি ডেটাবেস সংযুক্ত করি।" },
+          { slug: "validate", word: "Validate", pronBn: "ভ্যালিডেট", meaningBn: "যাচাই করা", sampleEn: "I validate user input.", sampleBn: "আমি ইউজার ইনপুট যাচাই করি।" },
+          { slug: "handle", word: "Handle", pronBn: "হ্যান্ডেল", meaningBn: "পরিচালনা / সামলানো", sampleEn: "I handle application errors.", sampleBn: "আমি অ্যাপ্লিকেশন এরর সামলাই।" },
+          { slug: "support", word: "Support", pronBn: "সাপোর্ট", meaningBn: "সহায়তা করা", sampleEn: "I support my teammates.", sampleBn: "আমি টিমের সদস্যদের সহায়তা করি।" },
+          { slug: "investigate", word: "Investigate", pronBn: "ইনভেস্টিগেট", meaningBn: "তদন্ত / অনুসন্ধান করা", sampleEn: "I investigate production issues.", sampleBn: "আমি প্রোডাকশন সমস্যা তদন্ত করি।" },
+          { slug: "monitor", word: "Monitor", pronBn: "মনিটর", meaningBn: "পর্যবেক্ষণ করা", sampleEn: "I monitor application logs.", sampleBn: "আমি অ্যাপ্লিকেশন লগ পর্যবেক্ষণ করি।" },
+          { slug: "estimate", word: "Estimate", pronBn: "এস্টিমেট", meaningBn: "সময় / পরিমাণ অনুমান করা", sampleEn: "I estimate the effort.", sampleBn: "আমি কাজের সময় অনুমান করি।" },
+          { slug: "prioritize", word: "Prioritize", pronBn: "প্রায়োরিটাইজ", meaningBn: "অগ্রাধিকার নির্ধারণ করা", sampleEn: "We prioritize urgent tasks.", sampleBn: "আমরা জরুরি কাজকে অগ্রাধিকার দিই।" },
+          { slug: "document", word: "Document", pronBn: "ডকুমেন্ট", meaningBn: "ডকুমেন্ট তৈরি করা", sampleEn: "I document the changes.", sampleBn: "আমি পরিবর্তনগুলোর ডকুমেন্টেশন করি।" },
+          { slug: "release", word: "Release", pronBn: "রিলিজ", meaningBn: "প্রকাশ / রিলিজ করা", sampleEn: "We release the update.", sampleBn: "আমরা আপডেট রিলিজ করি।" },
+          { slug: "approve", word: "Approve", pronBn: "অ্যাপ্রুভ", meaningBn: "অনুমোদন করা", sampleEn: "The lead approves changes.", sampleBn: "লিড পরিবর্তনগুলো অনুমোদন করেন।" },
+          { slug: "reject", word: "Reject", pronBn: "রিজেক্ট", meaningBn: "প্রত্যাখ্যান করা", sampleEn: "The test rejects invalid data.", sampleBn: "টেস্ট অবৈধ ডেটা প্রত্যাখ্যান করে।" },
+          { slug: "resolve", word: "Resolve", pronBn: "রিজলভ", meaningBn: "সমাধান করা", sampleEn: "I resolve the issue.", sampleBn: "আমি সমস্যাটির সমাধান করি।" }
+        ]
+      }
+    ];
+
+    // Flatten all verbs into a quick lookup map
+    const ALL_VERBS_FLAT = VERB_GROUPS.flatMap((g) =>
+      g.verbs.map((v) => ({ ...v, groupTitle: g.title }))
+    );
+
+    // 2. Useful Sentence Patterns
+    const SENTENCE_PATTERNS = [
+      { pattern: "I + verb", example: "I work daily.", bn: "আমি প্রতিদিন কাজ করি।" },
+      { pattern: "I + verb + object", example: "I read books.", bn: "আমি বই পড়ি।" },
+      { pattern: "I + am + verb-ing", example: "I am learning English.", bn: "আমি ইংরেজি শিখছি।" },
+      { pattern: "I + want to + verb", example: "I want to improve.", bn: "আমি উন্নতি করতে চাই।" },
+      { pattern: "Can + subject + verb?", example: "Can you help me?", bn: "তুমি কি আমাকে সাহায্য করতে পারবে?" }
+    ];
+
+    // 14. Useful Everyday Words
+    const EVERYDAY_WORDS = [
+      { word: "Usually", bn: "সাধারণত", ex: "I usually walk to work." },
+      { word: "Sometimes", bn: "মাঝে মাঝে", ex: "I sometimes work late." },
+      { word: "Always", bn: "সবসময়", ex: "I always check my work." },
+      { word: "Never", bn: "কখনোই না", ex: "I never skip testing." },
+      { word: "Already", bn: "ইতোমধ্যে", ex: "I already sent the email." },
+      { word: "Yet", bn: "এখনো / ইতোমধ্যে (প্রশ্নে)", ex: "I haven't finished yet." },
+      { word: "Still", bn: "এখনো", ex: "I'm still working on it." },
+      { word: "Almost", bn: "প্রায়", ex: "The task is almost complete." },
+      { word: "Maybe", bn: "হয়তো", ex: "Maybe we need more time." },
+      { word: "Probably", bn: "সম্ভবত", ex: "I'll probably finish today." },
+      { word: "Actually", bn: "আসলে", ex: "Actually, I found a bug." },
+      { word: "Recently", bn: "সম্প্রতি", ex: "I recently joined the team." },
+      { word: "Immediately", bn: "অবিলম্বে", ex: "Please call me immediately." },
+      { word: "Carefully", bn: "সতর্কভাবে", ex: "Please read it carefully." },
+      { word: "Clearly", bn: "স্পষ্টভাবে", ex: "Please explain it clearly." },
+      { word: "Together", bn: "একসঙ্গে", ex: "We solve problems together." },
+      { word: "Enough", bn: "যথেষ্ট", ex: "We have enough time." },
+      { word: "Available", bn: "উপলব্ধ / ফাঁকা", ex: "Are you available today?" },
+      { word: "Busy", bn: "ব্যস্ত", ex: "I'm busy right now." },
+      { word: "Urgent", bn: "জরুরি", ex: "This is an urgent task." }
+    ];
+
+    // 15. Verb Forms (Present, Past, Past Participle)
+    const VERB_FORMS_LIST = [
+      { v1: "Go", v2: "Went", v3: "Gone", bn: "যাওয়া" },
+      { v1: "Come", v2: "Came", v3: "Come", bn: "আসা" },
+      { v1: "Eat", v2: "Ate", v3: "Eaten", bn: "খাওয়া" },
+      { v1: "Drink", v2: "Drank", v3: "Drunk", bn: "পান করা" },
+      { v1: "Wake", v2: "Woke", v3: "Woken", bn: "জাগা" },
+      { v1: "Write", v2: "Wrote", v3: "Written", bn: "লেখা" },
+      { v1: "Read", v2: "Read", v3: "Read", bn: "পড়া" },
+      { v1: "Speak", v2: "Spoke", v3: "Spoken", bn: "কথা বলা" },
+      { v1: "Take", v2: "Took", v3: "Taken", bn: "নেওয়া" },
+      { v1: "Give", v2: "Gave", v3: "Given", bn: "দেওয়া" },
+      { v1: "Make", v2: "Made", v3: "Made", bn: "তৈরি করা" },
+      { v1: "Do", v2: "Did", v3: "Done", bn: "করা" },
+      { v1: "See", v2: "Saw", v3: "Seen", bn: "দেখা" },
+      { v1: "Find", v2: "Found", v3: "Found", bn: "খুঁজে পাওয়া" },
+      { v1: "Think", v2: "Thought", v3: "Thought", bn: "চিন্তা করা" },
+      { v1: "Buy", v2: "Bought", v3: "Bought", bn: "কেনা" },
+      { v1: "Bring", v2: "Brought", v3: "Brought", bn: "নিয়ে আসা" },
+      { v1: "Begin", v2: "Began", v3: "Begun", bn: "শুরু করা" },
+      { v1: "Choose", v2: "Chose", v3: "Chosen", bn: "বেছে নেওয়া" },
+      { v1: "Meet", v2: "Met", v3: "Met", bn: "দেখা করা" }
+    ];
+
+    // 3. Short Paragraphs
+    const DAILY_PARAGRAPHS = [
+      {
+        title: "Paragraph 1: My Morning Routine",
+        en: "I wake up early. I make my bed. I brush my teeth. I wash my face. I take a shower. Then I eat breakfast. I get ready for work.",
+        bn: "আমি সকালে তাড়াতাড়ি ঘুম থেকে উঠি। বিছানা গুছাই, দাঁত ব্রাশ করি এবং মুখ ধুই। গোসল করি। এরপর নাশতা খাই এবং অফিসের জন্য প্রস্তুত হই।"
+      },
+      {
+        title: "Paragraph 2: My Office Day",
+        en: "I leave home early. I take the bus. I walk to work. I meet my team. I check my tasks. I write clean code. I solve problems. I learn every day.",
+        bn: "আমি সকালে বাসা থেকে বের হই। বাসে যাই এবং হেঁটে অফিসে পৌঁছাই। টিমের সঙ্গে দেখা করি, কাজগুলো দেখি, পরিষ্কার কোড লিখি এবং সমস্যা সমাধান করি। আমি প্রতিদিন শিখি।"
+      },
+      {
+        title: "Paragraph 3: My Evening",
+        en: "I return home late. I wash my hands. I eat dinner. I study English. I read a story. I call my family. Finally, I go to bed.",
+        bn: "আমি সন্ধ্যায় বাসায় ফিরি। হাত ধুই এবং রাতের খাবার খাই। ইংরেজি পড়ি, গল্প পড়ি, পরিবারের সঙ্গে কথা বলি। শেষে ঘুমাতে যাই।"
+      }
+    ];
+
+    // 6. Office Meeting English
+    const MEETING_SECTIONS = [
+      {
+        title: "A. Starting a meeting",
+        phrases: [
+          { en: "Good morning, everyone.", bn: "সবাইকে সুপ্রভাত।" },
+          { en: "Let's get started.", bn: "চলুন শুরু করি।" },
+          { en: "Can you hear me?", bn: "আপনারা কি আমাকে শুনতে পাচ্ছেন?" },
+          { en: "Let's discuss today's tasks.", bn: "চলুন আজকের কাজগুলো আলোচনা করি।" }
+        ]
+      },
+      {
+        title: "B. Giving your daily status",
+        phrases: [
+          { en: "I completed my task.", bn: "আমি আমার কাজ শেষ করেছি।" },
+          { en: "I'm working on it.", bn: "আমি এটি নিয়ে কাজ করছি।" },
+          { en: "I'm fixing a bug.", bn: "আমি একটি bug ঠিক করছি।" },
+          { en: "The task is almost done.", bn: "কাজটি প্রায় শেষ।" },
+          { en: "I need more time.", bn: "আমার আরও সময় প্রয়োজন।" },
+          { en: "I'm waiting for feedback.", bn: "আমি feedback-এর অপেক্ষায় আছি।" }
+        ]
+      },
+      {
+        title: "C. Asking questions",
+        phrases: [
+          { en: "Could you explain this?", bn: "আপনি কি এটি বুঝিয়ে বলবেন?" },
+          { en: "Could you repeat that?", bn: "আপনি কি আবার বলবেন?" },
+          { en: "Can I ask something?", bn: "আমি কি কিছু জিজ্ঞেস করতে পারি?" },
+          { en: "What is the priority?", bn: "কোন কাজটি বেশি গুরুত্বপূর্ণ?" },
+          { en: "Do we have updates?", bn: "আমাদের কি কোনো update আছে?" },
+          { en: "Who will handle this?", bn: "এটি কে দেখবে?" }
+        ]
+      },
+      {
+        title: "D. Explaining blockers and problems",
+        phrases: [
+          { en: "I'm facing an issue.", bn: "আমি একটি সমস্যার সম্মুখীন হচ্ছি।" },
+          { en: "The API is not working.", bn: "API কাজ করছে না।" },
+          { en: "I found the root cause.", bn: "আমি মূল কারণ খুঁজে পেয়েছি।" },
+          { en: "I need your help.", bn: "আমার আপনার সাহায্য প্রয়োজন।" },
+          { en: "There is a dependency.", bn: "একটি dependency আছে।" },
+          { en: "I'm investigating the issue.", bn: "আমি সমস্যাটি তদন্ত করছি।" }
+        ]
+      },
+      {
+        title: "E. Ending a meeting",
+        phrases: [
+          { en: "That's all from me.", bn: "আমার পক্ষ থেকে এইটুকুই।" },
+          { en: "I'll share an update.", bn: "আমি একটি update দেব।" },
+          { en: "Let's follow up tomorrow.", bn: "আগামীকাল আবার বিষয়টি দেখব।" },
+          { en: "Thanks for your time.", bn: "আপনাদের সময় দেওয়ার জন্য ধন্যবাদ।" }
+        ]
+      }
+    ];
+
+    // 7. Sample Daily Stand-up Meeting
+    const STANDUP_DIALOGUE = [
+      { role: "Team Lead", line: "Good morning, everyone. Let's start the meeting. Al Amin, what's your update?" },
+      { role: "Developer", line: "Good morning. Yesterday, I reviewed the existing code and fixed two bugs. Today, I'm working on the new feature. I will also write unit tests." },
+      { role: "Team Lead", line: "Are you facing any blockers?" },
+      { role: "Developer", line: "Yes. I need clarification about one API response. Could you help me with that?" },
+      { role: "Team Lead", line: "Sure. Let's discuss it after this meeting." },
+      { role: "Developer", line: "Thank you. That's all from me." }
+    ];
+
+    // 8. Daily Work Paragraphs (Software Engineering)
+    const WORK_PARAGRAPHS = [
+      {
+        title: "Paragraph 1: My Responsibilities as a Software Engineer",
+        en: "I work as a software engineer. I develop backend applications using Java and Spring Boot. I analyze existing code. I implement new features. I fix bugs and improve application performance. I write unit tests. I review pull requests. I communicate with my team. I try to write clean and maintainable code.",
+        bn: "আমি একজন Software Engineer হিসেবে কাজ করি। Java ও Spring Boot দিয়ে backend application তৈরি করি। পুরোনো code বিশ্লেষণ করি, নতুন feature implement করি, bug ঠিক করি এবং application-এর performance উন্নত করি। Unit test লিখি, pull request review করি এবং টিমের সঙ্গে যোগাযোগ রাখি।"
+      },
+      {
+        title: "Paragraph 2: Working with My Team",
+        en: "I work with a development team. We discuss requirements. We share ideas. We divide tasks. Sometimes, I ask questions. Sometimes, I help other developers. We review each other's code. We solve problems together. We share our progress during meetings.",
+        bn: "আমি একটি development team-এর সঙ্গে কাজ করি। আমরা requirement আলোচনা করি, ধারণা বিনিময় করি এবং কাজ ভাগ করে নিই। প্রয়োজনে প্রশ্ন করি ও অন্য developer-দের সাহায্য করি। আমরা একে অপরের code review করি এবং একসঙ্গে সমস্যা সমাধান করি।"
+      },
+      {
+        title: "Paragraph 3: Reporting a Completed Task",
+        en: "I have completed the assigned task. I implemented the required changes. I added unit tests. All tests are passing. I committed the code. I pushed the branch to GitHub. I created a pull request. Now, I'm waiting for code review.",
+        bn: "আমি assigned task সম্পন্ন করেছি। প্রয়োজনীয় পরিবর্তন করেছি এবং unit test যোগ করেছি। সব test pass করেছে। Code commit করে GitHub-এ branch push করেছি এবং pull request তৈরি করেছি। এখন code review-এর অপেক্ষায় আছি।"
+      }
+    ];
+
+    // 9. Office English Practice Tasks
+    const OFFICE_PRACTICE_TASKS = [
+      "Describe your morning routine in five sentences.",
+      "Give a one-minute update about your current task.",
+      "Explain one technical problem in simple English.",
+      "Ask two questions during a practice meeting.",
+      "Summarize what you completed before leaving work."
+    ];
+
+    // 10. Daily Practice Tasks
+    const DAILY_PRACTICE_TASKS = [
+      "Choose five verbs from the list.",
+      "Write one sentence for each verb.",
+      "Write a five-sentence paragraph about your day.",
+      "Read everything aloud twice."
+    ];
+
+    /**
+     * ============================================================================
+     * 2. GENERATOR FOR 50 STRUCTURED SENTENCES (BASIC -> INTERMEDIATE -> EXPERT)
+     * ============================================================================
+     */
+    function get50SentencesForVerb(verbObj) {
+      if (Array.isArray(verbObj.preset50) && verbObj.preset50.length === 50) {
+        return verbObj.preset50.map((item, idx) => ({
+          ...item,
+          tier: idx < 15 ? "basic" : idx < 35 ? "intermediate" : "advanced"
+        }));
+      }
+
+      const w = verbObj.word.replace(/\s*\(.*?\)\s*/g, "").trim();
+      const wLower = w.toLowerCase();
+      const meaning = verbObj.meaningBn;
+
+      // 50 progressive prompts spanning Basic (1-15), Intermediate (16-35), Advanced/Office (36-50)
+      const templates = [
+        // 1-15: Basic Daily Actions & Simple Present
+        { en: `I ${wLower} every day.`, bn: `আমি প্রতিদিন "${meaning}"-এর কাজ করি।` },
+        { en: `I ${wLower} in the morning.`, bn: `আমি সকালে "${meaning}"।` },
+        { en: `I ${wLower} at home.`, bn: `আমি বাসায় "${meaning}"।` },
+        { en: `We ${wLower} together.`, bn: `আমরা একসঙ্গে "${meaning}"।` },
+        { en: `Do you ${wLower} daily?`, bn: `তুমি কি প্রতিদিন "${meaning}"?` },
+        { en: `Yes, I ${wLower} regularly.`, bn: `হ্যাঁ, আমি নিয়মিত "${meaning}"।` },
+        { en: `I don't ${wLower} on Fridays.`, bn: `আমি শুক্রবারে "${meaning}" না।` },
+        { en: `Please ${wLower} now.`, bn: `দয়া করে এখন "${meaning}"।` },
+        { en: `I usually ${wLower} before work.`, bn: `আমি সাধারণত কাজের আগে "${meaning}"।` },
+        { en: `I sometimes ${wLower} at night.`, bn: `আমি মাঝে মাঝে রাতে "${meaning}"।` },
+        { en: `Can you ${wLower} today?`, bn: `তুমি কি আজ "${meaning}" পারবে?` },
+        { en: `I can ${wLower} easily.`, bn: `আমি সহজেই "${meaning}" পারি।` },
+        { en: `My friend likes to ${wLower}.`, bn: `আমার বন্ধু "${meaning}" পছন্দ করে।` },
+        { en: `I ${wLower} with care.`, bn: `আমি যত্নসহকারে "${meaning}"।` },
+        { en: `Let's ${wLower} right now.`, bn: `চলুন এখনই "${meaning}"।` },
+
+        // 16-35: Intermediate Tenses, Questions, Modals & Everyday Context
+        { en: `I am ${wLower}ing right now.`, bn: `আমি এখনই "${meaning}"-এর কাজ করছি।` },
+        { en: `I ${wLower}ed yesterday.`, bn: `আমি গতকাল "${meaning}"-এর কাজ করেছিলাম।` },
+        { en: `I will ${wLower} tomorrow.`, bn: `আমি আগামীকাল "${meaning}"-এর কাজ করব।` },
+        { en: `I have to ${wLower} today.`, bn: `আমাকে আজ "${meaning}" হবে।` },
+        { en: `I want to ${wLower} better.`, bn: `আমি আরও ভালোভাবে "${meaning}" চাই।` },
+        { en: `Did you ${wLower} yesterday?`, bn: `তুমি কি গতকাল "${meaning}"-এর কাজ করেছিলে?` },
+        { en: `Why do you ${wLower} so often?`, bn: `তুমি এত ঘন ঘন কেন "${meaning}"?` },
+        { en: `I couldn't ${wLower} yesterday.`, bn: `আমি গতকাল "${meaning}" পারিনি।` },
+        { en: `I am trying to ${wLower} every day.`, bn: `আমি প্রতিদিন "${meaning}"-এর চেষ্টা করছি।` },
+        { en: `I always ${wLower} carefully.`, bn: `আমি সবসময় সতর্কতার সাথে "${meaning}"।` },
+        { en: `Don't forget to ${wLower}.`, bn: `"${meaning}"-এর কথা ভুলে যেয়ো না।` },
+        { en: `I need to ${wLower} before noon.`, bn: `দুপুরের আগে আমাকে "${meaning}" হবে।` },
+        { en: `We often ${wLower} after lunch.`, bn: `আমরা দুপুরের খাবারের পর প্রায়ই "${meaning}"।` },
+        { en: `She knows how to ${wLower}.`, bn: `সে কীভাবে "${meaning}" তা জানে।` },
+        { en: `I will ${wLower} as soon as possible.`, bn: `আমি যত দ্রুত সম্ভব "${meaning}"-এর কাজ করব।` },
+        { en: `Have you ever tried to ${wLower}?`, bn: `তুমি কি কখনো "${meaning}"-এর চেষ্টা করেছ?` },
+        { en: `I haven't ${wLower}ed yet.`, bn: `আমি এখনো "${meaning}"-এর কাজ করিনি।` },
+        { en: `If I have time, I ${wLower}.`, bn: `আমার সময় থাকলে আমি "${meaning}"।` },
+        { en: `It is important to ${wLower} properly.`, bn: `সঠিকভাবে "${meaning}" গুরুত্বপূর্ণ।` },
+        { en: `I feel good when I ${wLower}.`, bn: `যখন আমি "${meaning}" তখন আমার ভালো লাগে।` },
+
+        // 36-50: Expert / Office & Professional Communication
+        { en: `At the office, I ${wLower} every day.`, bn: `অফিসে আমি প্রতিদিন "${meaning}"-এর কাজ করি।` },
+        { en: `During stand-up, I share how I ${wLower}.`, bn: `Stand-up মিটিংয়ে আমি জানাই কীভাবে "${meaning}"।` },
+        { en: `I ${wLower} to keep our workflow smooth.`, bn: `আমাদের কাজের ধারা সচল রাখতে আমি "${meaning}"।` },
+        { en: `Our team plans to ${wLower} this week.`, bn: `আমাদের টিম এই সপ্তাহে "${meaning}"-এর পরিকল্পনা করেছে।` },
+        { en: `Before releasing, we ${wLower} thoroughly.`, bn: `রিলিজ করার আগে আমরা ভালোভাবে "${meaning}"।` },
+        { en: `I documented how to ${wLower} clearly.`, bn: `কীভাবে "${meaning}" তা আমি স্পষ্টভাবে লিখে রেখেছি।` },
+        { en: `Could you ${wLower} and share an update?`, bn: `আপনি কি "${meaning}" করে আপডেট দেবেন?` },
+        { en: `I prioritized this task so I can ${wLower}.`, bn: `আমি কাজটিকে অগ্রাধিকার দিয়েছি যাতে "${meaning}" পারি।` },
+        { en: `We ${wLower} together to solve issues faster.`, bn: `দ্রুত সমস্যা সমাধানের জন্য আমরা একসঙ্গে "${meaning}"।` },
+        { en: `I recently started to ${wLower} more consistently.`, bn: `আমি সম্প্রতি আরও ধারাবাহিকভাবে "${meaning}" শুরু করেছি।` },
+        { en: `The lead asked me to ${wLower} today.`, bn: `লিড আমাকে আজ "${meaning}"-এর কাজ করতে বলেছেন।` },
+        { en: `I double-check everything before I ${wLower}.`, bn: `"${meaning}"-এর আগে আমি সবকিছু পুনরায় যাচাই করি।` },
+        { en: `Practising how to ${wLower} boosts my confidence.`, bn: `"${meaning}" অনুশীলন করলে আমার আত্মবিশ্বাস বাড়ে।` },
+        { en: `I ${wLower} with clear goals in mind.`, bn: `স্পষ্ট লক্ষ্য সামনে রেখে আমি "${meaning}"।` },
+        { en: `Mastering how to ${wLower} helps my daily work.`, bn: `"${meaning}"-এ দক্ষতা আমার প্রতিদিনের কাজে সাহায্য করে।` }
+      ];
+
+      if (verbObj.sampleEn) {
+        templates[0] = {
+          en: verbObj.sampleEn,
+          bn: verbObj.sampleBn || templates[0].bn
+        };
+      }
+
+      return templates.map((t, idx) => ({
+        num: idx + 1,
+        en: t.en,
+        bn: t.bn,
+        tier: idx < 15 ? "basic" : idx < 35 ? "intermediate" : "advanced"
+      }));
+    }
+
+    /**
+     * ============================================================================
+     * 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+     * ============================================================================
+     */
+    const STORAGE_KEYS = {
+      FLASHCARDS: "vm50_flashcards_v1",
+      COMPLETED_MAP: "vm50_completed_sentences_v1",
+      CUSTOM_SENTENCES: "vm50_custom_sentences_v1",
+      CHECKLISTS: "vm50_checklists_v1"
+    };
+
+    const AppState = {
+      activeLevel: "basic",
+      selectedVerbSlug: "wake-up",
+      tierFilter: "all",
+      searchQuery: "",
+      speechRate: 1.0,
+      flashcards: readJSON(STORAGE_KEYS.FLASHCARDS, []),
+      completedMap: readJSON(STORAGE_KEYS.COMPLETED_MAP, {}),
+      customSentences: readJSON(STORAGE_KEYS.CUSTOM_SENTENCES, {}),
+      checklists: readJSON(STORAGE_KEYS.CHECKLISTS, {})
+    };
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage write errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastEl");
+      const text = document.getElementById("toastText");
+      text.textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window._vmToastTimer);
+      window._vmToastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2400);
+    }
+
+    /**
+     * ============================================================================
+     * 4. SPEECH SYNTHESIS (TEXT-TO-SPEECH)
+     * ============================================================================
+     */
+    let activeSpeakBtn = null;
+
+    function speak(text, btnEl = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Speech synthesis is not supported in this browser.");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        if (activeSpeakBtn) {
+          activeSpeakBtn.classList.remove("speaking-active");
+          activeSpeakBtn = null;
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = AppState.speechRate;
+        if (btnEl) {
+          btnEl.classList.add("speaking-active");
+          activeSpeakBtn = btnEl;
+        }
+        utter.onend = () => {
+          if (btnEl) btnEl.classList.remove("speaking-active");
+          if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+        };
+        utter.onerror = () => {
+          if (btnEl) btnEl.classList.remove("speaking-active");
+          if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast("Could not play pronunciation.");
+      }
+    }
+
+    function stopAllSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove("speaking-active");
+        activeSpeakBtn = null;
+      }
+    }
+
+    function toggleSpeechSpeed() {
+      AppState.speechRate = AppState.speechRate === 1.0 ? 0.7 : 1.0;
+      const shortLabel = AppState.speechRate === 1.0 ? "1×" : "0.7×";
+      document.getElementById("desktopSpeedBtn").textContent = shortLabel;
+      document.getElementById("mobileSpeedBtn").textContent = `${shortLabel} Speed`;
+      showToast(`Playback speed: ${shortLabel}`);
+    }
+
+    function audioIconSVG() {
+      return `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>`;
+    }
+
+    function bookmarkIconSVG(saved) {
+      return `<svg class="w-4 h-4" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>`;
+    }
+
+    /**
+     * ============================================================================
+     * 5. FLASHCARDS SYSTEM
+     * ============================================================================
+     */
+    function updateFlashcardBadges() {
+      document.querySelectorAll(".flashcard-count").forEach((el) => {
+        el.textContent = AppState.flashcards.length;
+      });
+    }
+
+    function isBookmarked(en) {
+      return AppState.flashcards.some((item) => item.en === en);
+    }
+
+    function toggleBookmark(en, bn, tag = "Verb") {
+      const idx = AppState.flashcards.findIndex((item) => item.en === en);
+      if (idx >= 0) {
+        AppState.flashcards.splice(idx, 1);
+        showToast("Removed from Flashcards");
+      } else {
+        AppState.flashcards.unshift({ en, bn, tag });
+        showToast("Saved to Flashcards");
+      }
+      writeJSON(STORAGE_KEYS.FLASHCARDS, AppState.flashcards);
+      updateFlashcardBadges();
+    }
+
+    function renderFlashcardsModal() {
+      const body = document.getElementById("flashcardsModalBody");
+      if (AppState.flashcards.length === 0) {
+        body.innerHTML = `
+          <div class="text-center py-10">
+            <span class="text-3xl">📭</span>
+            <p class="font-bold text-slate-800 mt-2">No flashcards saved yet</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Click the bookmark icon on any verb or sentence to save it here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = AppState.flashcards
+        .map(
+          (fc, idx) => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mb-1">${fc.tag}</span>
+              <p class="text-sm sm:text-base font-bold text-slate-900">${fc.en}</p>
+              <p class="font-bengali text-xs sm:text-sm text-slate-600 mt-0.5">${fc.bn}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-speak="${fc.en.replace(/"/g, "&quot;")}" class="speak-btn p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 cursor-pointer" title="Listen">${audioIconSVG()}</button>
+              <button type="button" data-del-fc="${idx}" class="p-2 rounded-lg border border-slate-200 bg-white text-rose-500 hover:bg-rose-50 text-xs font-bold cursor-pointer" title="Remove">✕</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    /**
+     * ============================================================================
+     * 6. NAVIGATION, SEARCH SYNC & LEVEL RENDERERS
+     * ============================================================================
+     */
+    function setMobileDrawerOpen(open) {
+      const drawer = document.getElementById("mobileNavDrawer");
+      const toggleBtn = document.getElementById("mobileMenuToggleBtn");
+      const hamIcon = document.getElementById("hamburgerIcon");
+      const closeIcon = document.getElementById("closeMenuIcon");
+
+      drawer.classList.toggle("hidden", !open);
+      toggleBtn.setAttribute("aria-expanded", String(open));
+      hamIcon.classList.toggle("hidden", open);
+      closeIcon.classList.toggle("hidden", !open);
+    }
+
+    function syncSearchInputs(value) {
+      AppState.searchQuery = value;
+      const navInput = document.getElementById("navSearchInput");
+      const mobileInput = document.getElementById("mobileSearchInput");
+      const verbInput = document.getElementById("verbSearchInput");
+      if (navInput && navInput.value !== value) navInput.value = value;
+      if (mobileInput && mobileInput.value !== value) mobileInput.value = value;
+      if (verbInput && verbInput.value !== value) verbInput.value = value;
+      renderVerbGroups(value);
+    }
+
+    function switchLevel(levelKey) {
+      stopAllSpeech();
+      AppState.activeLevel = levelKey;
+
+      document.querySelectorAll(".level-tab").forEach((btn) => {
+        const active = btn.getAttribute("data-level-tab") === levelKey;
+        btn.className = `level-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+          active
+            ? "bg-white text-emerald-700 shadow-2xs border border-slate-200/80"
+            : "text-slate-600 hover:text-slate-900"
+        }`;
+      });
+
+      document.querySelectorAll(".level-view").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `view-${levelKey}`);
+      });
+
+      if (levelKey === "expert") {
+        renderExpertStudio();
+      }
+    }
+
+    function openVerbInStudio(slug) {
+      AppState.selectedVerbSlug = slug;
+      setMobileDrawerOpen(false);
+      switchLevel("expert");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // --- LEVEL 1: VERB GROUPS ACCORDIONS ---
+    function renderVerbGroups(filterQuery = AppState.searchQuery) {
+      const q = filterQuery.trim().toLowerCase();
+      const container = document.getElementById("verbGroupsContainer");
+      container.innerHTML = "";
+
+      VERB_GROUPS.forEach((group, gIdx) => {
+        const filteredVerbs = q
+          ? group.verbs.filter(
+              (v) =>
+                v.word.toLowerCase().includes(q) ||
+                v.meaningBn.includes(q) ||
+                v.sampleEn.toLowerCase().includes(q) ||
+                v.sampleBn.includes(q)
+            )
+          : group.verbs;
+
+        if (filteredVerbs.length === 0) return;
+
+        const isOpen = q.length > 0 || gIdx === 0;
+        const section = document.createElement("section");
+        section.className = `accordion-item bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden ${isOpen ? "open" : ""}`;
+
+        section.innerHTML = `
+          <button type="button" aria-expanded="${isOpen}" class="accordion-trigger w-full flex items-center justify-between gap-3 px-4 py-4 sm:px-6 text-left hover:bg-slate-50 transition cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-lg shrink-0">${group.icon}</span>
+              <div class="min-w-0">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${group.title}</h2>
+                <p class="font-bengali text-xs text-slate-500 truncate">${group.subtitleBn}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${filteredVerbs.length} Verbs</span>
+              <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                <svg class="accordion-chevron w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </div>
+            </div>
+          </button>
+
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <div class="border-t border-slate-100 p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${filteredVerbs
+                  .map((v) => {
+                    const doneCount = (AppState.completedMap[v.slug] || []).length;
+                    const saved = isBookmarked(v.sampleEn);
+                    return `
+                    <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 hover:bg-white hover:border-emerald-300 transition flex flex-col justify-between gap-3">
+                      <div>
+                        <div class="flex items-start justify-between gap-2">
+                          <div>
+                            <div class="flex flex-wrap items-baseline gap-2">
+                              <span class="text-base sm:text-lg font-extrabold text-slate-900">${v.word}</span>
+                              <span class="font-bengali text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200/70">${v.pronBn}</span>
+                            </div>
+                            <p class="font-bengali text-xs sm:text-sm font-semibold text-emerald-800 mt-0.5">${v.meaningBn}</p>
+                          </div>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700 shrink-0">${doneCount}/50</span>
+                        </div>
+
+                        <div class="mt-2.5 pt-2.5 border-t border-slate-200/60">
+                          <p class="text-sm font-semibold text-slate-800">“${v.sampleEn}”</p>
+                          <p class="font-bengali text-xs text-slate-600 mt-0.5">${v.sampleBn}</p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2 pt-1">
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" data-speak="${v.sampleEn.replace(/"/g, "&quot;")}" class="speak-btn p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 hover:border-emerald-300 cursor-pointer" title="Listen sentence">${audioIconSVG()}</button>
+                          <button type="button" data-bm-en="${v.sampleEn.replace(/"/g, "&quot;")}" data-bm-bn="${v.sampleBn.replace(/"/g, "&quot;")}" data-bm-tag="${v.word.replace(/"/g, "&quot;")}" class="bm-btn p-2 rounded-lg border ${saved ? "border-amber-300 bg-amber-50 text-amber-600" : "border-slate-200 bg-white text-slate-400 hover:text-amber-600"} cursor-pointer" title="Save to flashcards">${bookmarkIconSVG(saved)}</button>
+                        </div>
+                        <button type="button" data-open-studio="${v.slug}" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                          50 Sentences →
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        section.querySelector(".accordion-trigger").addEventListener("click", () => {
+          const open = section.classList.toggle("open");
+          section.querySelector(".accordion-trigger").setAttribute("aria-expanded", String(open));
+        });
+
+        container.appendChild(section);
+      });
+
+      if (container.innerHTML.trim() === "") {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <p class="font-bold text-slate-800">No verbs matched "${filterQuery}"</p>
+            <button type="button" id="clearVerbFilterBtn" class="mt-3 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer">
+              Reset Search
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // --- LEVEL 2: PATTERNS, EVERYDAY WORDS, VERB FORMS, DAILY PARAGRAPHS ---
+    function renderIntermediateLevel() {
+      document.getElementById("patternsTableBody").innerHTML = SENTENCE_PATTERNS.map(
+        (p) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4 font-bold text-indigo-900">${p.pattern}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${p.example}</td>
+          <td class="py-3 px-4 font-bengali text-slate-700">${p.bn}</td>
+          <td class="py-3 px-4 text-right">
+            <button type="button" data-speak="${p.example.replace(/"/g, "&quot;")}" class="speak-btn p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 cursor-pointer">${audioIconSVG()}</button>
+          </td>
+        </tr>
+      `
+      ).join("");
+
+      document.getElementById("everydayWordsGrid").innerHTML = EVERYDAY_WORDS.map(
+        (item) => `
+        <div class="p-3.5 rounded-xl border border-slate-200/90 bg-slate-50/50 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span class="font-extrabold text-slate-900 text-sm sm:text-base">${item.word}</span>
+              <span class="font-bengali text-xs sm:text-sm font-semibold text-emerald-800">${item.bn}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">${item.ex}</p>
+          </div>
+          <button type="button" data-speak="${item.ex.replace(/"/g, "&quot;")}" class="speak-btn p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 shrink-0 cursor-pointer" title="Listen">${audioIconSVG()}</button>
+        </div>
+      `
+      ).join("");
+
+      document.getElementById("verbFormsTableBody").innerHTML = VERB_FORMS_LIST.map(
+        (vf) => `
+        <tr class="hover:bg-teal-50/30">
+          <td class="py-3 px-4 font-bold text-slate-900">${vf.v1}</td>
+          <td class="py-3 px-4 font-semibold text-indigo-800">${vf.v2}</td>
+          <td class="py-3 px-4 font-semibold text-teal-800">${vf.v3}</td>
+          <td class="py-3 px-4 font-bengali text-slate-700">${vf.bn}</td>
+          <td class="py-3 px-4 text-right">
+            <button type="button" data-speak="${vf.v1}, ${vf.v2}, ${vf.v3}" class="speak-btn p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-teal-700 cursor-pointer" title="Listen forms">${audioIconSVG()}</button>
+          </td>
+        </tr>
+      `
+      ).join("");
+
+      document.getElementById("dailyParagraphsContainer").innerHTML = DAILY_PARAGRAPHS.map(
+        (para) => `
+        <article class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base mb-2">${para.title}</h3>
+            <p class="text-sm text-slate-800 leading-relaxed">${para.en}</p>
+            <p class="font-bengali text-xs sm:text-sm text-slate-600 mt-2.5 pt-2.5 border-t border-slate-200/70 leading-relaxed">${para.bn}</p>
+          </div>
+          <button type="button" data-speak="${para.en.replace(/"/g, "&quot;")}" class="speak-btn self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:text-emerald-700 hover:border-emerald-300 cursor-pointer">
+            ${audioIconSVG()} <span>Read Aloud</span>
+          </button>
+        </article>
+      `
+      ).join("");
+    }
+
+    // --- LEVEL 3: OFFICE MEETINGS, STAND-UP & WORK PARAGRAPHS ---
+    function renderAdvancedLevel() {
+      const meetingContainer = document.getElementById("meetingSectionsContainer");
+      meetingContainer.innerHTML = "";
+
+      MEETING_SECTIONS.forEach((sec, idx) => {
+        const open = idx === 0;
+        const el = document.createElement("div");
+        el.className = `accordion-item border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40 ${open ? "open" : ""}`;
+        el.innerHTML = `
+          <button type="button" aria-expanded="${open}" class="accordion-trigger w-full flex items-center justify-between px-4 py-3 text-left bg-white hover:bg-slate-50 transition cursor-pointer">
+            <span class="font-bold text-slate-900 text-sm sm:text-base">${sec.title}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">${sec.phrases.length}</span>
+              <svg class="accordion-chevron w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </div>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <ul class="divide-y divide-slate-200/70 px-4 py-2 bg-white">
+                ${sec.phrases
+                  .map(
+                    (ph) => `
+                  <li class="py-2.5 flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900">${ph.en}</p>
+                      <p class="font-bengali text-xs text-slate-600">${ph.bn}</p>
+                    </div>
+                    <button type="button" data-speak="${ph.en.replace(/"/g, "&quot;")}" class="speak-btn p-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:text-emerald-700 shrink-0 cursor-pointer">${audioIconSVG()}</button>
+                  </li>
+                `
+                  )
+                  .join("")}
+              </ul>
+            </div>
+          </div>
+        `;
+        el.querySelector(".accordion-trigger").addEventListener("click", () => {
+          const isNowOpen = el.classList.toggle("open");
+          el.querySelector(".accordion-trigger").setAttribute("aria-expanded", String(isNowOpen));
+        });
+        meetingContainer.appendChild(el);
+      });
+
+      document.getElementById("standupDialogueList").innerHTML = STANDUP_DIALOGUE.map((turn) => {
+        const isLead = turn.role === "Team Lead";
+        return `
+          <div class="p-3.5 rounded-xl border ${isLead ? "bg-indigo-50/50 border-indigo-200/80" : "bg-emerald-50/50 border-emerald-200/80"} flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${isLead ? "bg-indigo-600 text-white" : "bg-emerald-600 text-white"} mb-1">${turn.role}</span>
+              <p class="text-sm font-medium text-slate-900 leading-relaxed">${turn.line}</p>
+            </div>
+            <button type="button" data-speak="${turn.line.replace(/"/g, "&quot;")}" class="speak-btn p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 shrink-0 cursor-pointer">${audioIconSVG()}</button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("workParagraphsContainer").innerHTML = WORK_PARAGRAPHS.map(
+        (wp) => `
+        <article class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base mb-2">${wp.title}</h3>
+            <p class="text-sm text-slate-800 leading-relaxed">${wp.en}</p>
+            <p class="font-bengali text-xs sm:text-sm text-slate-600 mt-2.5 pt-2.5 border-t border-slate-200/70 leading-relaxed">${wp.bn}</p>
+          </div>
+          <button type="button" data-speak="${wp.en.replace(/"/g, "&quot;")}" class="speak-btn self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:text-emerald-700 cursor-pointer">
+            ${audioIconSVG()} <span>Read Aloud</span>
+          </button>
+        </article>
+      `
+      ).join("");
+    }
+
+    // --- LEVEL 4: 50-SENTENCE STUDIO + DAILY TASKS ---
+    function renderVerbSelectOptions() {
+      const select = document.getElementById("studioVerbSelect");
+      select.innerHTML = ALL_VERBS_FLAT.map(
+        (v) => `<option value="${v.slug}" ${v.slug === AppState.selectedVerbSlug ? "selected" : ""}>${v.word} — ${v.meaningBn}</option>`
+      ).join("");
+    }
+
+    function renderExpertStudio() {
+      renderVerbSelectOptions();
+
+      const verb = ALL_VERBS_FLAT.find((v) => v.slug === AppState.selectedVerbSlug) || ALL_VERBS_FLAT[0];
+      const base50 = get50SentencesForVerb(verb);
+      const customList = AppState.customSentences[verb.slug] || [];
+      const completedNums = AppState.completedMap[verb.slug] || [];
+
+      document.getElementById("studioVerbTitle").textContent = `${verb.word} — 50 Sentences`;
+      document.getElementById("studioVerbMetaBn").textContent = `অর্থ: ${verb.meaningBn} • বাংলা উচ্চারণ: ${verb.pronBn} • বিভাগ: ${verb.groupTitle}`;
+
+      const pct = Math.min(100, Math.round((completedNums.length / 50) * 100));
+      document.getElementById("studioProgressLabel").textContent = `${completedNums.length} / 50 Completed (${pct}%)`;
+      document.getElementById("studioProgressBar").style.width = `${pct}%`;
+
+      document.querySelectorAll(".tier-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-tier-filter") === AppState.tierFilter;
+        btn.className = `tier-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          active
+            ? "bg-slate-900 text-white border-slate-900"
+            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+        }`;
+      });
+
+      const visibleSentences =
+        AppState.tierFilter === "all"
+          ? base50
+          : base50.filter((item) => item.tier === AppState.tierFilter);
+
+      const tierBadge = (tier) => {
+        if (tier === "basic") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Basic</span>`;
+        if (tier === "intermediate") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Intermediate</span>`;
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Expert / Office</span>`;
+      };
+
+      const customHTML =
+        customList.length > 0
+          ? `
+          <div class="py-3 bg-emerald-50/40 -mx-4 px-4 mb-2 border-b border-emerald-100">
+            <p class="text-xs font-extrabold text-emerald-900 mb-2">Your Custom Sentences (${customList.length})</p>
+            <div class="space-y-2">
+              ${customList
+                .map(
+                  (c, cIdx) => `
+                <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-emerald-200/80">
+                  <div>
+                    <p class="text-sm font-semibold text-slate-900">${c.en}</p>
+                    ${c.bn ? `<p class="font-bengali text-xs text-slate-600">${c.bn}</p>` : ""}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-speak="${c.en.replace(/"/g, "&quot;")}" class="speak-btn p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-emerald-700 cursor-pointer">${audioIconSVG()}</button>
+                    <button type="button" data-del-custom="${cIdx}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 cursor-pointer">✕</button>
+                  </div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        `
+          : "";
+
+      document.getElementById("studioSentencesList").innerHTML =
+        customHTML +
+        visibleSentences
+          .map((item) => {
+            const isDone = completedNums.includes(item.num);
+            const saved = isBookmarked(item.en);
+            return `
+            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isDone ? "opacity-80" : ""}">
+              <div class="flex items-start gap-3 min-w-0">
+                <input type="checkbox" data-done-num="${item.num}" ${isDone ? "checked" : ""} class="done-checkbox mt-1 w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-400">#${item.num}</span>
+                    ${tierBadge(item.tier)}
+                    <p class="text-sm sm:text-base font-semibold text-slate-900 ${isDone ? "line-through text-slate-500" : ""}">${item.en}</p>
+                  </div>
+                  <p class="font-bengali text-xs sm:text-sm text-slate-600 mt-0.5 pl-0 sm:pl-6">${item.bn}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-1.5 pl-7 sm:pl-0 shrink-0">
+                <button type="button" data-speak="${item.en.replace(/"/g, "&quot;")}" class="speak-btn p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 cursor-pointer" title="Listen">${audioIconSVG()}</button>
+                <button type="button" data-bm-en="${item.en.replace(/"/g, "&quot;")}" data-bm-bn="${item.bn.replace(/"/g, "&quot;")}" data-bm-tag="${verb.word.replace(/"/g, "&quot;")}" class="bm-btn p-2 rounded-xl border ${saved ? "border-amber-300 bg-amber-50 text-amber-600" : "border-slate-200 bg-white text-slate-400 hover:text-amber-600"} cursor-pointer" title="Bookmark">${bookmarkIconSVG(saved)}</button>
+              </div>
+            </div>
+          `;
+          })
+          .join("");
+    }
+
+    function renderPracticeChecklists() {
+      document.getElementById("officeTasksList").innerHTML = OFFICE_PRACTICE_TASKS.map((task, i) => {
+        const id = `office-${i}`;
+        const checked = Boolean(AppState.checklists[id]);
+        return `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <input type="checkbox" data-chk-id="${id}" ${checked ? "checked" : ""} class="chk-task mt-0.5 w-4 h-4 accent-indigo-600 cursor-pointer shrink-0" />
+            <span class="${checked ? "line-through text-slate-400" : "text-slate-800"}">${task}</span>
+          </li>
+        `;
+      }).join("");
+
+      document.getElementById("dailyTasksList").innerHTML = DAILY_PRACTICE_TASKS.map((task, i) => {
+        const id = `daily-${i}`;
+        const checked = Boolean(AppState.checklists[id]);
+        return `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <input type="checkbox" data-chk-id="${id}" ${checked ? "checked" : ""} class="chk-task mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
+            <span class="${checked ? "line-through text-slate-400" : "text-slate-800"}">${task}</span>
+          </li>
+        `;
+      }).join("");
+    }
+
+    /**
+     * ============================================================================
+     * 7. EVENT LISTENERS & JSON EXPORT / IMPORT
+     * ============================================================================
+     */
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#mobileMenuToggleBtn")) {
+        const drawer = document.getElementById("mobileNavDrawer");
+        setMobileDrawerOpen(drawer.classList.contains("hidden"));
+        return;
+      }
+
+      if (e.target.closest("#brandHomeLink")) {
+        e.preventDefault();
+        setMobileDrawerOpen(false);
+        switchLevel("basic");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const levelBtn = e.target.closest("[data-level-tab]");
+      if (levelBtn) {
+        setMobileDrawerOpen(false);
+        switchLevel(levelBtn.getAttribute("data-level-tab"));
+        return;
+      }
+
+      const studioBtn = e.target.closest("[data-open-studio]");
+      if (studioBtn) {
+        openVerbInStudio(studioBtn.getAttribute("data-open-studio"));
+        return;
+      }
+
+      if (e.target.closest("#clearVerbFilterBtn")) {
+        syncSearchInputs("");
+        return;
+      }
+
+      const tierBtn = e.target.closest("[data-tier-filter]");
+      if (tierBtn) {
+        AppState.tierFilter = tierBtn.getAttribute("data-tier-filter");
+        renderExpertStudio();
+        return;
+      }
+
+      const speakBtn = e.target.closest(".speak-btn");
+      if (speakBtn) {
+        e.stopPropagation();
+        speak(speakBtn.getAttribute("data-speak"), speakBtn);
+        return;
+      }
+
+      const bmBtn = e.target.closest(".bm-btn");
+      if (bmBtn) {
+        e.stopPropagation();
+        const en = bmBtn.getAttribute("data-bm-en");
+        const bn = bmBtn.getAttribute("data-bm-bn");
+        const tag = bmBtn.getAttribute("data-bm-tag") || "Verb";
+        toggleBookmark(en, bn, tag);
+        const nowSaved = isBookmarked(en);
+        bmBtn.className = `bm-btn p-2 rounded-xl border ${nowSaved ? "border-amber-300 bg-amber-50 text-amber-600" : "border-slate-200 bg-white text-slate-400 hover:text-amber-600"} cursor-pointer`;
+        bmBtn.innerHTML = bookmarkIconSVG(nowSaved);
+        return;
+      }
+
+      const delCustomBtn = e.target.closest("[data-del-custom]");
+      if (delCustomBtn) {
+        const idx = Number(delCustomBtn.getAttribute("data-del-custom"));
+        const list = AppState.customSentences[AppState.selectedVerbSlug] || [];
+        list.splice(idx, 1);
+        AppState.customSentences[AppState.selectedVerbSlug] = list;
+        writeJSON(STORAGE_KEYS.CUSTOM_SENTENCES, AppState.customSentences);
+        renderExpertStudio();
+        showToast("Custom sentence removed.");
+        return;
+      }
+
+      const delFcBtn = e.target.closest("[data-del-fc]");
+      if (delFcBtn) {
+        const idx = Number(delFcBtn.getAttribute("data-del-fc"));
+        AppState.flashcards.splice(idx, 1);
+        writeJSON(STORAGE_KEYS.FLASHCARDS, AppState.flashcards);
+        updateFlashcardBadges();
+        renderFlashcardsModal();
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      const doneChk = e.target.closest(".done-checkbox");
+      if (doneChk) {
+        const num = Number(doneChk.getAttribute("data-done-num"));
+        const current = new Set(AppState.completedMap[AppState.selectedVerbSlug] || []);
+        if (doneChk.checked) current.add(num);
+        else current.delete(num);
+        AppState.completedMap[AppState.selectedVerbSlug] = Array.from(current);
+        writeJSON(STORAGE_KEYS.COMPLETED_MAP, AppState.completedMap);
+        renderExpertStudio();
+        return;
+      }
+
+      const taskChk = e.target.closest(".chk-task");
+      if (taskChk) {
+        const id = taskChk.getAttribute("data-chk-id");
+        AppState.checklists[id] = taskChk.checked;
+        writeJSON(STORAGE_KEYS.CHECKLISTS, AppState.checklists);
+        renderPracticeChecklists();
+      }
+    });
+
+    // Synchronized Search Inputs (Navbar, Mobile Drawer, Verb Section)
+    ["navSearchInput", "mobileSearchInput", "verbSearchInput"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", (e) => {
+        if (AppState.activeLevel !== "basic") {
+          switchLevel("basic");
+        }
+        syncSearchInputs(e.target.value);
+      });
+    });
+
+    document.getElementById("studioVerbSelect").addEventListener("change", (e) => {
+      AppState.selectedVerbSlug = e.target.value;
+      renderExpertStudio();
+    });
+
+    document.getElementById("studioSpeakVerbBtn").addEventListener("click", (e) => {
+      const verb = ALL_VERBS_FLAT.find((v) => v.slug === AppState.selectedVerbSlug) || ALL_VERBS_FLAT[0];
+      speak(verb.word.replace(/\s*\(.*?\)\s*/g, ""), e.currentTarget);
+    });
+
+    document.getElementById("customSentenceForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enInput = document.getElementById("customEnInput");
+      const bnInput = document.getElementById("customBnInput");
+      const en = enInput.value.trim();
+      const bn = bnInput.value.trim();
+      if (!en) return;
+
+      const list = AppState.customSentences[AppState.selectedVerbSlug] || [];
+      list.unshift({ en, bn });
+      AppState.customSentences[AppState.selectedVerbSlug] = list;
+      writeJSON(STORAGE_KEYS.CUSTOM_SENTENCES, AppState.customSentences);
+
+      enInput.value = "";
+      bnInput.value = "";
+      renderExpertStudio();
+      showToast("Custom sentence saved!");
+    });
+
+    document.getElementById("resetVerbProgressBtn").addEventListener("click", () => {
+      AppState.completedMap[AppState.selectedVerbSlug] = [];
+      writeJSON(STORAGE_KEYS.COMPLETED_MAP, AppState.completedMap);
+      renderExpertStudio();
+      showToast("Progress reset for this verb.");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        flashcards: AppState.flashcards,
+        completedMap: AppState.completedMap,
+        customSentences: AppState.customSentences,
+        checklists: AppState.checklists
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "english-mastery-50-sentences-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported JSON backup!");
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed.flashcards)) {
+            AppState.flashcards = parsed.flashcards;
+            writeJSON(STORAGE_KEYS.FLASHCARDS, AppState.flashcards);
+          }
+          if (parsed.completedMap && typeof parsed.completedMap === "object") {
+            AppState.completedMap = parsed.completedMap;
+            writeJSON(STORAGE_KEYS.COMPLETED_MAP, AppState.completedMap);
+          }
+          if (parsed.customSentences && typeof parsed.customSentences === "object") {
+            AppState.customSentences = parsed.customSentences;
+            writeJSON(STORAGE_KEYS.CUSTOM_SENTENCES, AppState.customSentences);
+          }
+          if (parsed.checklists && typeof parsed.checklists === "object") {
+            AppState.checklists = parsed.checklists;
+            writeJSON(STORAGE_KEYS.CHECKLISTS, AppState.checklists);
+          }
+          updateFlashcardBadges();
+          renderVerbGroups();
+          renderExpertStudio();
+          renderPracticeChecklists();
+          showToast("JSON progress imported successfully!");
+        } catch (err) {
+          showToast("Invalid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("playStandupBtn").addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        showToast("Speech synthesis not supported.");
+        return;
+      }
+      stopAllSpeech();
+      let idx = 0;
+      const playNext = () => {
+        if (idx >= STANDUP_DIALOGUE.length) return;
+        const utter = new SpeechSynthesisUtterance(`${STANDUP_DIALOGUE[idx].role}: ${STANDUP_DIALOGUE[idx].line}`);
+        utter.lang = "en-US";
+        utter.rate = AppState.speechRate;
+        idx++;
+        utter.onend = playNext;
+        window.speechSynthesis.speak(utter);
+      };
+      playNext();
+      showToast("Playing Stand-up dialogue...");
+    });
+
+    document.getElementById("expandVerbGroupsBtn").addEventListener("click", () => {
+      document.querySelectorAll("#verbGroupsContainer .accordion-item").forEach((sec) => {
+        sec.classList.add("open");
+        sec.querySelector(".accordion-trigger").setAttribute("aria-expanded", "true");
+      });
+    });
+
+    document.getElementById("collapseVerbGroupsBtn").addEventListener("click", () => {
+      document.querySelectorAll("#verbGroupsContainer .accordion-item").forEach((sec) => {
+        sec.classList.remove("open");
+        sec.querySelector(".accordion-trigger").setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.getElementById("desktopSpeedBtn").addEventListener("click", toggleSpeechSpeed);
+    document.getElementById("mobileSpeedBtn").addEventListener("click", toggleSpeechSpeed);
+    document.getElementById("stopAudioBtn").addEventListener("click", stopAllSpeech);
+    document.getElementById("mobileStopAudioBtn").addEventListener("click", stopAllSpeech);
+
+    const fcModal = document.getElementById("flashcardsModal");
+    function openFcModal() {
+      setMobileDrawerOpen(false);
+      renderFlashcardsModal();
+      fcModal.classList.remove("hidden");
+      fcModal.classList.add("flex");
+    }
+    function closeFcModal() {
+      fcModal.classList.add("hidden");
+      fcModal.classList.remove("flex");
+      renderVerbGroups();
+      if (AppState.activeLevel === "expert") renderExpertStudio();
+    }
+    document.getElementById("openFlashcardsBtn").addEventListener("click", openFcModal);
+    document.getElementById("closeFlashcardsBtn").addEventListener("click", closeFcModal);
+    document.getElementById("doneFlashcardsBtn").addEventListener("click", closeFcModal);
+    document.getElementById("clearFlashcardsBtn").addEventListener("click", () => {
+      AppState.flashcards = [];
+      writeJSON(STORAGE_KEYS.FLASHCARDS, AppState.flashcards);
+      updateFlashcardBadges();
+      renderFlashcardsModal();
+      showToast("All flashcards cleared.");
+    });
+
+    /**
+     * ============================================================================
+     * 8. INITIALIZE APPLICATION
+     * ============================================================================
+     */
+    updateFlashcardBadges();
+    renderVerbGroups();
+    renderIntermediateLevel();
+    renderAdvancedLevel();
+    renderExpertStudio();
+    renderPracticeChecklists();
+    switchLevel("basic");
+  </script>
+</body>
+</html>
