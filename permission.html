@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Permission Matrix — RBAC</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --group-bg: #f3faf5;
+      --group-hover: #eaf6ee;
+      --hover-bg: #f9fbfa;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #94a3b8;
+      --green: #146c2e;
+      --green-hover: #0f5624;
+      --focus: rgba(20, 108, 46, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .rbac-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .rbac-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .rbac-toolbar-left,
+    .rbac-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .control select,
+    .control input {
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { background: #f1f5f9; }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--green-hover); }
+
+    .rbac-table-wrap { overflow-x: auto; }
+
+    .rbac-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .rbac-table th,
+    .rbac-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+
+    .rbac-table thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      font-weight: 600;
+      color: #334155;
+      z-index: 1;
+    }
+
+    .col-module { text-align: left; min-width: 300px; }
+    .col-perm { text-align: center; width: 96px; }
+
+    .row-group { background: var(--group-bg); font-weight: 600; }
+    .row-leaf:hover { background: var(--hover-bg); }
+    .row-group:hover { background: var(--group-hover); }
+
+    .tree-cell { display: flex; align-items: center; gap: 8px; }
+
+    .chevron-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    .chevron-btn:hover { background: rgba(0, 0, 0, 0.06); }
+    .chevron-btn[aria-expanded="false"] svg { transform: rotate(-90deg); }
+    .tree-spacer { width: 20px; flex: 0 0 20px; }
+
+    .rbac-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      border: 1.5px solid #94a3b8;
+      border-radius: 3px;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      display: inline-grid;
+      place-content: center;
+    }
+
+    .rbac-check:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .rbac-check:checked,
+    .rbac-check:indeterminate {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .rbac-check:checked::after {
+      content: "";
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    .rbac-check:indeterminate::after {
+      content: "";
+      width: 9px;
+      height: 2px;
+      background: #fff;
+    }
+
+    .na-dash { color: var(--muted); font-weight: 600; user-select: none; }
+    .is-hidden { display: none; }
+
+    .rbac-output {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      background: #f8fafc;
+    }
+
+    .rbac-output summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+
+    .rbac-output pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 12px;
+      overflow: auto;
+      max-height: 260px;
+    }
+  </style>
+</head>
+<body>
+  <div class="rbac-page">
+    <header class="rbac-toolbar">
+      <div class="rbac-toolbar-left">
+        <label class="control">
+          <span>Role</span>
+          <select id="roleSelect">
+            <option value="super_admin">Super Admin</option>
+            <option value="hr_manager">HR Manager</option>
+            <option value="viewer">Read-Only Auditor</option>
+          </select>
+        </label>
+        <label class="control">
+          <span>Filter</span>
+          <input id="searchInput" type="search" placeholder="Search module or permission..." />
+        </label>
+      </div>
+      <div class="rbac-toolbar-actions">
+        <button type="button" id="expandAllBtn" class="btn btn-secondary">Expand All</button>
+        <button type="button" id="collapseAllBtn" class="btn btn-secondary">Collapse All</button>
+        <button type="button" id="saveBtn" class="btn btn-primary">Save Permissions</button>
+      </div>
+    </header>
+
+    <div class="rbac-table-wrap">
+      <table class="rbac-table" aria-label="Role-Based Access Control Matrix">
+        <thead>
+          <tr>
+            <th class="col-module">Module / Resource</th>
+            <th class="col-perm">View</th>
+            <th class="col-perm">Create</th>
+            <th class="col-perm">Edit</th>
+            <th class="col-perm">Delete</th>
+            <th class="col-perm">Approve</th>
+            <th class="col-perm">Export</th>
+          </tr>
+        </thead>
+        <tbody id="rbacBody"></tbody>
+      </table>
+    </div>
+
+    <details class="rbac-output">
+      <summary>Current Role Payload (JSON)</summary>
+      <pre id="jsonPreview"></pre>
+    </details>
+  </div>
+
+  <script>
+    const ACTIONS = ["view", "create", "edit", "delete", "approve", "export"];
+
+    const PERMISSION_TREE = [
+      {
+        id: "file_upload",
+        label: "File Upload",
+        type: "leaf",
+        naActions: ["view", "create", "delete", "approve", "export"],
+        defaultPerms: { edit: true }
+      },
+      {
+        id: "configuration",
+        label: "Configuration",
+        type: "group",
+        expanded: true,
+        children: [
+          { id: "district", label: "District", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "thana", label: "Thana", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: false, export: true } },
+          { id: "bank", label: "Bank", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "country", label: "Country", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: false, export: true } },
+          { id: "post_office", label: "Post Office", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "holiday", label: "Holiday", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "grade", label: "Grade", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "bank_branch", label: "Bank Branch", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: false, export: true } },
+          { id: "division", label: "Division", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: false, export: true } }
+        ]
+      },
+      {
+        id: "personal_information",
+        label: "Personal Information",
+        type: "group",
+        expanded: true,
+        children: [
+          { id: "employee_update_request", label: "Employee Update Request", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "banking_detail", label: "Banking Detail", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "nominee", label: "Nominee", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "required_additional_doc", label: "Required And Additional Document", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } },
+          { id: "employee_information", label: "Employee Information", defaultPerms: { view: true, create: true, edit: true, delete: true, approve: true, export: true } }
+        ]
+      }
+    ];
+
+    const state = { role: "super_admin", permissions: {}, expanded: {} };
+
+    function buildRoleDefaults(role, base = {}) {
+      if (role === "super_admin") return { ...base };
+      if (role === "hr_manager") {
+        return {
+          view: Boolean(base.view),
+          create: Boolean(base.create),
+          edit: Boolean(base.edit),
+          delete: false,
+          approve: Boolean(base.approve),
+          export: Boolean(base.export)
+        };
+      }
+      return { view: Boolean(base.view), create: false, edit: false, delete: false, approve: false, export: false };
+    }
+
+    function initState() {
+      ["super_admin", "hr_manager", "viewer"].forEach((role) => {
+        state.permissions[role] = {};
+        PERMISSION_TREE.forEach((node) => {
+          if (node.type === "group") {
+            state.expanded[node.id] = node.expanded !== false;
+            node.children.forEach((child) => {
+              state.permissions[role][child.id] = buildRoleDefaults(role, child.defaultPerms);
+            });
+          } else {
+            state.permissions[role][node.id] = buildRoleDefaults(role, node.defaultPerms);
+          }
+        });
+      });
+    }
+
+    function createCheckbox(dataset, checked = false) {
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.className = "rbac-check";
+      input.checked = checked;
+      Object.entries(dataset).forEach(([k, v]) => { input.dataset[k] = v; });
+      return input;
+    }
+
+    function createLeafRow(item, perms, parentGroupId, indented) {
+      const tr = document.createElement("tr");
+      tr.className = "row-leaf";
+      tr.dataset.nodeId = item.id;
+      if (parentGroupId) tr.dataset.parentGroup = parentGroupId;
+      tr.dataset.label = item.label.toLowerCase();
+
+      const labelTd = document.createElement("td");
+      const treeCell = document.createElement("div");
+      treeCell.className = "tree-cell";
+      if (indented) {
+        treeCell.style.paddingLeft = "24px";
+        const spacer = document.createElement("span");
+        spacer.className = "tree-spacer";
+        treeCell.appendChild(spacer);
+      }
+
+      const rowCheck = createCheckbox({ rowToggle: item.id });
+      const label = document.createElement("span");
+      label.textContent = item.label;
+      treeCell.append(rowCheck, label);
+      labelTd.appendChild(treeCell);
+      tr.appendChild(labelTd);
+
+      const naSet = new Set(item.naActions || []);
+      ACTIONS.forEach((action) => {
+        const td = document.createElement("td");
+        td.className = "col-perm";
+        if (naSet.has(action)) {
+          td.innerHTML = `<span class="na-dash">-</span>`;
+        } else {
+          const cb = createCheckbox({ nodeId: item.id, action }, Boolean(perms[action]));
+          cb.addEventListener("change", () => {
+            state.permissions[state.role][item.id][action] = cb.checked;
+            syncGroupCheckboxes();
+            updateJsonPreview();
+          });
+          td.appendChild(cb);
+        }
+        tr.appendChild(td);
+      });
+
+      rowCheck.addEventListener("change", () => {
+        tr.querySelectorAll('input[type="checkbox"][data-node-id]').forEach((cb) => {
+          cb.checked = rowCheck.checked;
+          state.permissions[state.role][item.id][cb.dataset.action] = rowCheck.checked;
+        });
+        syncGroupCheckboxes();
+        updateJsonPreview();
+      });
+
+      return tr;
+    }
+
+    function onGroupActionToggle(groupNode, action, checked) {
+      const rolePerms = state.permissions[state.role];
+      groupNode.children.forEach((child) => {
+        if (!(child.naActions || []).includes(action)) {
+          rolePerms[child.id][action] = checked;
+        }
+      });
+      renderMatrix();
+      applyFilter();
+    }
+
+    function renderMatrix() {
+      const tbody = document.getElementById("rbacBody");
+      tbody.innerHTML = "";
+      const rolePerms = state.permissions[state.role];
+
+      PERMISSION_TREE.forEach((node) => {
+        if (node.type === "group") {
+          const isExpanded = Boolean(state.expanded[node.id]);
+          const groupTr = document.createElement("tr");
+          groupTr.className = "row-group";
+          groupTr.dataset.groupId = node.id;
+
+          const labelTd = document.createElement("td");
+          const treeCell = document.createElement("div");
+          treeCell.className = "tree-cell";
+
+          const chevronBtn = document.createElement("button");
+          chevronBtn.type = "button";
+          chevronBtn.className = "chevron-btn";
+          chevronBtn.setAttribute("aria-expanded", String(isExpanded));
+          chevronBtn.setAttribute("aria-label", `Toggle ${node.label}`);
+          chevronBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          chevronBtn.addEventListener("click", () => {
+            state.expanded[node.id] = !state.expanded[node.id];
+            renderMatrix();
+            applyFilter();
+          });
+
+          const groupCheck = createCheckbox({ groupToggle: node.id });
+          groupCheck.addEventListener("change", () => {
+            node.children.forEach((child) => {
+              ACTIONS.forEach((action) => {
+                if (!(child.naActions || []).includes(action)) {
+                  rolePerms[child.id][action] = groupCheck.checked;
+                }
+              });
+            });
+            renderMatrix();
+            applyFilter();
+          });
+
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = node.label;
+          treeCell.append(chevronBtn, groupCheck, titleSpan);
+          labelTd.appendChild(treeCell);
+          groupTr.appendChild(labelTd);
+
+          ACTIONS.forEach((action) => {
+            const td = document.createElement("td");
+            td.className = "col-perm";
+            const cb = createCheckbox({ groupId: node.id, action });
+            cb.addEventListener("change", () => onGroupActionToggle(node, action, cb.checked));
+            td.appendChild(cb);
+            groupTr.appendChild(td);
+          });
+
+          tbody.appendChild(groupTr);
+          node.children.forEach((child) => {
+            const childTr = createLeafRow(child, rolePerms[child.id], node.id, true);
+            if (!isExpanded) childTr.classList.add("is-hidden");
+            tbody.appendChild(childTr);
+          });
+        } else {
+          tbody.appendChild(createLeafRow(node, rolePerms[node.id], null, false));
+        }
+      });
+
+      syncGroupCheckboxes();
+      updateJsonPreview();
+    }
+
+    function syncGroupCheckboxes() {
+      const rolePerms = state.permissions[state.role];
+
+      PERMISSION_TREE.forEach((node) => {
+        if (node.type !== "group") return;
+        const groupRow = document.querySelector(`tr[data-group-id="${node.id}"]`);
+        if (!groupRow) return;
+
+        ACTIONS.forEach((action) => {
+          const eligible = node.children.filter((c) => !(c.naActions || []).includes(action));
+          const checkedCount = eligible.filter((c) => Boolean(rolePerms[c.id][action])).length;
+          const cb = groupRow.querySelector(`input[data-action="${action}"]`);
+          if (!cb) return;
+          cb.checked = eligible.length > 0 && checkedCount === eligible.length;
+          cb.indeterminate = checkedCount > 0 && checkedCount < eligible.length;
+        });
+
+        const allLeafBoxes = Array.from(document.querySelectorAll(`tr[data-parent-group="${node.id}"] input[data-node-id]`));
+        const groupToggle = groupRow.querySelector("input[data-group-toggle]");
+        if (groupToggle && allLeafBoxes.length) {
+          const checkedTotal = allLeafBoxes.filter((b) => b.checked).length;
+          groupToggle.checked = checkedTotal === allLeafBoxes.length;
+          groupToggle.indeterminate = checkedTotal > 0 && checkedTotal < allLeafBoxes.length;
+        }
+      });
+
+      document.querySelectorAll("tr.row-leaf").forEach((tr) => {
+        const toggle = tr.querySelector("input[data-row-toggle]");
+        const boxes = Array.from(tr.querySelectorAll("input[data-node-id]"));
+        if (!toggle || !boxes.length) return;
+        const checkedCount = boxes.filter((b) => b.checked).length;
+        toggle.checked = checkedCount === boxes.length;
+        toggle.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+      });
+    }
+
+    function applyFilter() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      PERMISSION_TREE.forEach((node) => {
+        if (node.type === "group") {
+          const groupRow = document.querySelector(`tr[data-group-id="${node.id}"]`);
+          const childRows = Array.from(document.querySelectorAll(`tr[data-parent-group="${node.id}"]`));
+          if (!q) {
+            groupRow.classList.remove("is-hidden");
+            const expanded = Boolean(state.expanded[node.id]);
+            childRows.forEach((r) => r.classList.toggle("is-hidden", !expanded));
+            return;
+          }
+          const groupMatch = node.label.toLowerCase().includes(q);
+          let anyChildMatch = false;
+          childRows.forEach((r) => {
+            const match = groupMatch || r.dataset.label.includes(q);
+            r.classList.toggle("is-hidden", !match);
+            if (match) anyChildMatch = true;
+          });
+          groupRow.classList.toggle("is-hidden", !(groupMatch || anyChildMatch));
+        } else {
+          const row = document.querySelector(`tr[data-node-id="${node.id}"]`);
+          row.classList.toggle("is-hidden", q && !row.dataset.label.includes(q));
+        }
+      });
+    }
+
+    function updateJsonPreview() {
+      document.getElementById("jsonPreview").textContent = JSON.stringify(
+        { role: state.role, permissions: state.permissions[state.role] },
+        null,
+        2
+      );
+    }
+
+    document.getElementById("roleSelect").addEventListener("change", (e) => {
+      state.role = e.target.value;
+      renderMatrix();
+      applyFilter();
+    });
+    document.getElementById("searchInput").addEventListener("input", applyFilter);
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      Object.keys(state.expanded).forEach((k) => (state.expanded[k] = true));
+      renderMatrix();
+      applyFilter();
+    });
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      Object.keys(state.expanded).forEach((k) => (state.expanded[k] = false));
+      renderMatrix();
+      applyFilter();
+    });
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      updateJsonPreview();
+      alert(`Saved permissions for role: ${state.role}`);
+    });
+
+    initState();
+    renderMatrix();
+  </script>
+</body>
+</html>
